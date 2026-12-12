@@ -589,13 +589,90 @@ function openAddAccount() {
       .map((p) => `<option value="${p.platform}">${esc(p.label)} (${esc((p.requiredCookies || []).join(", "))})</option>`)
       .join("")}</select></label>
     <label class="field"><span>Tên gợi nhớ</span><input id="f-label" placeholder="vd: Acc bán hàng 1" /></label>
+    <section class="qr-login" id="f-qr" hidden>
+      <b>Đăng nhập Zalo bằng mã QR</b>
+      <div class="qr-box">
+        <div class="qr-img" id="f-qr-img"><button type="button" class="primary sm" id="f-qr-go">Lấy mã QR</button></div>
+        <ol>
+          <li>Mở app Zalo trên điện thoại</li>
+          <li>Bấm biểu tượng quét mã (góc trên bên phải)</li>
+          <li>Quét mã bên cạnh rồi bấm Đăng nhập</li>
+        </ol>
+      </div>
+      <div class="hint" id="f-qr-st" hidden></div>
+      <ul class="qr-added" id="f-qr-added" hidden></ul>
+      <a href="#" class="hint" id="f-qr-paste">Hoặc dán cookie thủ công</a>
+    </section>
+    <div id="f-manual">
     <label class="field"><span>Cookie</span>
       <textarea id="f-cookies" placeholder="c_user=1000...; xs=...; datr=..."></textarea>
       <div class="hint">Dán cookie dạng “a=1; b=2” hoặc JSON {a:1}. Với Facebook cần c_user + xs; TikTok cần sessionid; Zalo cần zpsid.</div>
     </label>
+    </div>
     <label class="field"><span>Proxy (tuỳ chọn)</span><input id="f-proxy" placeholder="http://user:pass@host:port" /></label>
     <div class="modal-actions"><button class="ghost" data-close>Huỷ</button><button class="primary" id="f-save">Thêm</button></div>
   `);
+  // Zalo: mặc định đăng nhập bằng quét mã QR (cửa sổ Zalo Web riêng), dán cookie là cách phụ.
+  const sel = m.querySelector("#f-platform");
+  if (window.__pf && [...sel.options].some((o) => o.value === window.__pf)) sel.value = window.__pf;
+  let manual = false;
+  const sync = () => {
+    const qr = sel.value === "zalo" && !manual;
+    m.querySelector("#f-qr").hidden = !qr;
+    m.querySelector("#f-manual").hidden = qr;
+    m.querySelector("#f-save").hidden = qr;
+  };
+  sel.onchange = sync;
+  m.querySelector("#f-qr-paste").onclick = (e) => { e.preventDefault(); manual = true; sync(); };
+  sync();
+  // Mã QR hiện ngay trong hộp; quét xong một nick có thể quét tiếp nick khác.
+  let qrSid = "", qrTimer = 0;
+  const qrImg = m.querySelector("#f-qr-img");
+  const qrSt = m.querySelector("#f-qr-st");
+  const added = m.querySelector("#f-qr-added");
+  const stopQr = () => { clearInterval(qrTimer); qrTimer = 0; };
+  const qrButton = (text) => { qrImg.innerHTML = `<button type="button" class="primary sm" data-qr-go>${esc(text)}</button>`; };
+  const say = (text, kind = "") => { qrSt.hidden = !text; qrSt.className = `hint ${kind}`; qrSt.textContent = text; };
+  async function startQr() {
+    stopQr();
+    if (qrSid) api("POST", `/api/zalo/qr/${qrSid}/cancel`).catch(() => {});
+    qrImg.innerHTML = `<span class="spin"></span>`;
+    say("Đang tạo mã QR…");
+    try {
+      const r = await api("POST", "/api/zalo/qr", {
+        label: m.querySelector("#f-label").value.trim() || undefined,
+        proxy: m.querySelector("#f-proxy").value.trim() || undefined,
+      });
+      qrSid = r.id;
+      qrTimer = setInterval(pollQr, 1500);
+    } catch (err) { say(err.message, "warn"); qrButton("Thử lại"); }
+  }
+  async function pollQr() {
+    if (!document.body.contains(m)) { stopQr(); api("POST", `/api/zalo/qr/${qrSid}/cancel`).catch(() => {}); return; }
+    let x;
+    try { x = await api("GET", `/api/zalo/qr/${qrSid}`); } catch (err) { stopQr(); say(err.message, "warn"); qrButton("Lấy mã mới"); return; }
+    if (x.status === "qr") {
+      if (qrImg.dataset.src !== x.qr) { qrImg.dataset.src = x.qr; qrImg.innerHTML = `<img src="${esc(x.qr)}" alt="Mã QR Zalo" width="180" height="180">`; }
+      say("Quét mã bằng app Zalo trên điện thoại. Mã hết hạn sau khoảng 1–2 phút.");
+    } else if (x.status === "scanned" || x.status === "saving") {
+      qrImg.dataset.src = "";
+      qrImg.innerHTML = x.avatar ? `<img class="qr-ava" src="${esc(x.avatar)}" alt="">` : `<span class="spin"></span>`;
+      say(x.status === "saving" ? "Đang lưu tài khoản…" : `Đã quét: ${x.name || "Zalo"} — bấm Đăng nhập trên điện thoại`);
+    } else if (x.status === "done") {
+      stopQr(); qrSid = ""; qrImg.dataset.src = "";
+      added.hidden = false;
+      added.insertAdjacentHTML("beforeend", `<li>✓ ${esc(x.name || "Zalo")}${x.updated ? " (đã cập nhật phiên)" : ""}</li>`);
+      say(x.updated ? `Đã cập nhật phiên cho ${x.name || "tài khoản có sẵn"}` : `Đã thêm ${x.name || "tài khoản Zalo"}`, "ok");
+      m.querySelector("#f-label").value = "";
+      qrButton("Quét thêm tài khoản khác");
+      loadAll();
+    } else if (["expired", "declined", "error", "cancelled"].includes(x.status)) {
+      stopQr(); qrImg.dataset.src = "";
+      say(x.status === "expired" ? "Mã QR đã hết hạn." : x.status === "declined" ? "Bạn đã từ chối đăng nhập trên điện thoại." : `Chưa đăng nhập được: ${x.message || x.status}`, "warn");
+      qrButton("Lấy mã mới");
+    }
+  }
+  m.addEventListener("click", (e) => { if (e.target.closest("#f-qr-go, [data-qr-go]")) startQr(); });
   m.querySelector("#f-save").onclick = async () => {
     try {
       const body = {

@@ -90,11 +90,12 @@ const VIEWS = {
     const accs = state.accounts || [];
     const ST = { ok: ["ok", "Hoạt động tốt"], bad: ["bad", "Cần đăng nhập lại"], blocked: ["warn", "Đang bị chặn tạm"] };
     return shell(`
-      <p class="sw-lead">Thêm tài khoản Facebook hoặc Zalo mà tool sẽ dùng. Bấm nút, một cửa sổ trình duyệt mở ra, bạn đăng nhập như bình thường rồi quay lại đây.</p>
+      <p class="sw-lead">Thêm tài khoản Facebook hoặc Zalo mà tool sẽ dùng. Facebook: một cửa sổ trình duyệt mở ra, bạn đăng nhập như bình thường rồi quay lại đây. Zalo: mã QR hiện ngay dưới đây, quét bằng app Zalo trên điện thoại.</p>
       <div class="sw-row">
         <button data-sw="login" data-p="facebook">${ico("user")} Đăng nhập Facebook</button>
         <button data-sw="login" data-p="zalo">${ico("phone")} Đăng nhập Zalo (quét mã QR)</button>
       </div>
+      <div class="sw-qr" id="sw-qr" hidden><div class="qr-img" id="sw-qr-img"></div><ol><li>Mở app Zalo trên điện thoại</li><li>Bấm biểu tượng quét mã (góc trên bên phải)</li><li>Quét mã bên cạnh rồi bấm Đăng nhập</li></ol></div>
       <div class="sw-status" id="sw-login-st" hidden></div>
       <p class="muted">Đã cài tiện ích và đang đăng nhập Facebook/Zalo trên Chrome? Bấm biểu tượng tiện ích DANGKHOAGMS trên Chrome rồi bấm <b>Đồng bộ</b> là xong.</p>
       <h3>Tài khoản đã có (${accs.length})</h3>
@@ -135,6 +136,7 @@ const VIEWS = {
 
 async function show() {
   clearInterval(poll);
+  cancelQr();
   let host = $("#setup-host");
   if (!host) { host = Object.assign(document.createElement("div"), { id: "setup-host", className: "sw-host" }); document.body.append(host); }
   host.hidden = false;
@@ -148,7 +150,40 @@ async function show() {
     }, 3000);
   }
 }
-function close() { clearInterval(poll); const h = $("#setup-host"); if (h) h.hidden = true; }
+function close() { clearInterval(poll); cancelQr(); const h = $("#setup-host"); if (h) h.hidden = true; }
+
+/* Zalo: mã QR hiện ngay trong bước, quét xong thêm tài khoản; quét tiếp được nick khác. */
+let qrSid = "";
+function cancelQr() { if (qrSid) api("POST", `/api/zalo/qr/${qrSid}/cancel`).catch(() => {}); qrSid = ""; }
+async function zaloQr() {
+  clearInterval(poll);
+  cancelQr();
+  const box = $("#sw-qr"), img = $("#sw-qr-img"), el = $("#sw-login-st");
+  box.hidden = false; el.hidden = false;
+  img.innerHTML = `<span class="spin"></span>`; img.dataset.src = "";
+  el.innerHTML = `<span class="spin"></span> Đang tạo mã QR…`;
+  try { qrSid = (await api("POST", "/api/zalo/qr", {})).id; }
+  catch (err) { box.hidden = true; el.innerHTML = `<span class="sw-bad">Chưa được: ${esc(err.message)}</span>`; return; }
+  const sid = qrSid;
+  poll = setInterval(async () => {
+    if (!$("#sw-qr")) { clearInterval(poll); cancelQr(); return; }
+    const x = await api("GET", `/api/zalo/qr/${sid}`).catch(() => null);
+    if (!x || sid !== qrSid) return;
+    if (x.status === "qr") {
+      if (img.dataset.src !== x.qr) { img.dataset.src = x.qr; img.innerHTML = `<img src="${esc(x.qr)}" alt="Mã QR Zalo" width="180" height="180">`; }
+      el.textContent = "Quét mã bằng app Zalo trên điện thoại. Mã hết hạn sau khoảng 1–2 phút.";
+    } else if (x.status === "scanned" || x.status === "saving") {
+      img.dataset.src = "";
+      img.innerHTML = x.avatar ? `<img class="qr-ava" src="${esc(x.avatar)}" alt="">` : `<span class="spin"></span>`;
+      el.innerHTML = `<span class="spin"></span> ${x.status === "saving" ? "Đang lưu tài khoản…" : `Đã quét: ${esc(x.name || "Zalo")} — bấm Đăng nhập trên điện thoại`}`;
+    } else {
+      clearInterval(poll); qrSid = "";
+      if (x.status === "done") { toast(x.updated ? `Đã cập nhật phiên cho ${x.name || "tài khoản có sẵn"}` : `Đã thêm ${x.name || "tài khoản Zalo"}`, "ok"); await show(); return; }
+      box.hidden = true;
+      el.innerHTML = `<span class="sw-bad">${x.status === "expired" ? "Mã QR đã hết hạn." : x.status === "declined" ? "Bạn đã từ chối đăng nhập trên điện thoại." : `Chưa đăng nhập được: ${esc(x.message || x.status)}`} Bấm lại để lấy mã mới.</span>`;
+    }
+  }, 1500);
+}
 
 async function saveStep() {
   const id = STEPS[step].id;
@@ -199,6 +234,7 @@ async function onClick(e) {
       } catch (err) { res.innerHTML = `<span class="sw-bad">Chưa được: ${esc(err.message)}</span>`; }
       finally { b.disabled = false; }
     }
+    if (a === "login" && b.dataset.p === "zalo") return zaloQr();
     if (a === "login") {
       const platform = b.dataset.p;
       const el = $("#sw-login-st");

@@ -2254,3 +2254,20 @@ a.wordmark:hover { text-decoration: underline; }
 .site-link { color: var(--accent, inherit); font-size: 12px; text-decoration: none; }
 .site-link:hover { text-decoration: underline; }
 .goals-head .site-link { margin-left: auto; }
+
+/* Nút chuyển ngôn ngữ VI | EN ở chân thanh bên */
+.lang-switch { align-self: flex-start; margin-top: 2px; }
+.lang-switch button { padding: 3px 10px; font-size: 11.5px; }
+body.nav-mini .lang-switch { flex-direction: column; }
+
+/* Thêm tài khoản Zalo bằng quét mã QR */
+.qr-login { border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; margin: 4px 0 12px; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.qr-login ol { margin: 0; padding-left: 20px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+.qr-box { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+.qr-img { width: 180px; height: 180px; display: grid; place-items: center; border: 1px dashed var(--border-strong); border-radius: 10px; background: #fff; }
+.qr-img img { width: 180px; height: 180px; border-radius: 10px; }
+.qr-img .qr-ava { width: 72px; height: 72px; border-radius: 50%; }
+.qr-box ol { flex: 1; min-width: 180px; }
+.qr-added { margin: 0; padding-left: 18px; font-size: 13px; color: var(--text); }
+.sw-qr { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin: 10px 0; }
+.sw-qr ol { margin: 0; padding-left: 20px; color: var(--muted); font-size: 13px; line-height: 1.6; }

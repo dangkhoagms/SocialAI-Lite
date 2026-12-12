@@ -6,6 +6,9 @@
     <title>DANGKHOAGMS - Social AI</title>
     <link rel="preload" href="/fonts/be-vietnam-pro-latin-400.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/style.css" />
+    <!-- Song ngữ EN/VI: chạy trước mọi module để dịch ngay khi trang dựng -->
+    <script src="/i18n/en.js"></script>
+    <script src="/i18n.js"></script>
   </head>
   <body>
     <div class="app">
@@ -71,6 +74,10 @@
           <div class="status-line"><span class="dot" id="dot-server"></span><span id="server-status">Đang kết nối…</span></div>
           <div class="mono" id="server-url">127.0.0.1:8789</div>
           <a class="site-link" href="https://dangkhoagms.com" target="_blank" rel="noopener">dangkhoagms.com ↗</a>
+          <div class="seg lang-switch" id="lang-switch" role="group" aria-label="Language / Ngôn ngữ" data-no-i18n>
+            <button type="button" data-lang="vi" title="Tiếng Việt">VI</button>
+            <button type="button" data-lang="en" title="English">EN</button>
+          </div>
         </div>
       </aside>
       <div class="scrim" id="scrim" hidden></div>

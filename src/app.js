@@ -11,6 +11,7 @@ import * as bridge from "./bridge.js";
 import { id, nowIso, parseCookies } from "./util.js";
 import { listPosts, createPost, updatePost, deletePost } from "./posts.js";
 import { startLoginSession, listLoginSessions, getLoginSession, cancelLoginSession } from "./login.js";
+import { startZaloQr, getZaloQr, cancelZaloQr } from "./zalo-qr.js";
 import { profileInfo, removeProfile } from "./profiles.js";
 import { queuePost, queueState, tick as publishTick } from "./publisher.js";
 import { listCampaigns, createCampaign, updateCampaign, deleteCampaign, runCampaignNow, DEFAULT_AI_PROMPT } from "./campaigns.js";
@@ -221,6 +222,11 @@ route("GET", /^\/api\/accounts\/([\w-]+)\/session\/([\w-]+)$/, async (_req, [acc
   }
   return { status: task.status, result: task.result };
 });
+
+// Zalo: quét mã QR ngay trong app, mỗi phiên thêm (hoặc cập nhật) một tài khoản.
+route("POST", /^\/api\/zalo\/qr$/, async (req) => startZaloQr(await readJson(req).catch(() => ({}))));
+route("GET", /^\/api\/zalo\/qr\/([\w-]+)$/, async (_req, [sid]) => getZaloQr(sid));
+route("POST", /^\/api\/zalo\/qr\/([\w-]+)\/cancel$/, async (_req, [sid]) => cancelZaloQr(sid));
 
 route("GET", /^\/api\/login-sessions$/, async () => listLoginSessions());
 

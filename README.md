@@ -1,70 +1,116 @@
-# SocialAI — bản Sale (Facebook + Zalo)
+# SocialAI Lite — AI Sales Inbox for Facebook & Zalo
 
-Phần mềm chạy trên máy của bạn, gom tin nhắn **Zalo** và **Facebook** (Messenger, bình luận, Fanpage) vào một chỗ,
-AI soạn sẵn câu trả lời, và giúp **tìm khách đang cần mua** trong các nhóm Facebook.
+**English** · [Tiếng Việt](README.vi.md)
 
-## Cài đặt (một lần)
+Built by [dangkhoagms.com](https://dangkhoagms.com)
 
-1. Cài **Node.js 22** trở lên: https://nodejs.org (chọn bản LTS) và trình duyệt **Google Chrome**.
-2. Giải nén thư mục này, mở Terminal (macOS) hoặc PowerShell (Windows) tại thư mục đó, chạy:
+A self-hosted, local-first sales assistant that brings **Zalo** and **Facebook** (Messenger, comments, Fanpages)
+into one inbox, drafts replies with AI, and helps you **find buyers** in Facebook groups and on Google Maps.
+It can also be driven from **Claude** through MCP servers.
 
-   ```
-   npm ci
-   cp .env.example .env        (Windows: copy .env.example .env)
-   npm start
-   ```
+Everything runs on your own computer: your logins, cookies and customer messages never leave it.
 
-3. Mở trình duyệt: http://127.0.0.1:8789
+## Features
 
-Lần sau chỉ cần `npm start` rồi mở lại địa chỉ trên. Tắt app: nhấn Ctrl+C trong cửa sổ Terminal.
+- **Unified inbox** — Zalo (1-on-1 and groups), Facebook Messenger, post comments and Fanpage inbox in one place.
+  Send images, PDF quotes and files (paste, drag and drop, or the **Image/File** button).
+- **AI-drafted replies with approval** — AI writes the reply, you approve before anything is sent.
+  Choose OpenAI (API key), Codex or Claude.
+- **Lead finder in Facebook groups** — scan groups for buying-intent keywords ("need to buy", "price please"…),
+  tell buyers apart from sellers, save them as leads.
+- **B2B prospecting brain** — scan Google Maps and Fanpages area by area for shops (minimarts, dealers…) with
+  phone numbers, filtering out big chains and duplicates. Track each lead New → Contacted → Interested → Won,
+  schedule call-backs, generate outreach messages, export CSV.
+- **Automated workflows** — run on a schedule or on new messages (Facebook, Zalo): scan groups at 9:00 and 15:00,
+  remind you of unanswered chats, morning digest, end-of-day report, notify your team.
+  No workflow step ever messages a customer on its own.
+- **Zalo group AI** — read Zalo groups and set AI to read-only, draft or auto-reply.
+- **Activity log** — everything the app did.
+- **Bilingual UI** — English and Vietnamese; switch with the **VI | EN** toggle at the bottom of the sidebar.
+- **Claude MCP integration** — find leads and build workflows by chatting with Claude Desktop or Claude Code.
 
-## Bắt đầu
+## Requirements
 
-- **Tài khoản**: đăng nhập nick Facebook và Zalo của CHÍNH BẠN (mỗi người một máy, một bộ tài khoản).
-- **Fanpage → Kết nối**: nối Fanpage công ty để trả lời khách bằng tên Page.
-- **Cài đặt**: chọn AI soạn câu trả lời (nhập khoá OpenAI, hoặc dùng Codex / Claude).
-- Extension Chrome (tuỳ chọn, để quét bằng chính Chrome đang đăng nhập): tải ở trang Tổng quan, cài bằng
-  *Load unpacked* trong `chrome://extensions`.
+- [Node.js](https://nodejs.org) 22 or later (LTS)
+- Google Chrome
 
-## Việc hằng ngày
+## Installation
 
-| Mục | Dùng để |
-|---|---|
-| Tin nhắn | Chat Zalo / Messenger; gửi được ảnh, báo giá PDF, file (nút **Ảnh/Tệp**, dán hoặc kéo thả) |
-| Bình luận | Trả lời khách hỏi giá dưới bài viết |
-| Hộp thư Page | Tin nhắn và bình luận vào Fanpage |
-| Chờ duyệt | Câu AI soạn sẵn, bạn bấm duyệt mới gửi |
-| Khách hàng (Lead) | Não săn khách: quét Google Maps / Fanpage theo từng khu vực tìm cửa hàng (minimart, đại lý…) có SĐT, bỏ chuỗi lớn & trùng; theo dõi từng khách Mới → Đã liên hệ → Quan tâm → Chốt; hẹn gọi lại; AI soạn tin chào hàng; tải CSV |
-| Workflow tự động | Tự chạy theo giờ hoặc khi có tin mới (Facebook, Zalo): quét nhóm tìm khách 9h/15h, nhắc tin chưa trả lời, bản tin sáng, báo cáo cuối ngày, nhắn team. Không bước nào tự gửi tin cho khách |
-| Săn khách trong nhóm | Quét nhóm Facebook theo từ khoá "cần mua", "xin giá"… → danh sách khách |
-| Nhóm Zalo / AI cho Zalo | Đọc tin nhóm Zalo, chọn AI chỉ đọc / soạn / tự trả lời |
-| Lịch sử hoạt động | Mọi việc app đã làm |
-
-## Săn khách và dựng Workflow bằng Claude (tuỳ chọn)
-
-Nếu máy có **Claude Desktop** hoặc **Claude Code**, cài 2 MCP (săn khách `socialai-leads`, Workflow `socialai-workflows`) bằng một lệnh (SocialAI phải đang chạy):
-
+```bash
+npm ci
+cp .env.example .env        # Windows: copy .env.example .env
+npm start
 ```
+
+Then open <http://127.0.0.1:8789>.
+
+Next time, just run `npm start` and open the same address. Stop the app with Ctrl+C in the terminal.
+
+## Getting started
+
+- **Accounts** — sign in with **your own** Facebook and Zalo accounts (one person, one machine, one set of accounts). For Zalo, choose *Add account → Open Zalo QR code* and scan it with the Zalo app on your phone.
+- **Fanpage → Connect** — connect your company Page to reply to customers as the Page.
+- **Settings** — choose the AI that drafts replies (OpenAI key, Codex or Claude).
+- **Chrome extension** (optional, to scan using the Chrome you are already signed in to) — download it from the
+  Overview page and install it with *Load unpacked* in `chrome://extensions`.
+
+## Daily use
+
+| Section | What it is for |
+|---|---|
+| Messages | Zalo / Messenger chat; send images, PDF quotes and files |
+| Comments | Reply to customers asking for prices under your posts |
+| Page inbox | Messages and comments sent to your Fanpage |
+| Pending approval | AI-drafted replies waiting for you to approve |
+| Customers (Leads) | B2B prospecting: Google Maps / Fanpage scans by area, pipeline stages, call-backs, AI outreach, CSV export |
+| Automated workflows | Scheduled or event-triggered jobs for Facebook and Zalo; never message customers automatically |
+| Group lead hunting | Scan Facebook groups by keyword → list of buyers |
+| Zalo groups / Zalo AI | Read Zalo groups; choose AI read-only / draft / auto-reply |
+| Activity history | Everything the app has done |
+
+## Lead hunting and workflows with Claude (optional)
+
+If you have **Claude Desktop** or **Claude Code**, install the two MCP servers (`socialai-leads` for lead hunting,
+`socialai-workflows` for workflows) with one command while SocialAI is running:
+
+```bash
 npm run mcp:setup
 ```
 
-Khởi động lại Claude rồi nhắn tự nhiên, ví dụ:
-- "Tìm nhóm Facebook về order mỹ phẩm"
-- "Quét 5 nhóm đã tham gia, tìm người cần mua son, kem chống nắng"
-- "Lưu các khách cần mua lại, xuất danh sách CSV"
-- "Chạy não săn khách ở Bình Dương" · "Tìm 20 minimart ở Dĩ An trên Google Maps" · "Hôm nay cần gọi lại ai?"
-- "Dựng workflow 9h và 15h quét các nhóm bán sỉ tìm người cần mua, báo cho tôi qua Zalo" · "Workflow nào đang chạy lỗi?"
+Restart Claude and ask in plain language, for example:
 
-Claude dùng nick Facebook đã đăng nhập trong SocialAI để quét, đánh dấu ai **cần mua** / ai là **người bán**, lưu vào
-mục *Săn khách trong nhóm*. Claude chỉ trả lời bình luận của khách khi bạn đồng ý đúng câu đó.
-Workflow Claude dựng luôn được lưu ở trạng thái tắt; Claude hỏi bạn trước khi bật, chạy thử hay xoá.
-Gỡ ra: `npm run mcp:setup -- --remove`. Chỉ in cấu hình để tự dán: `npm run mcp:setup -- --print`.
+- "Find Facebook groups about cosmetics orders"
+- "Scan 5 groups I've joined for people who want to buy lipstick or sunscreen"
+- "Save the buyers and export a CSV"
+- "Run the lead brain in Binh Duong" · "Find 20 minimarts in Di An on Google Maps" · "Who do I need to call back today?"
+- "Build a workflow that scans wholesale groups at 9:00 and 15:00 for buyers and notifies me on Zalo" · "Which workflows are failing?"
 
-**Giữ nick an toàn:** mỗi ngày quét nhóm 1–2 lần, mỗi lần dưới 10 nhóm; không nhắn tin hàng loạt cho người lạ.
+Claude uses the Facebook account signed in to SocialAI to scan, marks who is a **buyer** and who is a **seller**,
+and saves them under *Group lead hunting*. Claude only replies to a customer's comment when you approve that exact reply.
+Workflows built by Claude are always saved disabled; Claude asks before enabling, test-running or deleting them.
 
-## Dữ liệu
+Remove: `npm run mcp:setup -- --remove`. Print the config to paste yourself: `npm run mcp:setup -- --print`.
 
-Mọi thứ (cookie đăng nhập, tin nhắn khách) nằm trong thư mục `data/` trên máy bạn. **Không gửi thư mục `data/`
-hay file `.env` cho bất kỳ ai.**
+**Keep your accounts safe:** scan groups once or twice a day, fewer than 10 groups each time, and never mass-message strangers.
 
-## Giấy phép
+## Translations
+
+The UI is written in Vietnamese and translated on the fly from `public/i18n/en.js`.
+After changing UI text, list strings that still need an English translation with:
+
+```bash
+node scripts/i18n-extract.mjs
+```
+
+## Data and privacy
+
+Everything (login cookies, customer messages) is stored in the `data/` folder on your machine.
+**Never share the `data/` folder or the `.env` file with anyone.**
+
+## Author
+
+Created and maintained by **[dangkhoagms.com](https://dangkhoagms.com)**.
+
+## License
+
+[PolyForm Noncommercial 1.0.0](LICENSE) — free for personal and noncommercial use.
