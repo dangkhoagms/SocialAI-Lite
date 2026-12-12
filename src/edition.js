@@ -1,9 +1,9 @@
 /**
- * Phiên bản app. SOCIALAI_EDITION=sale → bản cho nhân viên sale: chỉ Facebook + Zalo, chỉ các công cụ
- * chat với khách và tìm khách. Không đặt (mặc định "full") → đầy đủ như cũ.
+ * Phiên bản app. Repo SocialAI Lite luôn chạy bản Lite ("sale"): chỉ Facebook + Zalo, chỉ các công cụ
+ * chat với khách và tìm khách. Khoá cứng ở đây, không đọc SOCIALAI_EDITION trong .env nữa.
  * Giao diện đọc phiên bản từ thuộc tính data-edition của <body> (server chèn khi trả index.html).
  */
-export const EDITION = String(process.env.SOCIALAI_EDITION || "").trim().toLowerCase() === "sale" ? "sale" : "full";
+export const EDITION = "sale";
 export const isSale = EDITION === "sale";
 
 export const ALL_PLATFORMS = ["facebook", "zalo", "threads", "instagram", "telegram", "youtube"];
