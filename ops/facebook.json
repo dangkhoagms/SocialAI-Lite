@@ -1,0 +1,1135 @@
+{
+  "platform": "facebook",
+  "label": "Facebook (Graph API v23.0)",
+  "source": {
+    "package": "revidapi-facebook",
+    "nodeClass": "Facebook.node.js",
+    "nodeName": "facebookPage",
+    "version": 1,
+    "deobfuscated": "deob/fb3/final2.deob.js",
+    "descriptionJson": "deob/fb3/extract/Facebook.node.description.json",
+    "operationsDeclared": 26
+  },
+  "hosts": [
+    "graph.facebook.com",
+    "httpbin.org"
+  ],
+  "loginUrl": "https://www.facebook.com/",
+  "cookieDomain": ".facebook.com",
+  "requiredCookies": [
+    "c_user",
+    "xs",
+    "datr",
+    "sb",
+    "fr",
+    "presence"
+  ],
+  "authModel": "credential: revidapiFacebookApi (user/page access tokens + optional http proxy). Node reads no browser cookies itself; token-based Graph calls. Several ops delegate to an injected host runtime (global.* / common_2.*) that performs the session-bound work.",
+  "notes": [
+    "Graph base URL is a constant: https://graph.facebook.com/v23.0/ (L18281).",
+    "HTTP transport helpers: global.getDataWithUrl (GET) / global.postDataWithUrl (POST) injected by host runtime; requestConfig carries credential http/proxy settings.",
+    "Opaque delegated calls (captureNeeded): setPostPrivacy, getUsersInboxedToPage, sendPageMessageFid, sendPageImageMessageFid, sendPageImageMessageFromUrlsFid, uploadReel.",
+    "Pagination helper common_2.getNext + checkconfig/checkTokenConfig/checkPageTokenConfig gate credentials per op.",
+    "Only outbound non-Facebook endpoint is httpbin.org/ip used by testProxyConnection."
+  ],
+  "ops": [
+    {
+      "id": "facebook.user.getUserInfo",
+      "name": "getUserInfo",
+      "label": "Get User Info (facebook_id)",
+      "category": "user",
+      "method": "GET",
+      "url": "https://graph.facebook.com/v23.0/{userId}?fields={userInfoFields}",
+      "urlMode": "absolute",
+      "serviceKey": "graph.facebook.com",
+      "urlVariants": [],
+      "wire": "json",
+      "bodyTemplate": null,
+      "params": [
+        {
+          "name": "userId",
+          "type": "string",
+          "required": true,
+          "desc": "facebook_id (numeric)"
+        },
+        {
+          "name": "userInfoFields",
+          "type": "string",
+          "default": "basic",
+          "desc": "basic|advanced|favourite; expanded to field list and joined with ','"
+        }
+      ],
+      "args": [
+        "userId",
+        "userInfoFields"
+      ],
+      "captureNeeded": false,
+      "confidence": "certain",
+      "notes": "Node builds requestUrl inline (Facebook.node.js L19005). fields basic/advanced/favourite are comma-joined into ?fields=. Goes through global.getDataWithUrl with creds http config.",
+      "sourceFile": "deob/fb3/final2.deob.js#L19005"
+    },
+    {
+      "id": "facebook.user.getUserPosts",
+      "name": "getUserPosts",
+      "label": "Get User Posts",
+      "category": "user",
+      "method": "GET",
+      "url": "https://graph.facebook.com/v23.0/{userId}/feed?fields={fields}&since={since}&until={until}&limit={limit}&after={next}",
+      "urlMode": "absolute",
+      "serviceKey": "graph.facebook.com",
+      "urlVariants": [],
+      "wire": "json",
+      "bodyTemplate": null,
+      "params": [
+        {
+          "name": "userId",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "next",
+          "type": "string",
+          "desc": "after cursor for pagination"
+        },
+        {
+          "name": "limit",
+          "type": "number",
+          "default": 25
+        },
+        {
+          "name": "since",
+          "type": "string",
+          "desc": "unix ts"
+        },
+        {
+          "name": "until",
+          "type": "string",
+          "desc": "unix ts"
+        }
+      ],
+      "args": [
+        "userId",
+        "next",
+        "limit",
+        "since",
+        "until"
+      ],
+      "captureNeeded": false,
+      "confidence": "certain",
+      "notes": "Same feed builder as page/group posts (L19126). Empty optionals omitted; continues via common_2.getNext while next != null and output.length < limit.",
+      "sourceFile": "deob/fb3/final2.deob.js#L19126"
+    },
+    {
+      "id": "facebook.user.createUserPost",
+      "name": "createUserPost",
+      "label": "Create User Post",
+      "category": "user",
+      "method": "POST",
+      "url": "https://graph.facebook.com/v23.0/{userId}/feed",
+      "urlMode": "absolute",
+      "serviceKey": "graph.facebook.com",
+      "urlVariants": [],
+      "wire": "json",
+      "bodyTemplate": null,
+      "params": [
+        {
+          "name": "userId",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "contentType",
+          "type": "enum",
+          "enum": [
+            "textOnly",
+            "previewUrl",
+            "media",
+            "background",
+            "backgroundAndImage"
+          ]
+        },
+        {
+          "name": "text",
+          "type": "string",
+          "desc": "message"
+        },
+        {
+          "name": "previewUrl",
+          "type": "string",
+          "desc": "link for previewUrl mode"
+        },
+        {
+          "name": "mediaIds",
+          "type": "string",
+          "desc": "comma-separated media_fbid values"
+        },
+        {
+          "name": "backgroundPresetId",
+          "type": "string",
+          "desc": "background preset token"
+        }
+      ],
+      "args": [
+        "userId",
+        "contentType",
+        "text",
+        "previewUrl",
+        "mediaIds",
+        "backgroundPresetId"
+      ],
+      "captureNeeded": false,
+      "confidence": "certain",
+      "notes": "POST body built in-node: message / link / attached_media[] / background_asset_id, then global.postDataWithUrl (L19344, L19449).",
+      "sourceFile": "deob/fb3/final2.deob.js#L19344"
+    },
+    {
+      "id": "facebook.user.setPostPrivacy",
+      "name": "setPostPrivacy",
+      "label": "Set Post Privacy",
+      "category": "user",
+      "method": "POST",
+      "url": "https://graph.facebook.com/v23.0/{postId}",
+      "urlMode": "absolute",
+      "serviceKey": "graph.facebook.com",
+      "urlVariants": [],
+      "wire": "json",
+      "bodyTemplate": null,
+      "params": [
+        {
+          "name": "postId",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "privacyScope",
+          "type": "enum",
+          "enum": [
+            "EVERYONE",
+            "FRIENDS",
+            "SELF"
+          ]
+        }
+      ],
+      "args": [
+        "postId",
+        "privacyScope"
+      ],
+      "captureNeeded": true,
+      "confidence": "certain-call/unknown-wire",
+      "notes": "Delegated to injected host runtime global['setPostPrivacy'] (L21706) - request shape opaque, captureNeeded.",
+      "sourceFile": "deob/fb3/final2.deob.js#L21706"
+    },
+    {
+      "id": "facebook.page.getPages",
+      "name": "getPages",
+      "label": "Get All Pages User Manage",
+      "category": "page",
+      "method": "GET",
+      "url": "https://graph.facebook.com/v23.0/me/accounts?fields=id,name,category,category_list,picture{...}",
+      "urlMode": "absolute",
+      "serviceKey": "graph.facebook.com",
+      "urlVariants": [],
+      "wire": "json",
+      "bodyTemplate": null,
+      "params": [
+        {
+          "name": "(implicit session token)",
+          "type": "credential",
+          "desc": "revidapiFacebookApi credential supplies user access token"
+        }
+      ],
+      "args": [],
+      "captureNeeded": false,
+      "confidence": "certain",
+      "notes": "L21557. fields list includes id,name,category,category_list,picture.width(720),picture.height(720),picture. Verified literal.",
+      "sourceFile": "deob/fb3/final2.deob.js#L21557"
+    },
+    {
+      "id": "facebook.page.getPageInfo",
+      "name": "getPageInfo",
+      "label": "Get Page Info",
+      "category": "page",
+      "method": "GET",
+      "url": "https://graph.facebook.com/v23.0/{pageId}?fields={...}",
+      "urlMode": "absolute",
+      "serviceKey": "graph.facebook.com",
+      "urlVariants": [],
+      "wire": "json",
+      "bodyTemplate": null,
+      "params": [
+        {
+          "name": "pageId",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "args": [
+        "pageId"
+      ],
+      "captureNeeded": false,
+      "confidence": "certain",
+      "notes": "Node-level id fetch; fields resolved from shared page field set (L19066/L19084).",
+      "sourceFile": "deob/fb3/final2.deob.js#L19066"
+    },
+    {
+      "id": "facebook.page.getPagePosts",
+      "name": "getPagePosts",
+      "label": "Get Page Posts",
+      "category": "page",
+      "method": "GET",
+      "url": "https://graph.facebook.com/v23.0/{pageId}/feed?fields={fields}&since={since}&until={until}&limit={limit}&after={next}",
+      "urlMode": "absolute",
+      "serviceKey": "graph.facebook.com",
+      "urlVariants": [],
+      "wire": "json",
+      "bodyTemplate": null,
+      "params": [
+        {
+          "name": "pageId",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "next",
+          "type": "string"
+        },
+        {
+          "name": "limit",
+          "type": "number",
+          "default": 25
+        },
+        {
+          "name": "since",
+          "type": "string"
+        },
+        {
+          "name": "until",
+          "type": "string"
+        }
+      ],
+      "args": [
+        "pageId",
+        "next",
+        "limit",
+        "since",
+        "until"
+      ],
+      "captureNeeded": false,
+      "confidence": "certain",
+      "notes": "Shared feed builder with pagination loop (L19126).",
+      "sourceFile": "deob/fb3/final2.deob.js#L19126"
+    },
+    {
+      "id": "facebook.page.getUsersInboxedToPage",
+      "name": "getUsersInboxedToPage",
+      "label": "Get Users Inboxed To Page (facebook_id)",
+      "category": "page",
+      "method": "GET",
+      "url": "{opaque: global.fetchUsersInbox}",
+      "urlMode": "absolute",
+      "serviceKey": "graph.facebook.com",
+      "urlVariants": [],
+      "wire": "json",
+      "bodyTemplate": null,
+      "params": [
+        {
+          "name": "pageId",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "cursor",
+          "type": "string",
+          "desc": "before cursor"
+        },
+        {
+          "name": "limit",
+          "type": "number",
+          "default": 25
+        }
+      ],
+      "args": [
+        "pageId",
+        "cursor",
+        "limit"
+      ],
+      "captureNeeded": true,
+      "confidence": "certain-call/unknown-wire",
+      "notes": "Delegated to injected host runtime global['fetchUsersInbox'] (L20015). Endpoint/params opaque in node bundle - captureNeeded.",
+      "sourceFile": "deob/fb3/final2.deob.js#L20015"
+    },
+    {
+      "id": "facebook.page.createPagePost",
+      "name": "createPagePost",
+      "label": "Create Page Post",
+      "category": "page",
+      "method": "POST",
+      "url": "https://graph.facebook.com/v23.0/{pageId}/feed",
+      "urlMode": "absolute",
+      "serviceKey": "graph.facebook.com",
+      "urlVariants": [],
+      "wire": "json",
+      "bodyTemplate": null,
+      "params": [
+        {
+          "name": "pageId",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "contentType",
+          "type": "enum",
+          "enum": [
+            "textOnly",
+            "previewUrl",
+            "media",
+            "background",
+            "backgroundAndImage"
+          ]
+        },
+        {
+          "name": "text",
+          "type": "string"
+        },
+        {
+          "name": "previewUrl",
+          "type": "string"
+        },
+        {
+          "name": "mediaIds",
+          "type": "string"
+        },
+        {
+          "name": "backgroundPresetId",
+          "type": "string"
+        }
+      ],
+      "args": [
+        "pageId",
+        "contentType",
+        "text",
+        "previewUrl",
+        "mediaIds",
+        "backgroundPresetId"
+      ],
+      "captureNeeded": false,
+      "confidence": "certain",
+      "notes": "POST /{pageId}/feed built in-node then global.postDataWithUrl (L19477/L19488).",
+      "sourceFile": "deob/fb3/final2.deob.js#L19477"
+    },
+    {
+      "id": "facebook.group.getGroupInfo",
+      "name": "getGroupInfo",
+      "label": "Get Group Info",
+      "category": "group",
+      "method": "GET",
+      "url": "https://graph.facebook.com/v23.0/{groupId}?fields={...}",
+      "urlMode": "absolute",
+      "serviceKey": "graph.facebook.com",
+      "urlVariants": [],
+      "wire": "json",
+      "bodyTemplate": null,
+      "params": [
+        {
+          "name": "groupId",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "args": [
+        "groupId"
+      ],
+      "captureNeeded": false,
+      "confidence": "certain",
+      "notes": "L18986.",
+      "sourceFile": "deob/fb3/final2.deob.js#L18986"
+    },
+    {
+      "id": "facebook.group.getGroupPosts",
+      "name": "getGroupPosts",
+      "label": "Get Group Posts",
+      "category": "group",
+      "method": "GET",
+      "url": "https://graph.facebook.com/v23.0/{groupId}/feed?fields={fields}&limit={limit}&after={next}",
+      "urlMode": "absolute",
+      "serviceKey": "graph.facebook.com",
+      "urlVariants": [],
+      "wire": "json",
+      "bodyTemplate": null,
+      "params": [
+        {
+          "name": "groupId",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "next",
+          "type": "string"
+        },
+        {
+          "name": "limit",
+          "type": "number",
+          "default": 25
+        },
+        {
+          "name": "since",
+          "type": "string"
+        },
+        {
+          "name": "until",
+          "type": "string"
+        }
+      ],
+      "args": [
+        "groupId",
+        "next",
+        "limit",
+        "since",
+        "until"
+      ],
+      "captureNeeded": false,
+      "confidence": "certain",
+      "notes": "Shared feed builder (L19126).",
+      "sourceFile": "deob/fb3/final2.deob.js#L19126"
+    },
+    {
+      "id": "facebook.group.createGroupPostByUser",
+      "name": "createGroupPostByUser",
+      "label": "Create Group Post using User",
+      "category": "group",
+      "method": "POST",
+      "url": "https://graph.facebook.com/v23.0/{groupId}/feed",
+      "urlMode": "absolute",
+      "serviceKey": "graph.facebook.com",
+      "urlVariants": [],
+      "wire": "json",
+      "bodyTemplate": null,
+      "params": [
+        {
+          "name": "groupId",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "contentType",
+          "type": "enum",
+          "enum": [
+            "textOnly",
+            "previewUrl",
+            "media",
+            "background",
+            "backgroundAndImage"
+          ]
+        },
+        {
+          "name": "text",
+          "type": "string"
+        },
+        {
+          "name": "previewUrl",
+          "type": "string"
+        },
+        {
+          "name": "mediaIds",
+          "type": "string"
+        },
+        {
+          "name": "backgroundPresetId",
+          "type": "string"
+        }
+      ],
+      "args": [
+        "groupId",
+        "contentType",
+        "text",
+        "previewUrl",
+        "mediaIds",
+        "backgroundPresetId"
+      ],
+      "captureNeeded": false,
+      "confidence": "certain",
+      "notes": "As user token; same feed body builder (L19344).",
+      "sourceFile": "deob/fb3/final2.deob.js#L19344"
+    },
+    {
+      "id": "facebook.group.createGroupPostByPage",
+      "name": "createGroupPostByPage",
+      "label": "Create Group Post using Page",
+      "category": "group",
+      "method": "POST",
+      "url": "https://graph.facebook.com/v23.0/{groupId}/feed",
+      "urlMode": "absolute",
+      "serviceKey": "graph.facebook.com",
+      "urlVariants": [],
+      "wire": "json",
+      "bodyTemplate": null,
+      "params": [
+        {
+          "name": "pageId",
+          "type": "string",
+          "required": true,
+          "desc": "acting page"
+        },
+        {
+          "name": "groupId",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "contentType",
+          "type": "enum",
+          "enum": [
+            "textOnly",
+            "previewUrl",
+            "media",
+            "background",
+            "backgroundAndImage"
+          ]
+        },
+        {
+          "name": "text",
+          "type": "string"
+        },
+        {
+          "name": "previewUrl",
+          "type": "string"
+        },
+        {
+          "name": "mediaIds",
+          "type": "string"
+        },
+        {
+          "name": "backgroundPresetId",
+          "type": "string"
+        }
+      ],
+      "args": [
+        "pageId",
+        "groupId",
+        "contentType",
+        "text",
+        "previewUrl",
+        "mediaIds",
+        "backgroundPresetId"
+      ],
+      "captureNeeded": false,
+      "confidence": "certain",
+      "notes": "As page token (L19488).",
+      "sourceFile": "deob/fb3/final2.deob.js#L19488"
+    },
+    {
+      "id": "facebook.message.sendPageMessageFid",
+      "name": "sendPageMessageFid",
+      "label": "Send Page Message (facebook_id)",
+      "category": "message",
+      "method": "POST",
+      "url": "{opaque: global.sendPageMessageWithApiKey}",
+      "urlMode": "absolute",
+      "serviceKey": "graph.facebook.com",
+      "urlVariants": [],
+      "wire": "json",
+      "bodyTemplate": null,
+      "params": [
+        {
+          "name": "pageId",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "recipientId",
+          "type": "string",
+          "required": true,
+          "desc": "facebook_id / PSID"
+        },
+        {
+          "name": "text",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "args": [
+        "pageId",
+        "recipientId",
+        "text"
+      ],
+      "captureNeeded": true,
+      "confidence": "certain-call/unknown-wire",
+      "notes": "Delegated to injected host runtime global['sendPageMessageWithApiKey'] (L20229) - endpoint opaque, captureNeeded.",
+      "sourceFile": "deob/fb3/final2.deob.js#L20229"
+    },
+    {
+      "id": "facebook.message.sendPageImageMessageFid",
+      "name": "sendPageImageMessageFid",
+      "label": "Send Page Image Message (facebook_id)",
+      "category": "message",
+      "method": "POST",
+      "url": "{opaque: common.sendImageMessage}",
+      "urlMode": "absolute",
+      "serviceKey": "graph.facebook.com",
+      "urlVariants": [],
+      "wire": "json",
+      "bodyTemplate": null,
+      "params": [
+        {
+          "name": "pageId",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "recipientId",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "text",
+          "type": "string"
+        },
+        {
+          "name": "imagePath",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "args": [
+        "pageId",
+        "recipientId",
+        "text",
+        "imagePath"
+      ],
+      "captureNeeded": true,
+      "confidence": "certain-call/unknown-wire",
+      "notes": "Delegated to shared lib common_2['sendImageMessage'] (L20300+) - upload then send, opaque, captureNeeded.",
+      "sourceFile": "deob/fb3/final2.deob.js#L20300"
+    },
+    {
+      "id": "facebook.message.sendPageImageMessageFromUrlsFid",
+      "name": "sendPageImageMessageFromUrlsFid",
+      "label": "Send Page Image Message from URLs (facebook_id)",
+      "category": "message",
+      "method": "POST",
+      "url": "{opaque: common.sendImageMessageFromUrls}",
+      "urlMode": "absolute",
+      "serviceKey": "graph.facebook.com",
+      "urlVariants": [],
+      "wire": "json",
+      "bodyTemplate": null,
+      "params": [
+        {
+          "name": "pageId",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "recipientId",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "text",
+          "type": "string"
+        },
+        {
+          "name": "imageUrl",
+          "type": "string",
+          "required": true,
+          "desc": "remote image, downloaded to temp dir first"
+        },
+        {
+          "name": "customTempDir",
+          "type": "string",
+          "desc": "temp download directory override"
+        }
+      ],
+      "args": [
+        "pageId",
+        "recipientId",
+        "text",
+        "imageUrl",
+        "customTempDir"
+      ],
+      "captureNeeded": true,
+      "confidence": "certain-call/unknown-wire",
+      "notes": "Delegated to common_2['sendImageMessageFromUrls'] (L21349): downloads URL to temp dir, then image-message path. Opaque transport.",
+      "sourceFile": "deob/fb3/final2.deob.js#L21349"
+    },
+    {
+      "id": "facebook.message.getMessageHistory",
+      "name": "getMessageHistory",
+      "label": "Get Message History",
+      "category": "message",
+      "method": "GET",
+      "url": "https://graph.facebook.com/v23.0/t_{threadId}/messages?fields=id,message,created_time,from&limit={limit}&after={next}",
+      "urlMode": "absolute",
+      "serviceKey": "graph.facebook.com",
+      "urlVariants": [],
+      "wire": "json",
+      "bodyTemplate": null,
+      "params": [
+        {
+          "name": "pageId",
+          "type": "string",
+          "desc": "page context"
+        },
+        {
+          "name": "threadId",
+          "type": "string",
+          "required": true,
+          "desc": "thread id (t_ prefix added by node)"
+        },
+        {
+          "name": "next",
+          "type": "string"
+        },
+        {
+          "name": "limit",
+          "type": "number",
+          "default": 25
+        }
+      ],
+      "args": [
+        "pageId",
+        "threadId",
+        "next",
+        "limit"
+      ],
+      "captureNeeded": false,
+      "confidence": "certain",
+      "notes": "L21484: LITERAL 't_' + threadId + '/messages?fields=id,message,created_time,from'. Highest-confidence send/receive path in this node.",
+      "sourceFile": "deob/fb3/final2.deob.js#L21484"
+    },
+    {
+      "id": "facebook.comment.getPostComment",
+      "name": "getPostComment",
+      "label": "Get Post Comment",
+      "category": "comment",
+      "method": "GET",
+      "url": "https://graph.facebook.com/v23.0/{postId}/comments?fields=from,created_time,message,id&limit={limit}&after={next}",
+      "urlMode": "absolute",
+      "serviceKey": "graph.facebook.com",
+      "urlVariants": [],
+      "wire": "json",
+      "bodyTemplate": null,
+      "params": [
+        {
+          "name": "postId",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "next",
+          "type": "string"
+        },
+        {
+          "name": "limit",
+          "type": "number",
+          "default": 25
+        }
+      ],
+      "args": [
+        "postId",
+        "next",
+        "limit"
+      ],
+      "captureNeeded": false,
+      "confidence": "certain",
+      "notes": "L19254 literal fields=from,created_time,message,id.",
+      "sourceFile": "deob/fb3/final2.deob.js#L19254"
+    },
+    {
+      "id": "facebook.comment.createPostComment",
+      "name": "createPostComment",
+      "label": "Create Post Comment",
+      "category": "comment",
+      "method": "POST",
+      "url": "https://graph.facebook.com/v23.0/{postId}/comments",
+      "urlMode": "absolute",
+      "serviceKey": "graph.facebook.com",
+      "urlVariants": [],
+      "wire": "json",
+      "bodyTemplate": null,
+      "params": [
+        {
+          "name": "commentAs",
+          "type": "enum",
+          "enum": [
+            "user",
+            "page"
+          ]
+        },
+        {
+          "name": "pageId",
+          "type": "string",
+          "desc": "required when commentAs=page"
+        },
+        {
+          "name": "postId",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "text",
+          "type": "string"
+        },
+        {
+          "name": "mediaInputMethod",
+          "type": "enum",
+          "enum": [
+            "id",
+            "url"
+          ]
+        },
+        {
+          "name": "mediaId",
+          "type": "string"
+        },
+        {
+          "name": "imageUrl",
+          "type": "string"
+        }
+      ],
+      "args": [
+        "commentAs",
+        "pageId",
+        "postId",
+        "text",
+        "mediaInputMethod",
+        "mediaId",
+        "imageUrl"
+      ],
+      "captureNeeded": false,
+      "confidence": "certain",
+      "notes": "L19663 POST /{postId}/comments via global.postDataWithUrl.",
+      "sourceFile": "deob/fb3/final2.deob.js#L19663"
+    },
+    {
+      "id": "facebook.post.getPostDetail",
+      "name": "getPostDetail",
+      "label": "Get Post Detail",
+      "category": "post",
+      "method": "GET",
+      "url": "https://graph.facebook.com/v23.0/{postId}?fields={...}",
+      "urlMode": "absolute",
+      "serviceKey": "graph.facebook.com",
+      "urlVariants": [],
+      "wire": "json",
+      "bodyTemplate": null,
+      "params": [
+        {
+          "name": "postId",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "args": [
+        "postId"
+      ],
+      "captureNeeded": false,
+      "confidence": "certain",
+      "notes": "L21749: base + postId + '?fields=' + field list.",
+      "sourceFile": "deob/fb3/final2.deob.js#L21749"
+    },
+    {
+      "id": "facebook.post.getPostMetrics",
+      "name": "getPostMetrics",
+      "label": "Get Post Metrics",
+      "category": "post",
+      "method": "GET",
+      "url": "https://graph.facebook.com/v23.0/{postId}?fields=likes.summary(true),comments.summary(true),shares.summary(true)",
+      "urlMode": "absolute",
+      "serviceKey": "graph.facebook.com",
+      "urlVariants": [],
+      "wire": "json",
+      "bodyTemplate": null,
+      "params": [
+        {
+          "name": "postId",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "args": [
+        "postId"
+      ],
+      "captureNeeded": false,
+      "confidence": "certain",
+      "notes": "L21719/L21806: metrics derived from summary(true) aggregates of the post object.",
+      "sourceFile": "deob/fb3/final2.deob.js#L21806"
+    },
+    {
+      "id": "facebook.media.uploadPhoto",
+      "name": "uploadPhoto",
+      "label": "Upload Photo",
+      "category": "media",
+      "method": "POST",
+      "url": "https://graph.facebook.com/v23.0/{targetId}/photos",
+      "urlMode": "absolute",
+      "serviceKey": "graph.facebook.com",
+      "urlVariants": [],
+      "wire": "json",
+      "bodyTemplate": null,
+      "params": [
+        {
+          "name": "uploadMethod",
+          "type": "enum",
+          "enum": [
+            "url",
+            "binary"
+          ]
+        },
+        {
+          "name": "mediaUrl",
+          "type": "string",
+          "desc": "when uploadMethod=url"
+        },
+        {
+          "name": "binaryData",
+          "type": "string",
+          "desc": "binary property name when uploadMethod=binary"
+        },
+        {
+          "name": "uploadTarget",
+          "type": "enum",
+          "enum": [
+            "profile",
+            "page"
+          ]
+        },
+        {
+          "name": "pageId",
+          "type": "string",
+          "desc": "when uploadTarget=page"
+        }
+      ],
+      "args": [
+        "uploadMethod",
+        "mediaUrl",
+        "binaryData",
+        "uploadTarget",
+        "pageId"
+      ],
+      "captureNeeded": false,
+      "confidence": "certain",
+      "notes": "L19803 literal base + targetId + '/photos', then global.postDataWithUrl (L19829). targetId = pageId when uploadTarget=page, else resolved own id.",
+      "sourceFile": "deob/fb3/final2.deob.js#L19803"
+    },
+    {
+      "id": "facebook.media.uploadReel",
+      "name": "uploadReel",
+      "label": "Upload Reel",
+      "category": "media",
+      "method": "POST",
+      "url": "{opaque: rup.uploadReelFb}",
+      "urlMode": "absolute",
+      "serviceKey": "graph.facebook.com",
+      "urlVariants": [],
+      "wire": "json",
+      "bodyTemplate": null,
+      "params": [
+        {
+          "name": "reelBinaryData",
+          "type": "string",
+          "required": true,
+          "desc": "binary property name"
+        },
+        {
+          "name": "reelCaption",
+          "type": "string"
+        },
+        {
+          "name": "reelPrivacy",
+          "type": "enum",
+          "enum": [
+            "EVERYONE",
+            "FRIENDS",
+            "SELF"
+          ]
+        }
+      ],
+      "args": [
+        "reelBinaryData",
+        "reelCaption",
+        "reelPrivacy"
+      ],
+      "captureNeeded": true,
+      "confidence": "certain-call/unknown-wire",
+      "notes": "L22147+ delegates to rup_1['uploadReelFb'] (host runtime) - reel upload flow opaque, captureNeeded.",
+      "sourceFile": "deob/fb3/final2.deob.js#L22147"
+    },
+    {
+      "id": "facebook.system.testProxyConnection",
+      "name": "testProxyConnection",
+      "label": "Test Proxy Connection",
+      "category": "testFeatures",
+      "method": "GET",
+      "url": "https://httpbin.org/ip",
+      "urlMode": "absolute",
+      "serviceKey": "graph.facebook.com",
+      "urlVariants": [],
+      "wire": "json",
+      "bodyTemplate": null,
+      "params": [],
+      "args": [],
+      "captureNeeded": false,
+      "confidence": "certain",
+      "notes": "L21909 LITERAL. Direct node-fetch GET through optional https-proxy-agent built from credential proxy; returns publicIp/origin + x-response-time. NOT a facebook endpoint.",
+      "sourceFile": "deob/fb3/final2.deob.js#L21909"
+    },
+    {
+      "id": "facebook.system.setDBMode",
+      "name": "setDBMode",
+      "label": "Set DB Mode",
+      "category": "testFeatures",
+      "method": "LOCAL",
+      "url": "",
+      "urlMode": "absolute",
+      "serviceKey": "graph.facebook.com",
+      "urlVariants": [],
+      "wire": "json",
+      "bodyTemplate": null,
+      "params": [
+        {
+          "name": "debugAuthKey",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "logLevel",
+          "type": "enum",
+          "enum": [
+            "error",
+            "warn",
+            "info",
+            "debug"
+          ]
+        }
+      ],
+      "args": [
+        "debugAuthKey",
+        "logLevel"
+      ],
+      "captureNeeded": false,
+      "confidence": "certain",
+      "notes": "No network. Validates debugAuthKey via debug_auth_1.validateDebugAuthKey then sets logger_1.setLogLevel + globalThis.setLogLevel (L22050-22085).",
+      "sourceFile": "deob/fb3/final2.deob.js#L22050"
+    },
+    {
+      "id": "facebook.system.getDBMode",
+      "name": "getDBMode",
+      "label": "Get DB Mode",
+      "category": "testFeatures",
+      "method": "LOCAL",
+      "url": "",
+      "urlMode": "absolute",
+      "serviceKey": "graph.facebook.com",
+      "urlVariants": [],
+      "wire": "json",
+      "bodyTemplate": null,
+      "params": [],
+      "args": [],
+      "captureNeeded": false,
+      "confidence": "certain",
+      "notes": "No network. Reads logger_1.getLogLevel + globalThis.getLogLevel (L22087-22115).",
+      "sourceFile": "deob/fb3/final2.deob.js#L22087"
+    }
+  ]
+}

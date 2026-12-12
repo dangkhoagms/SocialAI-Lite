@@ -1,0 +1,85 @@
+{
+  "manifest_version": 3,
+  "name": "DANGKHOAGMS - Social AI",
+  "version": "1.4.0",
+  "description": "Đồng bộ tài khoản và khách tiềm năng với dashboard DANGKHOAGMS - Social AI trên 127.0.0.1:8789. Không gửi dữ liệu tới RevidAPI.",
+  "minimum_chrome_version": "116",
+  "permissions": [
+    "cookies",
+    "storage",
+    "unlimitedStorage",
+    "tabs",
+    "activeTab",
+    "scripting",
+    "alarms",
+    "notifications",
+    "declarativeNetRequest"
+  ],
+  "host_permissions": [
+    "https://*.facebook.com/*",
+    "https://*.fbcdn.net/*",
+    "https://*.tiktok.com/*",
+    "https://*.zalo.me/*",
+    "https://zalo.me/*",
+    "https://*.threads.com/*",
+    "https://*.instagram.com/*",
+    "https://studio.youtube.com/*",
+    "http://127.0.0.1/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "DANGKHOAGMS - Social AI",
+    "default_popup": "popup.html"
+  },
+  "options_page": "options.html",
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*.facebook.com/*"
+      ],
+      "js": [
+        "net-hook.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN",
+      "all_frames": false
+    },
+    {
+      "matches": [
+        "https://*.facebook.com/*",
+        "https://*.tiktok.com/*",
+        "https://chat.zalo.me/*"
+      ],
+      "js": [
+        "fb-parse.js",
+        "content.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": false
+    },
+    {
+      "matches": [
+        "https://*.facebook.com/*",
+        "https://*.tiktok.com/*",
+        "https://chat.zalo.me/*"
+      ],
+      "js": [
+        "scan.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'none'; connect-src http://127.0.0.1:8789; img-src 'self' data:; style-src 'self' 'unsafe-inline'"
+  }
+}

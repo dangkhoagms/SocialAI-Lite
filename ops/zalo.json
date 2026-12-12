@@ -1,0 +1,8120 @@
+{
+ "platform": "zalo",
+ "label": "Zalo",
+ "source": {
+  "package": "n8n-nodes-social-zalo",
+  "version": "0.0.13",
+  "path": "dist/libs/src/apis",
+  "apiFiles": 149,
+  "sdk": "zalo-api (TypeScript SDK bundled in dist/libs)"
+ },
+ "hosts": [
+  "chat.zalo.me",
+  "wpa.chat.zalo.me",
+  "id.zalo.me",
+  "jr.chat.zalo.me"
+ ],
+ "loginUrl": "https://chat.zalo.me/",
+ "cookieDomain": ".zalo.me",
+ "requiredCookies": [
+  "zpsid"
+ ],
+ "authModel": {
+  "style": "cookie + AES params",
+  "how": "Đăng nhập lấy cookie (zpsid, zpw_sek...) + secretKey. Mọi request gửi kèm cookie qua CookieJar. Phần lớn payload được encodeAES(JSON) rồi truyền qua tham số `params`. Host dịch vụ lấy từ zpw_service_map_v3 (trả về ở /api/login/getServerInfo) nên không hardcode được.",
+  "headers": "User-Agent/ngôn ngữ/imei do SDK tự sinh (getDefaultHeaders); `params` là ciphertext AES."
+ },
+ "notes": [
+  "zalo.json sinh từ giải mã tĩnh 149 file dist/libs/src/apis/*.js (obfuscator.io) — không chạy code.",
+  "url dạng {svc:<key>} = host lấy từ zpw_service_map_v3[key] (phần tử [0] hoặc giá trị string).",
+  "wire=aes-params: query/body là `params=AES(JSON(payload))`; bodyTemplate liệt kê payload gốc trước mã hóa.",
+  "captureNeeded=true: endpoint/body không thể dựng tĩnh, cần capture runtime."
+ ],
+ "ops": [
+  {
+   "id": "zalo.friend.acceptFriendRequest",
+   "name": "acceptFriendRequest",
+   "label": "Chấp nhận lời mời của bạn bè",
+   "category": "Friend",
+   "method": "POST",
+   "url": "{svc:friend}/api/friend/accept",
+   "urlMode": "service-map",
+   "serviceKey": "friend",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "fid",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "language",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x493d8d",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "fid"
+     ],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/acceptFriendRequest.js"
+  },
+  {
+   "id": "zalo.group.addGroupBlockedMember",
+   "name": "addGroupBlockedMember",
+   "label": "Thêm thành viên của bị chặn nhóm",
+   "category": "Group",
+   "method": "GET",
+   "url": "{svc:group}/api/group/blockedmems/add",
+   "urlMode": "service-map",
+   "serviceKey": "group",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "grid",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "members",
+     "type": "array<string>",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x16c69d",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "members"
+     ],
+     "caller": false
+    },
+    {
+     "arg": "_0x1bcc25",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "grid"
+     ],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/addGroupBlockedMember.js"
+  },
+  {
+   "id": "zalo.group.addGroupDeputy",
+   "name": "addGroupDeputy",
+   "label": "Thêm phó nhóm nhóm",
+   "category": "Group",
+   "method": "GET",
+   "url": "{svc:group}/api/group/admins/add",
+   "urlMode": "service-map",
+   "serviceKey": "group",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "grid",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "members",
+     "type": "array<string>",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "imei",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x3e5167",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "members"
+     ],
+     "caller": false
+    },
+    {
+     "arg": "_0x556a59",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "grid"
+     ],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/addGroupDeputy.js"
+  },
+  {
+   "id": "zalo.group.addPollOptions",
+   "name": "addPollOptions",
+   "label": "Thêm tùy chọn bình chọn",
+   "category": "Group",
+   "method": "GET",
+   "url": "{svc:group}/api/poll/option/add",
+   "urlMode": "service-map",
+   "serviceKey": "group",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "poll_id",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "new_options",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "voted_option_ids",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x248853",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "poll_id",
+      "voted_option_ids"
+     ],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/addPollOptions.js"
+  },
+  {
+   "id": "zalo.quickmessage.addQuickMessage",
+   "name": "addQuickMessage",
+   "label": "Thêm tin nhắn của nhanh",
+   "category": "QuickMessage",
+   "method": "GET",
+   "url": "{svc:quick_message}/api/quickmessage/create",
+   "urlMode": "service-map",
+   "serviceKey": "quick_message",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "keyword",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "message",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "type",
+     "type": "number",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "imei",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "media",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x516122",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "keyword"
+     ],
+     "caller": true
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/addQuickMessage.js"
+  },
+  {
+   "id": "zalo.message.addReaction",
+   "name": "addReaction",
+   "label": "Thêm cảm xúc",
+   "category": "Message",
+   "method": "POST",
+   "url": "{svc:reaction}/api/message/reaction",
+   "urlMode": "service-map",
+   "serviceKey": "reaction",
+   "urlVariants": [
+    {
+     "path": "/api/message/reaction",
+     "serviceKey": "reaction",
+     "url": "{svc:reaction}/api/message/reaction",
+     "mode": "service-map"
+    },
+    {
+     "path": "/api/group/reaction",
+     "serviceKey": "reaction",
+     "url": "{svc:reaction}/api/group/reaction",
+     "mode": "service-map"
+    }
+   ],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "react_list",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "toid",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "grid",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "imei",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0xeb247",
+     "default": null,
+     "type": "any",
+     "mapsTo": [],
+     "caller": false
+    },
+    {
+     "arg": "_0xbd9fde",
+     "default": null,
+     "type": "any",
+     "mapsTo": [],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/addReaction.js"
+  },
+  {
+   "id": "zalo.conversation.addUnreadMark",
+   "name": "addUnreadMark",
+   "label": "Thêm đánh dấu của chưa đọc",
+   "category": "Conversation",
+   "method": "POST",
+   "url": "{svc:conversation}/api/conv/addUnreadMark",
+   "urlMode": "service-map",
+   "serviceKey": "conversation",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "param",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x1b31a6",
+     "default": null,
+     "type": "any",
+     "mapsTo": [],
+     "caller": false
+    },
+    {
+     "arg": "_0x4c87a7",
+     "default": "index_js_1[\"ThreadType\"][\"User\"]",
+     "type": "any",
+     "mapsTo": [],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/addUnreadMark.js"
+  },
+  {
+   "id": "zalo.group.addUserToGroup",
+   "name": "addUserToGroup",
+   "label": "Thêm nhóm của đến người dùng",
+   "category": "Group",
+   "method": "POST",
+   "url": "{svc:group}/api/group/invite/v2",
+   "urlMode": "service-map",
+   "serviceKey": "group",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "grid",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "members",
+     "type": "array<string>",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "memberTypes",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "imei",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "clientLang",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x242c15",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "members",
+      "memberTypes"
+     ],
+     "caller": false
+    },
+    {
+     "arg": "_0x370713",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "grid"
+     ],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/addUserToGroup.js"
+  },
+  {
+   "id": "zalo.friend.blockUser",
+   "name": "blockUser",
+   "label": "Chặn người dùng",
+   "category": "Friend",
+   "method": "POST",
+   "url": "{svc:friend}/api/friend/block",
+   "urlMode": "service-map",
+   "serviceKey": "friend",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "fid",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "imei",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x2e214f",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "fid"
+     ],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/blockUser.js"
+  },
+  {
+   "id": "zalo.friend.blockViewFeed",
+   "name": "blockViewFeed",
+   "label": "Chặn feed của lượt xem",
+   "category": "Friend",
+   "method": "POST",
+   "url": "{svc:friend}/api/friend/feed/block",
+   "urlMode": "service-map",
+   "serviceKey": "friend",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "fid",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "isBlockFeed",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "imei",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x29e3f4",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "isBlockFeed"
+     ],
+     "caller": false
+    },
+    {
+     "arg": "_0xa1aaac",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "fid"
+     ],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/blockViewFeed.js"
+  },
+  {
+   "id": "zalo.profile.changeAccountAvatar",
+   "name": "changeAccountAvatar",
+   "label": "Đổi ảnh đại diện của account",
+   "category": "Profile",
+   "method": "POST",
+   "url": "{svc:file}/api/profile/upavatar",
+   "urlMode": "service-map",
+   "serviceKey": "file",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "avatarSize",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "clientId",
+     "type": "number",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "language",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "metaData",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x1d05cd",
+     "default": null,
+     "type": "any",
+     "mapsTo": [],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/changeAccountAvatar.js"
+  },
+  {
+   "id": "zalo.alias.changeFriendAlias",
+   "name": "changeFriendAlias",
+   "label": "Đổi tên gợi nhớ của bạn bè",
+   "category": "Alias",
+   "method": "GET",
+   "url": "{svc:alias}/api/alias/update",
+   "urlMode": "service-map",
+   "serviceKey": "alias",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "friendId",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "alias",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "imei",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x302dec",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "alias"
+     ],
+     "caller": false
+    },
+    {
+     "arg": "_0x4ee3d4",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "friendId"
+     ],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/changeFriendAlias.js"
+  },
+  {
+   "id": "zalo.group.changeGroupAvatar",
+   "name": "changeGroupAvatar",
+   "label": "Đổi ảnh đại diện của nhóm",
+   "category": "Group",
+   "method": "POST",
+   "url": "{svc:file}/api/group/upavatar",
+   "urlMode": "service-map",
+   "serviceKey": "file",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "grid",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "avatarSize",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "clientId",
+     "type": "number",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "imei",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "originWidth",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "originHeight",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x16e09a",
+     "default": null,
+     "type": "any",
+     "mapsTo": [],
+     "caller": false
+    },
+    {
+     "arg": "_0x4d09bf",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "grid"
+     ],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/changeGroupAvatar.js"
+  },
+  {
+   "id": "zalo.group.changeGroupName",
+   "name": "changeGroupName",
+   "label": "Đổi tên của nhóm",
+   "category": "Group",
+   "method": "POST",
+   "url": "{svc:group}/api/group/updateinfo",
+   "urlMode": "service-map",
+   "serviceKey": "group",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "grid",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "gname",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "imei",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x4c3d2a",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "gname"
+     ],
+     "caller": false
+    },
+    {
+     "arg": "_0x4ca8d8",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "grid"
+     ],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/changeGroupName.js"
+  },
+  {
+   "id": "zalo.group.changeGroupOwner",
+   "name": "changeGroupOwner",
+   "label": "Đổi chủ nhóm nhóm",
+   "category": "Group",
+   "method": "GET",
+   "url": "{svc:group}/api/group/change-owner",
+   "urlMode": "service-map",
+   "serviceKey": "group",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "grid",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "newAdminId",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "imei",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "language",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x94faa7",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "newAdminId"
+     ],
+     "caller": false
+    },
+    {
+     "arg": "_0x16e2bc",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "grid"
+     ],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/changeGroupOwner.js"
+  },
+  {
+   "id": "zalo.autoreply.createAutoReply",
+   "name": "createAutoReply",
+   "label": "Tạo trả lời của tự động",
+   "category": "AutoReply",
+   "method": "POST",
+   "url": "{svc:auto_reply}/api/autoreply/create",
+   "urlMode": "service-map",
+   "serviceKey": "auto_reply",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "cliLang",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "enable",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "content",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "startTime",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "endTime",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "recurrence",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "scope",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "uids",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x1829fa",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "enable",
+      "content",
+      "startTime",
+      "endTime",
+      "scope"
+     ],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/createAutoReply.js"
+  },
+  {
+   "id": "zalo.catalog.createCatalog",
+   "name": "createCatalog",
+   "label": "Tạo catalog",
+   "category": "Catalog",
+   "method": "POST",
+   "url": "{svc:catalog}/api/prodcatalog/catalog/create",
+   "urlMode": "service-map",
+   "serviceKey": "catalog",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "catalog_name",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "catalog_photo",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x39015d",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "catalog_name"
+     ],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/createCatalog.js"
+  },
+  {
+   "id": "zalo.group.createGroup",
+   "name": "createGroup",
+   "label": "Tạo nhóm",
+   "category": "Group",
+   "method": "POST",
+   "url": "{svc:group}/api/group/create/v2",
+   "urlMode": "service-map",
+   "serviceKey": "group",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "clientId",
+     "type": "number",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "gname",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "gdesc",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "members",
+     "type": "array<string>",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "membersTypes",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "nameChanged",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "createLink",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "clientLang",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "imei",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "zsource",
+     "type": "number",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x15db48",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "members",
+      "membersTypes"
+     ],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/createGroup.js"
+  },
+  {
+   "id": "zalo.board.createNote",
+   "name": "createNote",
+   "label": "Tạo ghi chú",
+   "category": "Board",
+   "method": "POST",
+   "url": "{svc:group_board}/api/board/topic/createv2",
+   "urlMode": "service-map",
+   "serviceKey": "group_board",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "grid",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "type",
+     "type": "number",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "color",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "emoji",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "startTime",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "duration",
+     "type": "number",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "params",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "repeat",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "src",
+     "type": "number",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "imei",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "pinAct",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x2a6ec4",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "pinAct"
+     ],
+     "caller": false
+    },
+    {
+     "arg": "_0x38ae7f",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "grid"
+     ],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/createNote.js"
+  },
+  {
+   "id": "zalo.group.createPoll",
+   "name": "createPoll",
+   "label": "Tạo bình chọn",
+   "category": "Group",
+   "method": "POST",
+   "url": "{svc:group}/api/poll/create",
+   "urlMode": "service-map",
+   "serviceKey": "group",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "group_id",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "question",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "options",
+     "type": "array<string>",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "expired_time",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "pinAct",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "allow_multi_choices",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "allow_add_new_option",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "is_hide_vote_preview",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "is_anonymous",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "poll_type",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "src",
+     "type": "number",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "imei",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x5452f6",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "question",
+      "options"
+     ],
+     "caller": false
+    },
+    {
+     "arg": "_0x513651",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "group_id"
+     ],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/createPoll.js"
+  },
+  {
+   "id": "zalo.catalog.createProductCatalog",
+   "name": "createProductCatalog",
+   "label": "Tạo catalog của sản phẩm",
+   "category": "Catalog",
+   "method": "POST",
+   "url": "{svc:catalog}/api/prodcatalog/product/create",
+   "urlMode": "service-map",
+   "serviceKey": "catalog",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "product_name",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "price",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "description",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "product_photos",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "catalog_id",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "currency_unit",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "create_time",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0xb2c1e1",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "product_name",
+      "price",
+      "description",
+      "catalog_id"
+     ],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/createProductCatalog.js"
+  },
+  {
+   "id": "zalo.board.createReminder",
+   "name": "createReminder",
+   "label": "Tạo nhắc hẹn",
+   "category": "Board",
+   "method": "POST",
+   "url": "{svc:group_board}/api/board/oneone/create",
+   "urlMode": "service-map",
+   "serviceKey": "group_board",
+   "urlVariants": [
+    {
+     "path": "/api/board/oneone/create",
+     "serviceKey": "group_board",
+     "url": "{svc:group_board}/api/board/oneone/create",
+     "mode": "service-map"
+    },
+    {
+     "path": "/api/board/topic/createv2",
+     "serviceKey": "group_board",
+     "url": "{svc:group_board}/api/board/topic/createv2",
+     "mode": "service-map"
+    }
+   ],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [],
+   "args": [
+    {
+     "arg": "_0x508b28",
+     "default": null,
+     "type": "any",
+     "mapsTo": [],
+     "caller": false
+    },
+    {
+     "arg": "_0x10f016",
+     "default": null,
+     "type": "any",
+     "mapsTo": [],
+     "caller": false
+    },
+    {
+     "arg": "_0x14e572",
+     "default": "index_js_1[\"ThreadType\"][\"User\"]",
+     "type": "any",
+     "mapsTo": [],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/createReminder.js"
+  },
+  {
+   "id": "zalo.internal.custom",
+   "name": "custom",
+   "label": "Đăng ký",
+   "category": "Internal",
+   "method": "LOCAL",
+   "url": "",
+   "urlMode": null,
+   "serviceKey": null,
+   "urlVariants": [],
+   "wire": "n/a",
+   "bodyTemplate": null,
+   "params": [],
+   "args": [
+    {
+     "arg": "_0x4407e7",
+     "default": null,
+     "type": "any",
+     "mapsTo": [],
+     "caller": false
+    },
+    {
+     "arg": "_0x43c49a",
+     "default": null,
+     "type": "any",
+     "mapsTo": [],
+     "caller": false
+    }
+   ],
+   "captureNeeded": true,
+   "confidence": "unknown",
+   "notes": "Helper đăng ký method tùy biến vào instance API — không phải HTTP request.",
+   "sourceFile": "dist/libs/src/apis/custom.js"
+  },
+  {
+   "id": "zalo.autoreply.deleteAutoReply",
+   "name": "deleteAutoReply",
+   "label": "Xóa trả lời của tự động",
+   "category": "AutoReply",
+   "method": "POST",
+   "url": "{svc:auto_reply}/api/autoreply/delete",
+   "urlMode": "service-map",
+   "serviceKey": "auto_reply",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "cliLang",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "id",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x208a9f",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "id"
+     ],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/deleteAutoReply.js"
+  },
+  {
+   "id": "zalo.profile.deleteAvatar",
+   "name": "deleteAvatar",
+   "label": "Xóa ảnh đại diện",
+   "category": "Profile",
+   "method": "GET",
+   "url": "{svc:profile}/api/social/del-avatars",
+   "urlMode": "service-map",
+   "serviceKey": "profile",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "delPhotos",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "imei",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0xa2ab40",
+     "default": null,
+     "type": "any",
+     "mapsTo": [],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/deleteAvatar.js"
+  },
+  {
+   "id": "zalo.catalog.deleteCatalog",
+   "name": "deleteCatalog",
+   "label": "Xóa catalog",
+   "category": "Catalog",
+   "method": "POST",
+   "url": "{svc:catalog}/api/prodcatalog/catalog/delete",
+   "urlMode": "service-map",
+   "serviceKey": "catalog",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "catalog_id",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x54e882",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "catalog_id"
+     ],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/deleteCatalog.js"
+  },
+  {
+   "id": "zalo.message.deleteChat",
+   "name": "deleteChat",
+   "label": "Xóa trò chuyện",
+   "category": "Message",
+   "method": "POST",
+   "url": "{svc:chat}/api/message/deleteconver",
+   "urlMode": "service-map",
+   "serviceKey": "chat",
+   "urlVariants": [
+    {
+     "path": "/api/message/deleteconver",
+     "serviceKey": "chat",
+     "url": "{svc:chat}/api/message/deleteconver",
+     "mode": "service-map"
+    },
+    {
+     "path": "/api/group/deleteconver",
+     "serviceKey": "group",
+     "url": "{svc:group}/api/group/deleteconver",
+     "mode": "service-map"
+    }
+   ],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [],
+   "args": [
+    {
+     "arg": "_0x358419",
+     "default": null,
+     "type": "any",
+     "mapsTo": [],
+     "caller": false
+    },
+    {
+     "arg": "_0x5e69e0",
+     "default": null,
+     "type": "any",
+     "mapsTo": [],
+     "caller": false
+    },
+    {
+     "arg": "_0x38eb2a",
+     "default": "index_js_1[\"ThreadType\"][\"User\"]",
+     "type": "any",
+     "mapsTo": [],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/deleteChat.js"
+  },
+  {
+   "id": "zalo.group.deleteGroupInviteBox",
+   "name": "deleteGroupInviteBox",
+   "label": "Xóa hộp của mời nhóm",
+   "category": "Group",
+   "method": "GET",
+   "url": "{svc:group}/api/group/inv-box/mdel-inv",
+   "urlMode": "service-map",
+   "serviceKey": "group",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "invitations",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "block",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x17bd7c",
+     "default": null,
+     "type": "any",
+     "mapsTo": [],
+     "caller": false
+    },
+    {
+     "arg": "_0x337c8a",
+     "default": "![]",
+     "type": "any",
+     "mapsTo": [
+      "block"
+     ],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/deleteGroupInviteBox.js"
+  },
+  {
+   "id": "zalo.message.deleteMessage",
+   "name": "deleteMessage",
+   "label": "Xóa tin nhắn",
+   "category": "Message",
+   "method": "POST",
+   "url": "{svc:chat}/api/message/delete",
+   "urlMode": "service-map",
+   "serviceKey": "chat",
+   "urlVariants": [
+    {
+     "path": "/api/message/delete",
+     "serviceKey": "chat",
+     "url": "{svc:chat}/api/message/delete",
+     "mode": "service-map"
+    },
+    {
+     "path": "/api/group/deletemsg",
+     "serviceKey": "group",
+     "url": "{svc:group}/api/group/deletemsg",
+     "mode": "service-map"
+    }
+   ],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "cliMsgId",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "msgs",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "onlyMe",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "imei",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x5e77b8",
+     "default": null,
+     "type": "any",
+     "mapsTo": [],
+     "caller": false
+    },
+    {
+     "arg": "_0x3079e1",
+     "default": "![]",
+     "type": "any",
+     "mapsTo": [
+      "onlyMe"
+     ],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/deleteMessage.js"
+  },
+  {
+   "id": "zalo.catalog.deleteProductCatalog",
+   "name": "deleteProductCatalog",
+   "label": "Xóa catalog của sản phẩm",
+   "category": "Catalog",
+   "method": "POST",
+   "url": "{svc:catalog}/api/prodcatalog/product/mdelete",
+   "urlMode": "service-map",
+   "serviceKey": "catalog",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "product_ids",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "catalog_id",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x264d0b",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "product_ids",
+      "catalog_id"
+     ],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/deleteProductCatalog.js"
+  },
+  {
+   "id": "zalo.group.disableGroupLink",
+   "name": "disableGroupLink",
+   "label": "Tắt liên kết của nhóm",
+   "category": "Group",
+   "method": "GET",
+   "url": "{svc:group}/api/group/link/disable",
+   "urlMode": "service-map",
+   "serviceKey": "group",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "grid",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x4d8fcf",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "grid"
+     ],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/disableGroupLink.js"
+  },
+  {
+   "id": "zalo.group.disperseGroup",
+   "name": "disperseGroup",
+   "label": "Giải tán nhóm",
+   "category": "Group",
+   "method": "POST",
+   "url": "{svc:group}/api/group/disperse",
+   "urlMode": "service-map",
+   "serviceKey": "group",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "grid",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "imei",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x2f93cc",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "grid"
+     ],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/disperseGroup.js"
+  },
+  {
+   "id": "zalo.board.editNote",
+   "name": "editNote",
+   "label": "Sửa ghi chú",
+   "category": "Board",
+   "method": "POST",
+   "url": "{svc:group_board}/api/board/topic/updatev2",
+   "urlMode": "service-map",
+   "serviceKey": "group_board",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "grid",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "type",
+     "type": "number",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "color",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "emoji",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "startTime",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "duration",
+     "type": "number",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "params",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "topicId",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "repeat",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "imei",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "pinAct",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x3f6803",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "topicId",
+      "pinAct"
+     ],
+     "caller": false
+    },
+    {
+     "arg": "_0x5b9268",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "grid"
+     ],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/editNote.js"
+  },
+  {
+   "id": "zalo.board.editReminder",
+   "name": "editReminder",
+   "label": "Sửa nhắc hẹn",
+   "category": "Board",
+   "method": "POST",
+   "url": "{svc:group_board}/api/board/oneone/update",
+   "urlMode": "service-map",
+   "serviceKey": "group_board",
+   "urlVariants": [
+    {
+     "path": "/api/board/oneone/update",
+     "serviceKey": "group_board",
+     "url": "{svc:group_board}/api/board/oneone/update",
+     "mode": "service-map"
+    },
+    {
+     "path": "/api/board/topic/updatev2",
+     "serviceKey": "group_board",
+     "url": "{svc:group_board}/api/board/topic/updatev2",
+     "mode": "service-map"
+    }
+   ],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [],
+   "args": [
+    {
+     "arg": "_0x237242",
+     "default": null,
+     "type": "any",
+     "mapsTo": [],
+     "caller": false
+    },
+    {
+     "arg": "_0x4c97a2",
+     "default": null,
+     "type": "any",
+     "mapsTo": [],
+     "caller": false
+    },
+    {
+     "arg": "_0x44e037",
+     "default": "index_js_1['ThreadType'][\"User\"]",
+     "type": "any",
+     "mapsTo": [],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/editReminder.js"
+  },
+  {
+   "id": "zalo.group.enableGroupLink",
+   "name": "enableGroupLink",
+   "label": "Bật liên kết của nhóm",
+   "category": "Group",
+   "method": "GET",
+   "url": "{svc:group}/api/group/link/new",
+   "urlMode": "service-map",
+   "serviceKey": "group",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "grid",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "imei",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x26ebcb",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "grid"
+     ],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/enableGroupLink.js"
+  },
+  {
+   "id": "zalo.profile.fetchAccountInfo",
+   "name": "fetchAccountInfo",
+   "label": "Lấy thông tin account",
+   "category": "Profile",
+   "method": "GET",
+   "url": "{svc:profile}/api/social/profile/me-v2",
+   "urlMode": "service-map",
+   "serviceKey": "profile",
+   "urlVariants": [],
+   "wire": "cookie-only",
+   "bodyTemplate": null,
+   "params": [],
+   "args": [
+    {
+     "arg": "",
+     "default": null,
+     "type": "any",
+     "mapsTo": [],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/fetchAccountInfo.js"
+  },
+  {
+   "id": "zalo.friend.findUser",
+   "name": "findUser",
+   "label": "Tìm người dùng",
+   "category": "Friend",
+   "method": "GET",
+   "url": "{svc:friend}/api/friend/profile/get",
+   "urlMode": "service-map",
+   "serviceKey": "friend",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "phone",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": true
+    },
+    {
+     "name": "avatar_size",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "language",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "imei",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "reqSrc",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x4d063a",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "phone"
+     ],
+     "caller": true
+    },
+    {
+     "arg": "_0x774445",
+     "default": "index_js_1[\"AvatarSize\"][\"Large\"]",
+     "type": "any",
+     "mapsTo": [
+      "avatar_size"
+     ],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/findUser.js"
+  },
+  {
+   "id": "zalo.friend.findUserByUsername",
+   "name": "findUserByUsername",
+   "label": "Tìm username của theo người dùng",
+   "category": "Friend",
+   "method": "GET",
+   "url": "{svc:friend}/api/friend/search/by-user-name",
+   "urlMode": "service-map",
+   "serviceKey": "friend",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "user_name",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "avatar_size",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x2e5da8",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "user_name"
+     ],
+     "caller": false
+    },
+    {
+     "arg": "_0x54c8a5",
+     "default": "index_js_1[\"AvatarSize\"][\"Large\"]",
+     "type": "any",
+     "mapsTo": [
+      "avatar_size"
+     ],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/findUserByUsername.js"
+  },
+  {
+   "id": "zalo.message.forwardMessage",
+   "name": "forwardMessage",
+   "label": "Chuyển tiếp tin nhắn",
+   "category": "Message",
+   "method": "POST",
+   "url": "{svc:file}/api/message/mforward",
+   "urlMode": "service-map",
+   "serviceKey": "file",
+   "urlVariants": [
+    {
+     "path": "/api/message/mforward",
+     "serviceKey": "file",
+     "url": "{svc:file}/api/message/mforward",
+     "mode": "service-map"
+    },
+    {
+     "path": "/api/group/mforward",
+     "serviceKey": "file",
+     "url": "{svc:file}/api/group/mforward",
+     "mode": "service-map"
+    }
+   ],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "toIds",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "imei",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "ttl",
+     "type": "number",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "msgType",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "totalIds",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "msgInfo",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "decorLog",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "grids",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x274ea2",
+     "default": null,
+     "type": "any",
+     "mapsTo": [],
+     "caller": true
+    },
+    {
+     "arg": "_0x5da39e",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "toIds",
+      "totalIds",
+      "grids"
+     ],
+     "caller": true
+    },
+    {
+     "arg": "_0x532a7b",
+     "default": "index_js_1[\"ThreadType\"][\"User\"]",
+     "type": "any",
+     "mapsTo": [],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/forwardMessage.js"
+  },
+  {
+   "id": "zalo.alias.getAliasList",
+   "name": "getAliasList",
+   "label": "Lấy danh sách tên gợi nhớ",
+   "category": "Alias",
+   "method": "GET",
+   "url": "{svc:alias}/api/alias/list",
+   "urlMode": "service-map",
+   "serviceKey": "alias",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "page",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "count",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "imei",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x4f2c6a",
+     "default": "0x64",
+     "type": "number",
+     "mapsTo": [
+      "count"
+     ],
+     "caller": false
+    },
+    {
+     "arg": "_0x44dcf8",
+     "default": "0x1",
+     "type": "number",
+     "mapsTo": [
+      "page"
+     ],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/getAliasList.js"
+  },
+  {
+   "id": "zalo.profile.getAllFriends",
+   "name": "getAllFriends",
+   "label": "Lấy tất cả bạn bè",
+   "category": "Profile",
+   "method": "GET",
+   "url": "{svc:profile}/api/social/friend/getfriends",
+   "urlMode": "service-map",
+   "serviceKey": "profile",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "incInvalid",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "page",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "count",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "avatar_size",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "actiontime",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "imei",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x50a346",
+     "default": "0x4e20",
+     "type": "number",
+     "mapsTo": [
+      "count"
+     ],
+     "caller": false
+    },
+    {
+     "arg": "_0x16497b",
+     "default": "0x1",
+     "type": "number",
+     "mapsTo": [
+      "page"
+     ],
+     "caller": false
+    },
+    {
+     "arg": "_0x577047",
+     "default": "index_js_1['AvatarSize'][\"Small\"]",
+     "type": "any",
+     "mapsTo": [
+      "avatar_size"
+     ],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/getAllFriends.js"
+  },
+  {
+   "id": "zalo.group.getAllGroups",
+   "name": "getAllGroups",
+   "label": "Lấy tất cả nhóm",
+   "category": "Group",
+   "method": "GET",
+   "url": "{svc:group_poll}/api/group/getlg/v4",
+   "urlMode": "service-map",
+   "serviceKey": "group_poll",
+   "urlVariants": [],
+   "wire": "cookie-only",
+   "bodyTemplate": null,
+   "params": [],
+   "args": [
+    {
+     "arg": "",
+     "default": null,
+     "type": "any",
+     "mapsTo": [],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/getAllGroups.js"
+  },
+  {
+   "id": "zalo.label.getArchivedChatList",
+   "name": "getArchivedChatList",
+   "label": "Lấy danh sách trò chuyện lưu trữ",
+   "category": "Label",
+   "method": "GET",
+   "url": "{svc:label}/api/archivedchat/list",
+   "urlMode": "service-map",
+   "serviceKey": "label",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "version",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "imei",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "version",
+      "imei"
+     ],
+     "caller": true
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/getArchivedChatList.js"
+  },
+  {
+   "id": "zalo.conversation.getAutoDeleteChat",
+   "name": "getAutoDeleteChat",
+   "label": "Lấy trò chuyện của xóa tự động",
+   "category": "Conversation",
+   "method": "GET",
+   "url": "{svc:conversation}/api/conv/autodelete/getConvers",
+   "urlMode": "service-map",
+   "serviceKey": "conversation",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [],
+   "args": [
+    {
+     "arg": "",
+     "default": null,
+     "type": "any",
+     "mapsTo": [],
+     "caller": true
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/getAutoDeleteChat.js"
+  },
+  {
+   "id": "zalo.autoreply.getAutoReplyList",
+   "name": "getAutoReplyList",
+   "label": "Lấy danh sách trả lời tự động",
+   "category": "AutoReply",
+   "method": "GET",
+   "url": "{svc:auto_reply}/api/autoreply/list",
+   "urlMode": "service-map",
+   "serviceKey": "auto_reply",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "version",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "cliLang",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "version",
+      "cliLang"
+     ],
+     "caller": true
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/getAutoReplyList.js"
+  },
+  {
+   "id": "zalo.profile.getAvatarList",
+   "name": "getAvatarList",
+   "label": "Lấy danh sách ảnh đại diện",
+   "category": "Profile",
+   "method": "GET",
+   "url": "{svc:profile}/api/social/avatar-list",
+   "urlMode": "service-map",
+   "serviceKey": "profile",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "page",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "albumId",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "count",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "imei",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x36d099",
+     "default": "0x32",
+     "type": "number",
+     "mapsTo": [
+      "count"
+     ],
+     "caller": false
+    },
+    {
+     "arg": "_0x3d667c",
+     "default": "0x1",
+     "type": "number",
+     "mapsTo": [
+      "page"
+     ],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/getAvatarList.js"
+  },
+  {
+   "id": "zalo.profile.getAvatarUrlProfile",
+   "name": "getAvatarUrlProfile",
+   "label": "Lấy hồ sơ của URL ảnh đại diện",
+   "category": "Profile",
+   "method": "GET",
+   "url": "{svc:profile}/api/social/profile/avatar-url",
+   "urlMode": "service-map",
+   "serviceKey": "profile",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "friend_ids",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "avatar_size",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "srcReq",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x154760",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "friend_ids"
+     ],
+     "caller": false
+    },
+    {
+     "arg": "_0x469ff5",
+     "default": "index_js_1['AvatarSize']['Large']",
+     "type": "any",
+     "mapsTo": [
+      "avatar_size"
+     ],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/getAvatarUrlProfile.js"
+  },
+  {
+   "id": "zalo.profile.getBizAccount",
+   "name": "getBizAccount",
+   "label": "Lấy account của doanh nghiệp",
+   "category": "Profile",
+   "method": "POST",
+   "url": "{svc:profile}/api/social/friend/get-bizacc",
+   "urlMode": "service-map",
+   "serviceKey": "profile",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "fid",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x12d4fb",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "fid"
+     ],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/getBizAccount.js"
+  },
+  {
+   "id": "zalo.catalog.getCatalogList",
+   "name": "getCatalogList",
+   "label": "Lấy danh sách catalog",
+   "category": "Catalog",
+   "method": "POST",
+   "url": "{svc:catalog}/api/prodcatalog/catalog/list",
+   "urlMode": "service-map",
+   "serviceKey": "catalog",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "version_list_catalog",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "limit",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "last_product_id",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "page",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x26483f",
+     "default": null,
+     "type": "any",
+     "mapsTo": [],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/getCatalogList.js"
+  },
+  {
+   "id": "zalo.profile.getCloseFriends",
+   "name": "getCloseFriends",
+   "label": "Lấy bạn bè của close",
+   "category": "Profile",
+   "method": "GET",
+   "url": "{svc:profile}/api/social/friend/getclosedfriends",
+   "urlMode": "service-map",
+   "serviceKey": "profile",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [],
+   "args": [
+    {
+     "arg": "",
+     "default": null,
+     "type": "any",
+     "mapsTo": [],
+     "caller": true
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/getCloseFriends.js"
+  },
+  {
+   "id": "zalo.internal.getContext",
+   "name": "getContext",
+   "label": "Lấy ngữ cảnh",
+   "category": "Internal",
+   "method": "LOCAL",
+   "url": "",
+   "urlMode": null,
+   "serviceKey": null,
+   "urlVariants": [],
+   "wire": "n/a",
+   "bodyTemplate": null,
+   "params": [],
+   "args": [],
+   "captureNeeded": true,
+   "confidence": "unknown",
+   "notes": "Trả về context trong bộ nhớ (host/imei/userAgent/cookie) — không gọi mạng.",
+   "sourceFile": "dist/libs/src/apis/getContext.js"
+  },
+  {
+   "id": "zalo.internal.getCookie",
+   "name": "getCookie",
+   "label": "Lấy cookie",
+   "category": "Internal",
+   "method": "LOCAL",
+   "url": "",
+   "urlMode": null,
+   "serviceKey": null,
+   "urlVariants": [],
+   "wire": "n/a",
+   "bodyTemplate": null,
+   "params": [],
+   "args": [
+    {
+     "arg": "",
+     "default": null,
+     "type": "any",
+     "mapsTo": [],
+     "caller": false
+    }
+   ],
+   "captureNeeded": true,
+   "confidence": "unknown",
+   "notes": "Trả về cookie jar hiện tại — không gọi mạng.",
+   "sourceFile": "dist/libs/src/apis/getCookie.js"
+  },
+  {
+   "id": "zalo.friend.getFriendBoardList",
+   "name": "getFriendBoardList",
+   "label": "Lấy danh sách bảng tin bạn bè",
+   "category": "Friend",
+   "method": "GET",
+   "url": "{svc:friend_board}/api/friendboard/list",
+   "urlMode": "service-map",
+   "serviceKey": "friend_board",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "conversationId",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "version",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "imei",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x539007",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "conversationId"
+     ],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/getFriendBoardList.js"
+  },
+  {
+   "id": "zalo.profile.getFriendOnlines",
+   "name": "getFriendOnlines",
+   "label": "Lấy trực tuyến của bạn bè",
+   "category": "Profile",
+   "method": "GET",
+   "url": "{svc:profile}/api/social/friend/onlines",
+   "urlMode": "service-map",
+   "serviceKey": "profile",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "imei",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "imei"
+     ],
+     "caller": true
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/getFriendOnlines.js"
+  },
+  {
+   "id": "zalo.friend.getFriendRecommendations",
+   "name": "getFriendRecommendations",
+   "label": "Lấy gợi ý của bạn bè",
+   "category": "Friend",
+   "method": "GET",
+   "url": "{svc:friend}/api/friend/recommendsv2/list",
+   "urlMode": "service-map",
+   "serviceKey": "friend",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "imei",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "imei"
+     ],
+     "caller": true
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/getFriendRecommendations.js"
+  },
+  {
+   "id": "zalo.friend.getFriendRequestStatus",
+   "name": "getFriendRequestStatus",
+   "label": "Lấy trạng thái lời mời bạn bè",
+   "category": "Friend",
+   "method": "GET",
+   "url": "{svc:friend}/api/friend/reqstatus",
+   "urlMode": "service-map",
+   "serviceKey": "friend",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "fid",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "imei",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0xb3ea51",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "fid"
+     ],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/getFriendRequestStatus.js"
+  },
+  {
+   "id": "zalo.profile.getFullAvatar",
+   "name": "getFullAvatar",
+   "label": "Lấy ảnh đại diện của đầy đủ",
+   "category": "Profile",
+   "method": "GET",
+   "url": "{svc:profile}/api/social/profile/avatar",
+   "urlMode": "service-map",
+   "serviceKey": "profile",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "fid",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "imei",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x220bd1",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "fid"
+     ],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/getFullAvatar.js"
+  },
+  {
+   "id": "zalo.group.getGroupBlockedMember",
+   "name": "getGroupBlockedMember",
+   "label": "Lấy thành viên của bị chặn nhóm",
+   "category": "Group",
+   "method": "GET",
+   "url": "{svc:group}/api/group/blockedmems/list",
+   "urlMode": "service-map",
+   "serviceKey": "group",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "grid",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "page",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "count",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "imei",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x44ab30",
+     "default": null,
+     "type": "any",
+     "mapsTo": [],
+     "caller": false
+    },
+    {
+     "arg": "_0x38a01e",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "grid"
+     ],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/getGroupBlockedMember.js"
+  },
+  {
+   "id": "zalo.group.getGroupChatHistory",
+   "name": "getGroupChatHistory",
+   "label": "Lấy lịch sử trò chuyện nhóm",
+   "category": "Group",
+   "method": "GET",
+   "url": "{svc:group}/api/group/history",
+   "urlMode": "service-map",
+   "serviceKey": "group",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "grid",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "count",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0xeb0067",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "grid"
+     ],
+     "caller": false
+    },
+    {
+     "arg": "_0x32e46a",
+     "default": "0x32",
+     "type": "number",
+     "mapsTo": [
+      "count"
+     ],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/getGroupChatHistory.js"
+  },
+  {
+   "id": "zalo.group.getGroupInfo",
+   "name": "getGroupInfo",
+   "label": "Lấy thông tin nhóm",
+   "category": "Group",
+   "method": "POST",
+   "url": "{svc:group}/api/group/getmg-v2",
+   "urlMode": "service-map",
+   "serviceKey": "group",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "gridVerMap",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x755a33",
+     "default": null,
+     "type": "any",
+     "mapsTo": [],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/getGroupInfo.js"
+  },
+  {
+   "id": "zalo.group.getGroupInviteBoxInfo",
+   "name": "getGroupInviteBoxInfo",
+   "label": "Lấy thông tin hộp mời nhóm",
+   "category": "Group",
+   "method": "GET",
+   "url": "{svc:group}/api/group/inv-box/inv-info",
+   "urlMode": "service-map",
+   "serviceKey": "group",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "grId",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "mcount",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "mpage",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x59d4da",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "grId"
+     ],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/getGroupInviteBoxInfo.js"
+  },
+  {
+   "id": "zalo.group.getGroupInviteBoxList",
+   "name": "getGroupInviteBoxList",
+   "label": "Lấy danh sách hộp mời nhóm",
+   "category": "Group",
+   "method": "GET",
+   "url": "{svc:group}/api/group/inv-box/list",
+   "urlMode": "service-map",
+   "serviceKey": "group",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "mpage",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "page",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "invPerPage",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "mcount",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "lastGroupId",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "avatar_size",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "member_avatar_size",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x32b043",
+     "default": null,
+     "type": "any",
+     "mapsTo": [],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/getGroupInviteBoxList.js"
+  },
+  {
+   "id": "zalo.group.getGroupLinkDetail",
+   "name": "getGroupLinkDetail",
+   "label": "Lấy chi tiết liên kết nhóm",
+   "category": "Group",
+   "method": "GET",
+   "url": "{svc:group}/api/group/link/detail",
+   "urlMode": "service-map",
+   "serviceKey": "group",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "grid",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "imei",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x5d19ca",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "grid"
+     ],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/getGroupLinkDetail.js"
+  },
+  {
+   "id": "zalo.group.getGroupLinkInfo",
+   "name": "getGroupLinkInfo",
+   "label": "Lấy thông tin liên kết nhóm",
+   "category": "Group",
+   "method": "GET",
+   "url": "{svc:group}/api/group/link/ginfo",
+   "urlMode": "service-map",
+   "serviceKey": "group",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "link",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "avatar_size",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "member_avatar_size",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "mpage",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x2dac35",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "link"
+     ],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/getGroupLinkInfo.js"
+  },
+  {
+   "id": "zalo.profile.getGroupMembersInfo",
+   "name": "getGroupMembersInfo",
+   "label": "Lấy thông tin thành viên nhóm",
+   "category": "Profile",
+   "method": "GET",
+   "url": "{svc:profile}/api/social/group/members",
+   "urlMode": "service-map",
+   "serviceKey": "profile",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "friend_pversion_map",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x33b86e",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "friend_pversion_map"
+     ],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/getGroupMembersInfo.js"
+  },
+  {
+   "id": "zalo.conversation.getHiddenConversations",
+   "name": "getHiddenConversations",
+   "label": "Lấy cuộc trò chuyện của ẩn",
+   "category": "Conversation",
+   "method": "GET",
+   "url": "{svc:conversation}/api/hiddenconvers/get-all",
+   "urlMode": "service-map",
+   "serviceKey": "conversation",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "imei",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "imei"
+     ],
+     "caller": true
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/getHiddenConversations.js"
+  },
+  {
+   "id": "zalo.conversation.getLabels",
+   "name": "getLabels",
+   "label": "Lấy nhãn",
+   "category": "Conversation",
+   "method": "GET",
+   "url": "{svc:label}/api/convlabel/get",
+   "urlMode": "service-map",
+   "serviceKey": "label",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "imei",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "imei"
+     ],
+     "caller": true
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/getLabels.js"
+  },
+  {
+   "id": "zalo.board.getListBoard",
+   "name": "getListBoard",
+   "label": "Lấy bảng tin của danh sách",
+   "category": "Board",
+   "method": "GET",
+   "url": "{svc:group_board}/api/board/list",
+   "urlMode": "service-map",
+   "serviceKey": "group_board",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "group_id",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "board_type",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "page",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "count",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "last_id",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "last_type",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "imei",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x4993a2",
+     "default": null,
+     "type": "any",
+     "mapsTo": [],
+     "caller": false
+    },
+    {
+     "arg": "_0x22586e",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "group_id"
+     ],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/getListBoard.js"
+  },
+  {
+   "id": "zalo.board.getListReminder",
+   "name": "getListReminder",
+   "label": "Lấy nhắc hẹn của danh sách",
+   "category": "Board",
+   "method": "GET",
+   "url": "{svc:group_board}/api/board/oneone/list",
+   "urlMode": "service-map",
+   "serviceKey": "group_board",
+   "urlVariants": [
+    {
+     "path": "/api/board/oneone/list",
+     "serviceKey": "group_board",
+     "url": "{svc:group_board}/api/board/oneone/list",
+     "mode": "service-map"
+    },
+    {
+     "path": "/api/board/listReminder",
+     "serviceKey": "group_board",
+     "url": "{svc:group_board}/api/board/listReminder",
+     "mode": "service-map"
+    }
+   ],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "objectData",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x829da7",
+     "default": null,
+     "type": "any",
+     "mapsTo": [],
+     "caller": false
+    },
+    {
+     "arg": "_0x32e5db",
+     "default": null,
+     "type": "any",
+     "mapsTo": [],
+     "caller": false
+    },
+    {
+     "arg": "_0x5ae737",
+     "default": "index_js_1[\"ThreadType\"][\"User\"]",
+     "type": "any",
+     "mapsTo": [],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/getListReminder.js"
+  },
+  {
+   "id": "zalo.friend.getMultiUsersByPhones",
+   "name": "getMultiUsersByPhones",
+   "label": "Lấy số điện thoại của theo người dùng nhiều",
+   "category": "Friend",
+   "method": "GET",
+   "url": "{svc:friend}/api/friend/profile/multiget",
+   "urlMode": "service-map",
+   "serviceKey": "friend",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "phones",
+     "type": "array<string>",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "avatar_size",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "language",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x37fe0f",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "phones"
+     ],
+     "caller": true
+    },
+    {
+     "arg": "_0x110126",
+     "default": "index_js_1[\"AvatarSize\"][\"Large\"]",
+     "type": "any",
+     "mapsTo": [
+      "avatar_size"
+     ],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/getMultiUsersByPhones.js"
+  },
+  {
+   "id": "zalo.profile.getMute",
+   "name": "getMute",
+   "label": "Lấy tắt thông báo",
+   "category": "Profile",
+   "method": "GET",
+   "url": "{svc:profile}/api/social/profile/getmute",
+   "urlMode": "service-map",
+   "serviceKey": "profile",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "imei",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "imei"
+     ],
+     "caller": true
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/getMute.js"
+  },
+  {
+   "id": "zalo.internal.getOwnId",
+   "name": "getOwnId",
+   "label": "Lấy ID của của tôi",
+   "category": "Internal",
+   "method": "LOCAL",
+   "url": "",
+   "urlMode": null,
+   "serviceKey": null,
+   "urlVariants": [],
+   "wire": "n/a",
+   "bodyTemplate": null,
+   "params": [],
+   "args": [],
+   "captureNeeded": true,
+   "confidence": "unknown",
+   "notes": "Trả về uid tài khoản đang đăng nhập — không gọi mạng.",
+   "sourceFile": "dist/libs/src/apis/getOwnId.js"
+  },
+  {
+   "id": "zalo.group.getPendingGroupMembers",
+   "name": "getPendingGroupMembers",
+   "label": "Lấy thành viên của nhóm chờ duyệt",
+   "category": "Group",
+   "method": "GET",
+   "url": "{svc:group}/api/group/pending-mems/list",
+   "urlMode": "service-map",
+   "serviceKey": "group",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "grid",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "imei",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x52c452",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "grid"
+     ],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/getPendingGroupMembers.js"
+  },
+  {
+   "id": "zalo.conversation.getPinConversations",
+   "name": "getPinConversations",
+   "label": "Lấy cuộc trò chuyện của ghim",
+   "category": "Conversation",
+   "method": "GET",
+   "url": "{svc:conversation}/api/pinconvers/list",
+   "urlMode": "service-map",
+   "serviceKey": "conversation",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "imei",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "imei"
+     ],
+     "caller": true
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/getPinConversations.js"
+  },
+  {
+   "id": "zalo.group.getPollDetail",
+   "name": "getPollDetail",
+   "label": "Lấy chi tiết bình chọn",
+   "category": "Group",
+   "method": "POST",
+   "url": "{svc:group}/api/poll/detail",
+   "urlMode": "service-map",
+   "serviceKey": "group",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "poll_id",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "imei",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x28b6bd",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "poll_id"
+     ],
+     "caller": true
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/getPollDetail.js"
+  },
+  {
+   "id": "zalo.catalog.getProductCatalogList",
+   "name": "getProductCatalogList",
+   "label": "Lấy danh sách catalog sản phẩm",
+   "category": "Catalog",
+   "method": "POST",
+   "url": "{svc:catalog}/api/prodcatalog/product/list",
+   "urlMode": "service-map",
+   "serviceKey": "catalog",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "catalog_id",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "limit",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "version_catalog",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "last_product_id",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "page",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x508694",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "catalog_id"
+     ],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/getProductCatalogList.js"
+  },
+  {
+   "id": "zalo.friend.getQR",
+   "name": "getQR",
+   "label": "Lấy mã QR",
+   "category": "Friend",
+   "method": "POST",
+   "url": "{svc:friend}/api/friend/mget-qr",
+   "urlMode": "service-map",
+   "serviceKey": "friend",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "fids",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x49f391",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "fids"
+     ],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/getQR.js"
+  },
+  {
+   "id": "zalo.quickmessage.getQuickMessageList",
+   "name": "getQuickMessageList",
+   "label": "Lấy danh sách tin nhắn nhanh",
+   "category": "QuickMessage",
+   "method": "GET",
+   "url": "{svc:quick_message}/api/quickmessage/list",
+   "urlMode": "service-map",
+   "serviceKey": "quick_message",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "version",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "lang",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "imei",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "version",
+      "lang",
+      "imei"
+     ],
+     "caller": true
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/getQuickMessageList.js"
+  },
+  {
+   "id": "zalo.friend.getRelatedFriendGroup",
+   "name": "getRelatedFriendGroup",
+   "label": "Lấy nhóm của bạn bè liên quan",
+   "category": "Friend",
+   "method": "POST",
+   "url": "{svc:friend}/api/friend/group/related",
+   "urlMode": "service-map",
+   "serviceKey": "friend",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "friend_ids",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "imei",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x2b6439",
+     "default": null,
+     "type": "any",
+     "mapsTo": [],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/getRelatedFriendGroup.js"
+  },
+  {
+   "id": "zalo.board.getReminder",
+   "name": "getReminder",
+   "label": "Lấy nhắc hẹn",
+   "category": "Board",
+   "method": "GET",
+   "url": "{svc:group_board}/api/board/topic/getReminder",
+   "urlMode": "service-map",
+   "serviceKey": "group_board",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "eventId",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "imei",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x5ce349",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "eventId"
+     ],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/getReminder.js"
+  },
+  {
+   "id": "zalo.board.getReminderResponses",
+   "name": "getReminderResponses",
+   "label": "Lấy phản hồi nhắc hẹn",
+   "category": "Board",
+   "method": "GET",
+   "url": "{svc:group_board}/api/board/topic/listResponseEvent",
+   "urlMode": "service-map",
+   "serviceKey": "group_board",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "eventId",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x4f416d",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "eventId"
+     ],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/getReminderResponses.js"
+  },
+  {
+   "id": "zalo.friend.getSentFriendRequest",
+   "name": "getSentFriendRequest",
+   "label": "Lấy lời mời của bạn bè đã gửi",
+   "category": "Friend",
+   "method": "GET",
+   "url": "{svc:friend}/api/friend/requested/list",
+   "urlMode": "service-map",
+   "serviceKey": "friend",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "imei",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "imei"
+     ],
+     "caller": true
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/getSentFriendRequest.js"
+  },
+  {
+   "id": "zalo.account.getSettings",
+   "name": "getSettings",
+   "label": "Lấy cài đặt",
+   "category": "Account",
+   "method": "GET",
+   "url": "https://wpa.chat.zalo.me/api/setting/me",
+   "urlMode": "fixed",
+   "serviceKey": null,
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [],
+   "args": [
+    {
+     "arg": "",
+     "default": null,
+     "type": "any",
+     "mapsTo": [],
+     "caller": true
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/getSettings.js"
+  },
+  {
+   "id": "zalo.message.getStickerCategoryDetail",
+   "name": "getStickerCategoryDetail",
+   "label": "Lấy chi tiết danh mục sticker",
+   "category": "Message",
+   "method": "GET",
+   "url": "{svc:sticker}/api/message/sticker/category/sticker_detail",
+   "urlMode": "service-map",
+   "serviceKey": "sticker",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "cid",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x4eb7c2",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "cid"
+     ],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/getStickerCategoryDetail.js"
+  },
+  {
+   "id": "zalo.message.getStickers",
+   "name": "getStickers",
+   "label": "Lấy sticker",
+   "category": "Message",
+   "method": "GET",
+   "url": "{svc:sticker}/api/message/sticker/suggest/stickers",
+   "urlMode": null,
+   "serviceKey": "sticker",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "keyword",
+     "type": "string",
+     "in": "payload",
+     "required": true
+    },
+    {
+     "name": "gif",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "guggy",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "imei",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x2d23d5",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "keyword"
+     ],
+     "caller": true
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/getStickers.js"
+  },
+  {
+   "id": "zalo.message.getStickersDetail",
+   "name": "getStickersDetail",
+   "label": "Lấy chi tiết sticker",
+   "category": "Message",
+   "method": "GET",
+   "url": "{svc:sticker}/api/message/sticker/sticker_detail",
+   "urlMode": null,
+   "serviceKey": "sticker",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "sid",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x28f7b2",
+     "default": null,
+     "type": "any",
+     "mapsTo": [],
+     "caller": true
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/getStickersDetail.js"
+  },
+  {
+   "id": "zalo.conversation.getUnreadMark",
+   "name": "getUnreadMark",
+   "label": "Lấy đánh dấu của chưa đọc",
+   "category": "Conversation",
+   "method": "GET",
+   "url": "{svc:conversation}/api/conv/getUnreadMark",
+   "urlMode": "service-map",
+   "serviceKey": "conversation",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [],
+   "args": [
+    {
+     "arg": "",
+     "default": null,
+     "type": "any",
+     "mapsTo": [],
+     "caller": true
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/getUnreadMark.js"
+  },
+  {
+   "id": "zalo.profile.getUserInfo",
+   "name": "getUserInfo",
+   "label": "Lấy thông tin người dùng",
+   "category": "Profile",
+   "method": "POST",
+   "url": "{svc:profile}/api/social/friend/getprofiles/v2",
+   "urlMode": "service-map",
+   "serviceKey": "profile",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "phonebook_version",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "friend_pversion_map",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "avatar_size",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "language",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "show_online_status",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "imei",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x3d2fd3",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "friend_pversion_map"
+     ],
+     "caller": true
+    },
+    {
+     "arg": "_0x4ca410",
+     "default": "index_js_1[\"AvatarSize\"][\"Small\"]",
+     "type": "any",
+     "mapsTo": [
+      "avatar_size"
+     ],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/getUserInfo.js"
+  },
+  {
+   "id": "zalo.group.inviteUserToGroups",
+   "name": "inviteUserToGroups",
+   "label": "Mời nhóm của đến người dùng",
+   "category": "Group",
+   "method": "GET",
+   "url": "{svc:group}/api/group/invite/multi",
+   "urlMode": "service-map",
+   "serviceKey": "group",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "grids",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "member",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "memberType",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "srcInteraction",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "clientLang",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x3bb78b",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "member"
+     ],
+     "caller": false
+    },
+    {
+     "arg": "_0x57e98d",
+     "default": null,
+     "type": "any",
+     "mapsTo": [],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/inviteUserToGroups.js"
+  },
+  {
+   "id": "zalo.group.joinGroupInviteBox",
+   "name": "joinGroupInviteBox",
+   "label": "Tham gia hộp của mời nhóm",
+   "category": "Group",
+   "method": "GET",
+   "url": "{svc:group}/api/group/inv-box/join",
+   "urlMode": "service-map",
+   "serviceKey": "group",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "grid",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "lang",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x51c1f4",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "grid"
+     ],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/joinGroupInviteBox.js"
+  },
+  {
+   "id": "zalo.group.joinGroupLink",
+   "name": "joinGroupLink",
+   "label": "Tham gia liên kết của nhóm",
+   "category": "Group",
+   "method": "GET",
+   "url": "{svc:group}/api/group/link/join",
+   "urlMode": "service-map",
+   "serviceKey": "group",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "link",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "clientLang",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x25f738",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "link"
+     ],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/joinGroupLink.js"
+  },
+  {
+   "id": "zalo.chat.keepAlive",
+   "name": "keepAlive",
+   "label": "Giữ alive",
+   "category": "Chat",
+   "method": "GET",
+   "url": "{svc:chat}/keepalive",
+   "urlMode": null,
+   "serviceKey": "chat",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "imei",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "imei"
+     ],
+     "caller": true
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/keepAlive.js"
+  },
+  {
+   "id": "zalo.profile.lastOnline",
+   "name": "lastOnline",
+   "label": "trực tuyến của lần cuối",
+   "category": "Profile",
+   "method": "GET",
+   "url": "{svc:profile}/api/social/profile/lastOnline",
+   "urlMode": "service-map",
+   "serviceKey": "profile",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "uid",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "conv_type",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "imei",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x716c05",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "uid"
+     ],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/lastOnline.js"
+  },
+  {
+   "id": "zalo.group.leaveGroup",
+   "name": "leaveGroup",
+   "label": "Rời nhóm",
+   "category": "Group",
+   "method": "POST",
+   "url": "{svc:group}/api/group/leave",
+   "urlMode": "service-map",
+   "serviceKey": "group",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "grids",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "imei",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "silent",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "language",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x36b0cd",
+     "default": null,
+     "type": "any",
+     "mapsTo": [],
+     "caller": false
+    },
+    {
+     "arg": "_0x5ca8eb",
+     "default": "![]",
+     "type": "any",
+     "mapsTo": [
+      "silent"
+     ],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/leaveGroup.js"
+  },
+  {
+   "id": "zalo.realtime.listen",
+   "name": "listen",
+   "label": "Lắng nghe",
+   "category": "Realtime",
+   "method": "WS",
+   "url": "wss://{svc:chat}/...?t=<timestamp>",
+   "urlMode": "dynamic",
+   "serviceKey": null,
+   "urlVariants": [],
+   "wire": "n/a",
+   "bodyTemplate": null,
+   "params": [],
+   "args": [],
+   "captureNeeded": true,
+   "confidence": "partial",
+   "notes": "WebSocket realtime (Listener); URL dựng động từ zpw_ws + zpwServiceMap.chat, không phải HTTP.",
+   "sourceFile": "dist/libs/src/apis/listen.js"
+  },
+  {
+   "id": "zalo.group.lockPoll",
+   "name": "lockPoll",
+   "label": "Khóa bình chọn",
+   "category": "Group",
+   "method": "POST",
+   "url": "{svc:group}/api/poll/end",
+   "urlMode": "service-map",
+   "serviceKey": "group",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "poll_id",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "imei",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x2aac69",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "poll_id"
+     ],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/lockPoll.js"
+  },
+  {
+   "id": "zalo.auth.login",
+   "name": "login",
+   "label": "Đăng nhập",
+   "category": "Auth",
+   "method": "MULTI",
+   "url": "https://wpa.chat.zalo.me/api/login/getLoginInfo -> https://wpa.chat.zalo.me/api/login/getServerInfo",
+   "urlMode": "fixed",
+   "serviceKey": null,
+   "urlVariants": [
+    {
+     "path": "api/login/getLoginInfo",
+     "serviceKey": null,
+     "url": "https://wpa.chat.zalo.me/api/login/getLoginInfo",
+     "mode": "fixed"
+    },
+    {
+     "path": "api/login/getServerInfo",
+     "serviceKey": null,
+     "url": "https://wpa.chat.zalo.me/api/login/getServerInfo",
+     "mode": "fixed"
+    }
+   ],
+   "wire": "n/a",
+   "bodyTemplate": null,
+   "params": [],
+   "args": [],
+   "captureNeeded": true,
+   "confidence": "partial",
+   "notes": "Đăng nhập bằng cookie: getLoginInfo (GET, params AES) rồi getServerInfo (GET) trả zpw_service_map_v3 + zpw_ws. Cần capture runtime.",
+   "sourceFile": "dist/libs/src/apis/login.js"
+  },
+  {
+   "id": "zalo.auth.loginQR",
+   "name": "loginQR",
+   "label": "Đăng nhập mã QR",
+   "category": "Auth",
+   "method": "MULTI",
+   "url": "https://id.zalo.me/account/{logininfo,verify-client,authen/qr/generate,authen/qr/waiting-scan,authen/qr/waiting-confirm,checksession}; https://jr.chat.zalo.me/jr/userinfo",
+   "urlMode": "fixed",
+   "serviceKey": null,
+   "urlVariants": [
+    {
+     "path": "account",
+     "serviceKey": null,
+     "url": "https://id.zalo.me/account?continue=https%3A%2F%2Fchat.zalo.me%2F",
+     "mode": "fixed"
+    },
+    {
+     "path": "",
+     "serviceKey": null,
+     "url": "https://chat.zalo.me/",
+     "mode": "fixed"
+    },
+    {
+     "path": "pc",
+     "serviceKey": null,
+     "url": "https://zalo.me/pc",
+     "mode": "fixed"
+    },
+    {
+     "path": "account/logininfo",
+     "serviceKey": null,
+     "url": "https://id.zalo.me/account/logininfo",
+     "mode": "fixed"
+    },
+    {
+     "path": "account",
+     "serviceKey": null,
+     "url": "https://id.zalo.me/account?continue=https%3A%2F%2Fzalo.me%2Fpc",
+     "mode": "fixed"
+    },
+    {
+     "path": "account/verify-client",
+     "serviceKey": null,
+     "url": "https://id.zalo.me/account/verify-client",
+     "mode": "fixed"
+    },
+    {
+     "path": "account/authen/qr/generate",
+     "serviceKey": null,
+     "url": "https://id.zalo.me/account/authen/qr/generate",
+     "mode": "fixed"
+    },
+    {
+     "path": "account/authen/qr/waiting-scan",
+     "serviceKey": null,
+     "url": "https://id.zalo.me/account/authen/qr/waiting-scan",
+     "mode": "fixed"
+    },
+    {
+     "path": "account/authen/qr/waiting-confirm",
+     "serviceKey": null,
+     "url": "https://id.zalo.me/account/authen/qr/waiting-confirm",
+     "mode": "fixed"
+    },
+    {
+     "path": "account/checksession",
+     "serviceKey": null,
+     "url": "https://id.zalo.me/account/checksession?continue=https%3A%2F%2Fchat.zalo.me%2Findex.html",
+     "mode": "fixed"
+    },
+    {
+     "path": "jr/userinfo",
+     "serviceKey": null,
+     "url": "https://jr.chat.zalo.me/jr/userinfo",
+     "mode": "fixed"
+    }
+   ],
+   "wire": "n/a",
+   "bodyTemplate": null,
+   "params": [],
+   "args": [],
+   "captureNeeded": true,
+   "confidence": "partial",
+   "notes": "Luồng đăng nhập QR nhiều bước (id.zalo.me) rồi jr.chat.zalo.me/jr/userinfo. Cần capture runtime.",
+   "sourceFile": "dist/libs/src/apis/loginQR.js"
+  },
+  {
+   "id": "zalo.message.parseLink",
+   "name": "parseLink",
+   "label": "Phân tích liên kết",
+   "category": "Message",
+   "method": "GET",
+   "url": "{svc:file}/api/message/parselink",
+   "urlMode": "service-map",
+   "serviceKey": "file",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "link",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "version",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "imei",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x290cdd",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "link"
+     ],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/parseLink.js"
+  },
+  {
+   "id": "zalo.friend.rejectFriendRequest",
+   "name": "rejectFriendRequest",
+   "label": "Từ chối lời mời của bạn bè",
+   "category": "Friend",
+   "method": "POST",
+   "url": "{svc:friend}/api/friend/reject",
+   "urlMode": "service-map",
+   "serviceKey": "friend",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "fid",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x2168d8",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "fid"
+     ],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/rejectFriendRequest.js"
+  },
+  {
+   "id": "zalo.friend.removeFriend",
+   "name": "removeFriend",
+   "label": "Xóa bạn bè",
+   "category": "Friend",
+   "method": "POST",
+   "url": "{svc:friend}/api/friend/remove",
+   "urlMode": "service-map",
+   "serviceKey": "friend",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "fid",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "imei",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x150977",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "fid"
+     ],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/removeFriend.js"
+  },
+  {
+   "id": "zalo.alias.removeFriendAlias",
+   "name": "removeFriendAlias",
+   "label": "Xóa tên gợi nhớ của bạn bè",
+   "category": "Alias",
+   "method": "GET",
+   "url": "{svc:alias}/api/alias/remove",
+   "urlMode": "service-map",
+   "serviceKey": "alias",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "friendId",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x1345d9",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "friendId"
+     ],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/removeFriendAlias.js"
+  },
+  {
+   "id": "zalo.group.removeGroupBlockedMember",
+   "name": "removeGroupBlockedMember",
+   "label": "Xóa thành viên của bị chặn nhóm",
+   "category": "Group",
+   "method": "GET",
+   "url": "{svc:group}/api/group/blockedmems/remove",
+   "urlMode": "service-map",
+   "serviceKey": "group",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "grid",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "members",
+     "type": "array<string>",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x2aa457",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "members"
+     ],
+     "caller": false
+    },
+    {
+     "arg": "_0x6435c",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "grid"
+     ],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/removeGroupBlockedMember.js"
+  },
+  {
+   "id": "zalo.group.removeGroupDeputy",
+   "name": "removeGroupDeputy",
+   "label": "Xóa phó nhóm nhóm",
+   "category": "Group",
+   "method": "GET",
+   "url": "{svc:group}/api/group/admins/remove",
+   "urlMode": "service-map",
+   "serviceKey": "group",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "grid",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "members",
+     "type": "array<string>",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "imei",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x3ad06c",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "members"
+     ],
+     "caller": false
+    },
+    {
+     "arg": "_0x538ac0",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "grid"
+     ],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/removeGroupDeputy.js"
+  },
+  {
+   "id": "zalo.quickmessage.removeQuickMessage",
+   "name": "removeQuickMessage",
+   "label": "Xóa tin nhắn của nhanh",
+   "category": "QuickMessage",
+   "method": "GET",
+   "url": "{svc:quick_message}/api/quickmessage/delete",
+   "urlMode": "service-map",
+   "serviceKey": "quick_message",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "itemIds",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x43a10b",
+     "default": null,
+     "type": "any",
+     "mapsTo": [],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/removeQuickMessage.js"
+  },
+  {
+   "id": "zalo.board.removeReminder",
+   "name": "removeReminder",
+   "label": "Xóa nhắc hẹn",
+   "category": "Board",
+   "method": "POST",
+   "url": "{svc:group_board}/api/board/oneone/remove",
+   "urlMode": "service-map",
+   "serviceKey": "group_board",
+   "urlVariants": [
+    {
+     "path": "/api/board/oneone/remove",
+     "serviceKey": "group_board",
+     "url": "{svc:group_board}/api/board/oneone/remove",
+     "mode": "service-map"
+    },
+    {
+     "path": "/api/board/topic/remove",
+     "serviceKey": "group_board",
+     "url": "{svc:group_board}/api/board/topic/remove",
+     "mode": "service-map"
+    }
+   ],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [],
+   "args": [
+    {
+     "arg": "_0xc43c89",
+     "default": null,
+     "type": "any",
+     "mapsTo": [],
+     "caller": false
+    },
+    {
+     "arg": "_0x3188cb",
+     "default": null,
+     "type": "any",
+     "mapsTo": [],
+     "caller": false
+    },
+    {
+     "arg": "_0x9b756a",
+     "default": "index_js_1[\"ThreadType\"][\"User\"]",
+     "type": "any",
+     "mapsTo": [],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/removeReminder.js"
+  },
+  {
+   "id": "zalo.conversation.removeUnreadMark",
+   "name": "removeUnreadMark",
+   "label": "Xóa đánh dấu của chưa đọc",
+   "category": "Conversation",
+   "method": "POST",
+   "url": "{svc:conversation}/api/conv/removeUnreadMark",
+   "urlMode": "service-map",
+   "serviceKey": "conversation",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "param",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x27ee84",
+     "default": null,
+     "type": "any",
+     "mapsTo": [],
+     "caller": false
+    },
+    {
+     "arg": "_0x5537b7",
+     "default": "index_js_1[\"ThreadType\"][\"User\"]",
+     "type": "any",
+     "mapsTo": [],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/removeUnreadMark.js"
+  },
+  {
+   "id": "zalo.group.removeUserFromGroup",
+   "name": "removeUserFromGroup",
+   "label": "Xóa nhóm của từ người dùng",
+   "category": "Group",
+   "method": "POST",
+   "url": "{svc:group}/api/group/kickout",
+   "urlMode": "service-map",
+   "serviceKey": "group",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "grid",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "members",
+     "type": "array<string>",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "imei",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0xb22319",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "members"
+     ],
+     "caller": false
+    },
+    {
+     "arg": "_0xe09b70",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "grid"
+     ],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/removeUserFromGroup.js"
+  },
+  {
+   "id": "zalo.conversation.resetHiddenConversPin",
+   "name": "resetHiddenConversPin",
+   "label": "Đặt lại ghim của convers ẩn",
+   "category": "Conversation",
+   "method": "GET",
+   "url": "{svc:conversation}/api/hiddenconvers/reset",
+   "urlMode": "service-map",
+   "serviceKey": "conversation",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [],
+   "args": [
+    {
+     "arg": "",
+     "default": null,
+     "type": "any",
+     "mapsTo": [],
+     "caller": true
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/resetHiddenConversPin.js"
+  },
+  {
+   "id": "zalo.profile.reuseAvatar",
+   "name": "reuseAvatar",
+   "label": "Dùng lại ảnh đại diện",
+   "category": "Profile",
+   "method": "GET",
+   "url": "{svc:profile}/api/social/reuse-avatar",
+   "urlMode": "service-map",
+   "serviceKey": "profile",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "photoId",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "isPostSocial",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "imei",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x3b6d4c",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "photoId"
+     ],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/reuseAvatar.js"
+  },
+  {
+   "id": "zalo.group.reviewPendingMemberRequest",
+   "name": "reviewPendingMemberRequest",
+   "label": "Duyệt lời mời của thành viên chờ duyệt",
+   "category": "Group",
+   "method": "GET",
+   "url": "{svc:group}/api/group/pending-mems/review",
+   "urlMode": "service-map",
+   "serviceKey": "group",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "grid",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "members",
+     "type": "array<string>",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "isApprove",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x56884f",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "members",
+      "isApprove"
+     ],
+     "caller": false
+    },
+    {
+     "arg": "_0x5667a5",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "grid"
+     ],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/reviewPendingMemberRequest.js"
+  },
+  {
+   "id": "zalo.message.searchSticker",
+   "name": "searchSticker",
+   "label": "Tìm sticker",
+   "category": "Message",
+   "method": "GET",
+   "url": "{svc:sticker}/api/message/sticker/search",
+   "urlMode": "service-map",
+   "serviceKey": "sticker",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "keyword",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "limit",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "srcType",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "imei",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x3f25a0",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "keyword"
+     ],
+     "caller": false
+    },
+    {
+     "arg": "_0x121578",
+     "default": "0x32",
+     "type": "number",
+     "mapsTo": [
+      "limit"
+     ],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/searchSticker.js"
+  },
+  {
+   "id": "zalo.zimsg.sendBankCard",
+   "name": "sendBankCard",
+   "label": "Gửi thẻ của ngân hàng",
+   "category": "Zimsg",
+   "method": "POST",
+   "url": "{svc:zimsg}/api/transfer/card",
+   "urlMode": "service-map",
+   "serviceKey": "zimsg",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "binBank",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "numAccBank",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "nameAccBank",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "cliMsgId",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "tsMsg",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "destUid",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "destType",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0xce0fbe",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "binBank",
+      "numAccBank"
+     ],
+     "caller": false
+    },
+    {
+     "arg": "_0x54e617",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "destUid"
+     ],
+     "caller": false
+    },
+    {
+     "arg": "_0x57e51d",
+     "default": "index_js_1['ThreadType'][\"User\"]",
+     "type": "any",
+     "mapsTo": [
+      "destType"
+     ],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/sendBankCard.js"
+  },
+  {
+   "id": "zalo.message.sendCard",
+   "name": "sendCard",
+   "label": "Gửi thẻ",
+   "category": "Message",
+   "method": "POST",
+   "url": "{svc:file}/api/message/forward",
+   "urlMode": "service-map",
+   "serviceKey": "file",
+   "urlVariants": [
+    {
+     "path": "/api/message/forward",
+     "serviceKey": "file",
+     "url": "{svc:file}/api/message/forward",
+     "mode": "service-map"
+    },
+    {
+     "path": "/api/group/forward",
+     "serviceKey": "file",
+     "url": "{svc:file}/api/group/forward",
+     "mode": "service-map"
+    }
+   ],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "ttl",
+     "type": "number",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "msgType",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "clientId",
+     "type": "number",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "msgInfo",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "visibility",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "grid",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "toId",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "imei",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x29add8",
+     "default": null,
+     "type": "any",
+     "mapsTo": [],
+     "caller": false
+    },
+    {
+     "arg": "_0x247f1e",
+     "default": null,
+     "type": "any",
+     "mapsTo": [],
+     "caller": false
+    },
+    {
+     "arg": "_0x121f4c",
+     "default": "index_js_1[\"ThreadType\"][\"User\"]",
+     "type": "any",
+     "mapsTo": [],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/sendCard.js"
+  },
+  {
+   "id": "zalo.message.sendDeliveredEvent",
+   "name": "sendDeliveredEvent",
+   "label": "Gửi sự kiện của đã giao",
+   "category": "Message",
+   "method": "POST",
+   "url": "{svc:chat}/api/message/deliveredv2",
+   "urlMode": "service-map",
+   "serviceKey": "chat",
+   "urlVariants": [
+    {
+     "path": "/api/message/deliveredv2",
+     "serviceKey": "chat",
+     "url": "{svc:chat}/api/message/deliveredv2",
+     "mode": "service-map"
+    },
+    {
+     "path": "/api/group/deliveredv2",
+     "serviceKey": "group",
+     "url": "{svc:group}/api/group/deliveredv2",
+     "mode": "service-map"
+    }
+   ],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "msgInfos",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x44c4e8",
+     "default": null,
+     "type": "any",
+     "mapsTo": [],
+     "caller": false
+    },
+    {
+     "arg": "_0xdb6563",
+     "default": null,
+     "type": "any",
+     "mapsTo": [],
+     "caller": true
+    },
+    {
+     "arg": "_0xe2b7",
+     "default": "index_js_1[\"ThreadType\"][\"User\"]",
+     "type": "any",
+     "mapsTo": [],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/sendDeliveredEvent.js"
+  },
+  {
+   "id": "zalo.friend.sendFriendRequest",
+   "name": "sendFriendRequest",
+   "label": "Gửi lời mời của bạn bè",
+   "category": "Friend",
+   "method": "POST",
+   "url": "{svc:friend}/api/friend/sendreq",
+   "urlMode": "service-map",
+   "serviceKey": "friend",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "toid",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "msg",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "reqsrc",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "imei",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "language",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "srcParams",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x44812b",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "msg"
+     ],
+     "caller": false
+    },
+    {
+     "arg": "_0x1e197f",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "toid"
+     ],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/sendFriendRequest.js"
+  },
+  {
+   "id": "zalo.message.sendLink",
+   "name": "sendLink",
+   "label": "Gửi liên kết",
+   "category": "Message",
+   "method": "POST",
+   "url": "{svc:chat}/api/message/link",
+   "urlMode": "service-map",
+   "serviceKey": "chat",
+   "urlVariants": [
+    {
+     "path": "/api/message/link",
+     "serviceKey": "chat",
+     "url": "{svc:chat}/api/message/link",
+     "mode": "service-map"
+    },
+    {
+     "path": "/api/group/sendlink",
+     "serviceKey": "group",
+     "url": "{svc:group}/api/group/sendlink",
+     "mode": "service-map"
+    }
+   ],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "msg",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "href",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "src",
+     "type": "number",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "title",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "desc",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "thumb",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "type",
+     "type": "number",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "media",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "ttl",
+     "type": "number",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "clientId",
+     "type": "number",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "grid",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "imei",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "toId",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "mentionInfo",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x375848",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "msg"
+     ],
+     "caller": false
+    },
+    {
+     "arg": "_0x4e8e29",
+     "default": null,
+     "type": "any",
+     "mapsTo": [],
+     "caller": false
+    },
+    {
+     "arg": "_0x5989ca",
+     "default": "index_js_1[\"ThreadType\"][\"User\"]",
+     "type": "any",
+     "mapsTo": [],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/sendLink.js"
+  },
+  {
+   "id": "zalo.message.sendMessage",
+   "name": "sendMessage",
+   "label": "Gửi tin nhắn",
+   "category": "Message",
+   "method": "POST",
+   "url": "{svc:chat}/api/message",
+   "urlMode": "service-map",
+   "serviceKey": "chat",
+   "urlVariants": [
+    {
+     "path": "/api/message",
+     "serviceKey": "chat",
+     "url": "{svc:chat}/api/message",
+     "mode": "service-map"
+    },
+    {
+     "path": "/api/group",
+     "serviceKey": "group",
+     "url": "{svc:group}/api/group",
+     "mode": "service-map"
+    }
+   ],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "clientId",
+     "type": "number",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "imei",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "fileName",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "totalSize",
+     "type": "number",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "width",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "height",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "msg",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "type",
+     "type": "number",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "ttl",
+     "type": "number",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "visibility",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "toid",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "grid",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "thumb",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "checksum",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "totalChunk",
+     "type": "number",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "chunkId",
+     "type": "number",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x17f504",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "msg"
+     ],
+     "caller": true
+    },
+    {
+     "arg": "_0x1daa00",
+     "default": null,
+     "type": "any",
+     "mapsTo": [],
+     "caller": true
+    },
+    {
+     "arg": "_0x3b3aac",
+     "default": "index_js_1[\"ThreadType\"][\"User\"]",
+     "type": "any",
+     "mapsTo": [],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/sendMessage.js"
+  },
+  {
+   "id": "zalo.profile.sendReport",
+   "name": "sendReport",
+   "label": "Gửi báo cáo",
+   "category": "Profile",
+   "method": "POST",
+   "url": "{svc:profile}/api/report/abuse-v2",
+   "urlMode": "service-map",
+   "serviceKey": "profile",
+   "urlVariants": [
+    {
+     "path": "/api/report/abuse-v2",
+     "serviceKey": "profile",
+     "url": "{svc:profile}/api/report/abuse-v2",
+     "mode": "service-map"
+    },
+    {
+     "path": "/api/social/profile/reportabuse",
+     "serviceKey": "profile",
+     "url": "{svc:profile}/api/social/profile/reportabuse",
+     "mode": "service-map"
+    }
+   ],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [],
+   "args": [
+    {
+     "arg": "_0x751a9",
+     "default": null,
+     "type": "any",
+     "mapsTo": [],
+     "caller": false
+    },
+    {
+     "arg": "_0x301907",
+     "default": null,
+     "type": "any",
+     "mapsTo": [],
+     "caller": false
+    },
+    {
+     "arg": "_0x5aa1a0",
+     "default": "index_js_1[\"ThreadType\"][\"User\"]",
+     "type": "any",
+     "mapsTo": [],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/sendReport.js"
+  },
+  {
+   "id": "zalo.message.sendSeenEvent",
+   "name": "sendSeenEvent",
+   "label": "Gửi sự kiện của đã xem",
+   "category": "Message",
+   "method": "POST",
+   "url": "{svc:chat}/api/message/seenv2",
+   "urlMode": "service-map",
+   "serviceKey": "chat",
+   "urlVariants": [
+    {
+     "path": "/api/message/seenv2",
+     "serviceKey": "chat",
+     "url": "{svc:chat}/api/message/seenv2",
+     "mode": "service-map"
+    },
+    {
+     "path": "/api/group/seenv2",
+     "serviceKey": "group",
+     "url": "{svc:group}/api/group/seenv2",
+     "mode": "service-map"
+    }
+   ],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "msgInfos",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x4ac443",
+     "default": null,
+     "type": "any",
+     "mapsTo": [],
+     "caller": true
+    },
+    {
+     "arg": "_0x24a0d4",
+     "default": "index_js_1['ThreadType'][\"User\"]",
+     "type": "any",
+     "mapsTo": [],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/sendSeenEvent.js"
+  },
+  {
+   "id": "zalo.message.sendSticker",
+   "name": "sendSticker",
+   "label": "Gửi sticker",
+   "category": "Message",
+   "method": "POST",
+   "url": "{svc:chat}/api/message/sticker",
+   "urlMode": "service-map",
+   "serviceKey": "chat",
+   "urlVariants": [
+    {
+     "path": "/api/message/sticker",
+     "serviceKey": "chat",
+     "url": "{svc:chat}/api/message/sticker",
+     "mode": "service-map"
+    },
+    {
+     "path": "/api/group/sticker",
+     "serviceKey": "group",
+     "url": "{svc:group}/api/group/sticker",
+     "mode": "service-map"
+    }
+   ],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "stickerId",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "cateId",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "type",
+     "type": "number",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "clientId",
+     "type": "number",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "imei",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "zsource",
+     "type": "number",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "toid",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "grid",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x55c48d",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "stickerId",
+      "cateId",
+      "type"
+     ],
+     "caller": true
+    },
+    {
+     "arg": "_0x30d8b7",
+     "default": null,
+     "type": "any",
+     "mapsTo": [],
+     "caller": true
+    },
+    {
+     "arg": "_0x2501b3",
+     "default": "index_js_1[\"ThreadType\"][\"User\"]",
+     "type": "any",
+     "mapsTo": [],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/sendSticker.js"
+  },
+  {
+   "id": "zalo.message.sendTypingEvent",
+   "name": "sendTypingEvent",
+   "label": "Gửi sự kiện của đang nhập",
+   "category": "Message",
+   "method": "POST",
+   "url": "{svc:chat}/api/message/typing",
+   "urlMode": "service-map",
+   "serviceKey": "chat",
+   "urlVariants": [
+    {
+     "path": "/api/message/typing",
+     "serviceKey": "chat",
+     "url": "{svc:chat}/api/message/typing",
+     "mode": "service-map"
+    },
+    {
+     "path": "/api/group/typing",
+     "serviceKey": "group",
+     "url": "{svc:group}/api/group/typing",
+     "mode": "service-map"
+    }
+   ],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "imei",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x5da882",
+     "default": null,
+     "type": "any",
+     "mapsTo": [],
+     "caller": true
+    },
+    {
+     "arg": "_0x3c14b6",
+     "default": "index_js_1[\"ThreadType\"][\"User\"]",
+     "type": "any",
+     "mapsTo": [],
+     "caller": false
+    },
+    {
+     "arg": "_0x1c14a2",
+     "default": "index_js_1['DestType'][\"User\"]",
+     "type": "any",
+     "mapsTo": [],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/sendTypingEvent.js"
+  },
+  {
+   "id": "zalo.message.sendVideo",
+   "name": "sendVideo",
+   "label": "Gửi video",
+   "category": "Message",
+   "method": "POST",
+   "url": "{svc:file}/api/message/forward",
+   "urlMode": "service-map",
+   "serviceKey": "file",
+   "urlVariants": [
+    {
+     "path": "/api/message/forward",
+     "serviceKey": "file",
+     "url": "{svc:file}/api/message/forward",
+     "mode": "service-map"
+    },
+    {
+     "path": "/api/group/forward",
+     "serviceKey": "file",
+     "url": "{svc:file}/api/group/forward",
+     "mode": "service-map"
+    }
+   ],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [],
+   "args": [
+    {
+     "arg": "_0x587ac0",
+     "default": null,
+     "type": "any",
+     "mapsTo": [],
+     "caller": false
+    },
+    {
+     "arg": "_0x5a241c",
+     "default": null,
+     "type": "any",
+     "mapsTo": [],
+     "caller": false
+    },
+    {
+     "arg": "_0x3fa62f",
+     "default": "index_js_1[\"ThreadType\"][\"User\"]",
+     "type": "any",
+     "mapsTo": [],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/sendVideo.js"
+  },
+  {
+   "id": "zalo.message.sendVoice",
+   "name": "sendVoice",
+   "label": "Gửi tin nhắn thoại",
+   "category": "Message",
+   "method": "POST",
+   "url": "{svc:file}/api/message/forward",
+   "urlMode": "service-map",
+   "serviceKey": "file",
+   "urlVariants": [
+    {
+     "path": "/api/message/forward",
+     "serviceKey": "file",
+     "url": "{svc:file}/api/message/forward",
+     "mode": "service-map"
+    },
+    {
+     "path": "/api/group/forward",
+     "serviceKey": "file",
+     "url": "{svc:file}/api/group/forward",
+     "mode": "service-map"
+    }
+   ],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [],
+   "args": [
+    {
+     "arg": "_0x606d9b",
+     "default": null,
+     "type": "any",
+     "mapsTo": [],
+     "caller": false
+    },
+    {
+     "arg": "_0x20e7d8",
+     "default": null,
+     "type": "any",
+     "mapsTo": [],
+     "caller": false
+    },
+    {
+     "arg": "_0x48d750",
+     "default": "index_js_1[\"ThreadType\"][\"User\"]",
+     "type": "any",
+     "mapsTo": [],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/sendVoice.js"
+  },
+  {
+   "id": "zalo.conversation.setHiddenConversations",
+   "name": "setHiddenConversations",
+   "label": "Đặt cuộc trò chuyện của ẩn",
+   "category": "Conversation",
+   "method": "POST",
+   "url": "{svc:conversation}/api/hiddenconvers/add-remove",
+   "urlMode": "service-map",
+   "serviceKey": "conversation",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "imei",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x415a3b",
+     "default": null,
+     "type": "any",
+     "mapsTo": [],
+     "caller": false
+    },
+    {
+     "arg": "_0x1179e6",
+     "default": null,
+     "type": "any",
+     "mapsTo": [],
+     "caller": false
+    },
+    {
+     "arg": "_0xc41f4e",
+     "default": "index_js_1[\"ThreadType\"][\"User\"]",
+     "type": "any",
+     "mapsTo": [],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/setHiddenConversations.js"
+  },
+  {
+   "id": "zalo.profile.setMute",
+   "name": "setMute",
+   "label": "Đặt tắt thông báo",
+   "category": "Profile",
+   "method": "POST",
+   "url": "{svc:profile}/api/social/profile/setmute",
+   "urlMode": "service-map",
+   "serviceKey": "profile",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "toid",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "duration",
+     "type": "number",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "action",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "startTime",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "muteType",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "imei",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0xc35e82",
+     "default": "{}",
+     "type": "any",
+     "mapsTo": [],
+     "caller": false
+    },
+    {
+     "arg": "_0xdc865",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "toid"
+     ],
+     "caller": false
+    },
+    {
+     "arg": "_0x41d8f5",
+     "default": "index_js_1[\"ThreadType\"][\"User\"]",
+     "type": "any",
+     "mapsTo": [
+      "muteType"
+     ],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/setMute.js"
+  },
+  {
+   "id": "zalo.conversation.setPinnedConversations",
+   "name": "setPinnedConversations",
+   "label": "Đặt cuộc trò chuyện của ghim",
+   "category": "Conversation",
+   "method": "POST",
+   "url": "{svc:conversation}/api/pinconvers/updatev2",
+   "urlMode": "service-map",
+   "serviceKey": "conversation",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "actionType",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "conversations",
+     "type": "array",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0xcb7756",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "actionType"
+     ],
+     "caller": false
+    },
+    {
+     "arg": "_0x137ec7",
+     "default": null,
+     "type": "any",
+     "mapsTo": [],
+     "caller": false
+    },
+    {
+     "arg": "_0x20dc38",
+     "default": "index_js_1[\"ThreadType\"]['User']",
+     "type": "any",
+     "mapsTo": [
+      "conversations"
+     ],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/setPinnedConversations.js"
+  },
+  {
+   "id": "zalo.group.sharePoll",
+   "name": "sharePoll",
+   "label": "Chia sẻ bình chọn",
+   "category": "Group",
+   "method": "POST",
+   "url": "{svc:group}/api/poll/share",
+   "urlMode": "service-map",
+   "serviceKey": "group",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "poll_id",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "imei",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x1ae23d",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "poll_id"
+     ],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/sharePoll.js"
+  },
+  {
+   "id": "zalo.friend.unblockUser",
+   "name": "unblockUser",
+   "label": "Bỏ chặn người dùng",
+   "category": "Friend",
+   "method": "POST",
+   "url": "{svc:friend}/api/friend/unblock",
+   "urlMode": "service-map",
+   "serviceKey": "friend",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "fid",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "imei",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x5b478d",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "fid"
+     ],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/unblockUser.js"
+  },
+  {
+   "id": "zalo.message.undo",
+   "name": "undo",
+   "label": "Thu hồi",
+   "category": "Message",
+   "method": "POST",
+   "url": "{svc:chat}/api/message/undo",
+   "urlMode": "service-map",
+   "serviceKey": "chat",
+   "urlVariants": [
+    {
+     "path": "/api/message/undo",
+     "serviceKey": "chat",
+     "url": "{svc:chat}/api/message/undo",
+     "mode": "service-map"
+    },
+    {
+     "path": "/api/group/undomsg",
+     "serviceKey": "group",
+     "url": "{svc:group}/api/group/undomsg",
+     "mode": "service-map"
+    }
+   ],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "msgId",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "clientId",
+     "type": "number",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "cliMsgIdUndo",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "grid",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "visibility",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "imei",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "toid",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x5701dd",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "msgId",
+      "cliMsgIdUndo"
+     ],
+     "caller": false
+    },
+    {
+     "arg": "_0x3049fc",
+     "default": null,
+     "type": "any",
+     "mapsTo": [],
+     "caller": false
+    },
+    {
+     "arg": "_0x301092",
+     "default": "index_js_1[\"ThreadType\"]['User']",
+     "type": "any",
+     "mapsTo": [],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/undo.js"
+  },
+  {
+   "id": "zalo.friend.undoFriendRequest",
+   "name": "undoFriendRequest",
+   "label": "Thu hồi lời mời của bạn bè",
+   "category": "Friend",
+   "method": "POST",
+   "url": "{svc:friend}/api/friend/undo",
+   "urlMode": "service-map",
+   "serviceKey": "friend",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "fid",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x58226a",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "fid"
+     ],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/undoFriendRequest.js"
+  },
+  {
+   "id": "zalo.profile.updateActiveStatus",
+   "name": "updateActiveStatus",
+   "label": "Cập nhật trạng thái hoạt động",
+   "category": "Profile",
+   "method": "GET",
+   "url": "{svc:profile}/api/social/profile/ping",
+   "urlMode": "service-map",
+   "serviceKey": "profile",
+   "urlVariants": [
+    {
+     "path": "/api/social/profile/ping",
+     "serviceKey": "profile",
+     "url": "{svc:profile}/api/social/profile/ping",
+     "mode": "service-map"
+    },
+    {
+     "path": "/api/social/profile/deactive",
+     "serviceKey": "profile",
+     "url": "{svc:profile}/api/social/profile/deactive",
+     "mode": "service-map"
+    }
+   ],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "status",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "imei",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x3233ec",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "status"
+     ],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/updateActiveStatus.js"
+  },
+  {
+   "id": "zalo.label.updateArchivedChatList",
+   "name": "updateArchivedChatList",
+   "label": "Cập nhật danh sách trò chuyện lưu trữ",
+   "category": "Label",
+   "method": "POST",
+   "url": "{svc:label}/api/archivedchat/update",
+   "urlMode": "service-map",
+   "serviceKey": "label",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "actionType",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "ids",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "imei",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "version",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x58e956",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "actionType"
+     ],
+     "caller": false
+    },
+    {
+     "arg": "_0xe29656",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "ids"
+     ],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/updateArchivedChatList.js"
+  },
+  {
+   "id": "zalo.conversation.updateAutoDeleteChat",
+   "name": "updateAutoDeleteChat",
+   "label": "Cập nhật trò chuyện của xóa tự động",
+   "category": "Conversation",
+   "method": "POST",
+   "url": "{svc:conversation}/api/conv/autodelete/updateConvers",
+   "urlMode": "service-map",
+   "serviceKey": "conversation",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "threadId",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "isGroup",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "ttl",
+     "type": "number",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "clientLang",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x505099",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "ttl"
+     ],
+     "caller": false
+    },
+    {
+     "arg": "_0x5d0a53",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "threadId"
+     ],
+     "caller": false
+    },
+    {
+     "arg": "_0x117067",
+     "default": "index_js_1[\"ThreadType\"][\"User\"]",
+     "type": "any",
+     "mapsTo": [
+      "isGroup"
+     ],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/updateAutoDeleteChat.js"
+  },
+  {
+   "id": "zalo.autoreply.updateAutoReply",
+   "name": "updateAutoReply",
+   "label": "Cập nhật trả lời của tự động",
+   "category": "AutoReply",
+   "method": "POST",
+   "url": "{svc:auto_reply}/api/autoreply/update",
+   "urlMode": "service-map",
+   "serviceKey": "auto_reply",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "cliLang",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "id",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "enable",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "content",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "startTime",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "endTime",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "recurrence",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "scope",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "uids",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x5406ad",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "id",
+      "enable",
+      "content",
+      "startTime",
+      "endTime",
+      "scope"
+     ],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/updateAutoReply.js"
+  },
+  {
+   "id": "zalo.catalog.updateCatalog",
+   "name": "updateCatalog",
+   "label": "Cập nhật catalog",
+   "category": "Catalog",
+   "method": "POST",
+   "url": "{svc:catalog}/api/prodcatalog/catalog/update",
+   "urlMode": "service-map",
+   "serviceKey": "catalog",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "catalog_id",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "catalog_name",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "catalog_photo",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x214c15",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "catalog_id",
+      "catalog_name"
+     ],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/updateCatalog.js"
+  },
+  {
+   "id": "zalo.group.updateGroupSettings",
+   "name": "updateGroupSettings",
+   "label": "Cập nhật cài đặt nhóm",
+   "category": "Group",
+   "method": "GET",
+   "url": "{svc:group}/api/group/setting/update",
+   "urlMode": "service-map",
+   "serviceKey": "group",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "blockName",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "signAdminMsg",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "setTopicOnly",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "enableMsgHistory",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "joinAppr",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "lockCreatePost",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "lockCreatePoll",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "lockSendMsg",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "lockViewMember",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "bannFeature",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "dirtyMedia",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "banDuration",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "blocked_members",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "grid",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "imei",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x2a3713",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "blockName",
+      "signAdminMsg",
+      "setTopicOnly",
+      "enableMsgHistory",
+      "joinAppr",
+      "lockCreatePost",
+      "lockCreatePoll",
+      "lockSendMsg",
+      "lockViewMember"
+     ],
+     "caller": false
+    },
+    {
+     "arg": "_0x3f5fe0",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "grid"
+     ],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/updateGroupSettings.js"
+  },
+  {
+   "id": "zalo.conversation.updateHiddenConversPin",
+   "name": "updateHiddenConversPin",
+   "label": "Cập nhật ghim của convers ẩn",
+   "category": "Conversation",
+   "method": "GET",
+   "url": "{svc:conversation}/api/hiddenconvers/update-pin",
+   "urlMode": "service-map",
+   "serviceKey": "conversation",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "new_pin",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "imei",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x2e48fb",
+     "default": null,
+     "type": "any",
+     "mapsTo": [],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/updateHiddenConversPin.js"
+  },
+  {
+   "id": "zalo.conversation.updateLabels",
+   "name": "updateLabels",
+   "label": "Cập nhật nhãn",
+   "category": "Conversation",
+   "method": "POST",
+   "url": "{svc:label}/api/convlabel/update",
+   "urlMode": "service-map",
+   "serviceKey": "label",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "labelData",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "version",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "imei",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x3b5fca",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "version"
+     ],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/updateLabels.js"
+  },
+  {
+   "id": "zalo.profile.updateLang",
+   "name": "updateLang",
+   "label": "Cập nhật ngôn ngữ",
+   "category": "Profile",
+   "method": "GET",
+   "url": "{svc:profile}/api/social/profile/updatelang",
+   "urlMode": "service-map",
+   "serviceKey": "profile",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "language",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x40c732",
+     "default": "UpdateLangAvailableLanguages['VI']",
+     "type": "any",
+     "mapsTo": [
+      "language"
+     ],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/updateLang.js"
+  },
+  {
+   "id": "zalo.catalog.updateProductCatalog",
+   "name": "updateProductCatalog",
+   "label": "Cập nhật catalog của sản phẩm",
+   "category": "Catalog",
+   "method": "POST",
+   "url": "{svc:catalog}/api/prodcatalog/product/update",
+   "urlMode": "service-map",
+   "serviceKey": "catalog",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "product_id",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "product_name",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "price",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "description",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "product_photos",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "catalog_id",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "currency_unit",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "create_time",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x1454fd",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "product_id",
+      "product_name",
+      "price",
+      "description",
+      "catalog_id",
+      "create_time"
+     ],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/updateProductCatalog.js"
+  },
+  {
+   "id": "zalo.profile.updateProfile",
+   "name": "updateProfile",
+   "label": "Cập nhật hồ sơ",
+   "category": "Profile",
+   "method": "POST",
+   "url": "{svc:profile}/api/social/profile/update",
+   "urlMode": "service-map",
+   "serviceKey": "profile",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "profile",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "biz",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "language",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x6153a4",
+     "default": null,
+     "type": "any",
+     "mapsTo": [],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/updateProfile.js"
+  },
+  {
+   "id": "zalo.profile.updateProfileBio",
+   "name": "updateProfileBio",
+   "label": "Cập nhật tiểu sử của hồ sơ",
+   "category": "Profile",
+   "method": "POST",
+   "url": "{svc:profile}/api/social/profile/status",
+   "urlMode": "service-map",
+   "serviceKey": "profile",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "status",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0xc5f503",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "status"
+     ],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/updateProfileBio.js"
+  },
+  {
+   "id": "zalo.quickmessage.updateQuickMessage",
+   "name": "updateQuickMessage",
+   "label": "Cập nhật tin nhắn của nhanh",
+   "category": "QuickMessage",
+   "method": "GET",
+   "url": "{svc:quick_message}/api/quickmessage/update",
+   "urlMode": "service-map",
+   "serviceKey": "quick_message",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "itemId",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "keyword",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "message",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "type",
+     "type": "number",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "media",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x43c77a",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "keyword"
+     ],
+     "caller": true
+    },
+    {
+     "arg": "_0x1523d7",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "itemId"
+     ],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/updateQuickMessage.js"
+  },
+  {
+   "id": "zalo.account.updateSettings",
+   "name": "updateSettings",
+   "label": "Cập nhật cài đặt",
+   "category": "Account",
+   "method": "GET",
+   "url": "https://wpa.chat.zalo.me/api/setting/update",
+   "urlMode": "fixed",
+   "serviceKey": null,
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [],
+   "args": [
+    {
+     "arg": "_0x1eaec5",
+     "default": null,
+     "type": "any",
+     "mapsTo": [],
+     "caller": false
+    },
+    {
+     "arg": "_0x33d06b",
+     "default": null,
+     "type": "any",
+     "mapsTo": [],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/updateSettings.js"
+  },
+  {
+   "id": "zalo.group.upgradeGroupToCommunity",
+   "name": "upgradeGroupToCommunity",
+   "label": "Nâng cấp cộng đồng của đến nhóm",
+   "category": "Group",
+   "method": "GET",
+   "url": "{svc:group}/api/group/upgrade/community",
+   "urlMode": "service-map",
+   "serviceKey": "group",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "grId",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "language",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x324f72",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "grId"
+     ],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/upgradeGroupToCommunity.js"
+  },
+  {
+   "id": "zalo.file.uploadAttachment",
+   "name": "uploadAttachment",
+   "label": "Tải lên tệp đính kèm",
+   "category": "File",
+   "method": "POST",
+   "url": "{svc:file}/api/{message|group}/{photo_original|asyncfile}/upload",
+   "urlMode": null,
+   "serviceKey": "file",
+   "urlVariants": [],
+   "wire": "multipart",
+   "bodyTemplate": "multipart/form-data; chunkContent={{chunkContent}}; query: type={{type}}, params={{params}}",
+   "params": [],
+   "args": [
+    {
+     "arg": "_0x523554",
+     "default": null,
+     "type": "any",
+     "mapsTo": [],
+     "caller": true
+    },
+    {
+     "arg": "_0x273aed",
+     "default": null,
+     "type": "any",
+     "mapsTo": [],
+     "caller": true
+    },
+    {
+     "arg": "_0x425859",
+     "default": "index_js_1[\"ThreadType\"]['User']",
+     "type": "any",
+     "mapsTo": [],
+     "caller": false
+    }
+   ],
+   "captureNeeded": true,
+   "confidence": "certain",
+   "notes": "Upload chia chunk multipart/form-data; URL phụ thuộc loại file + thread; chunk headers động — cần capture.",
+   "sourceFile": "dist/libs/src/apis/uploadAttachment.js"
+  },
+  {
+   "id": "zalo.catalog.uploadProductPhoto",
+   "name": "uploadProductPhoto",
+   "label": "Tải lên ảnh của sản phẩm",
+   "category": "Catalog",
+   "method": "POST",
+   "url": "{svc:file}/api/product/upload/photo",
+   "urlMode": "service-map",
+   "serviceKey": "file",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "totalChunk",
+     "type": "number",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "fileName",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "clientId",
+     "type": "number",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "totalSize",
+     "type": "number",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "imei",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "chunkId",
+     "type": "number",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "toid",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "featureId",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0xe65220",
+     "default": null,
+     "type": "any",
+     "mapsTo": [],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/uploadProductPhoto.js"
+  },
+  {
+   "id": "zalo.group.votePoll",
+   "name": "votePoll",
+   "label": "Bình chọn bình chọn",
+   "category": "Group",
+   "method": "GET",
+   "url": "{svc:group}/api/poll/vote",
+   "urlMode": "service-map",
+   "serviceKey": "group",
+   "urlVariants": [],
+   "wire": "aes-params",
+   "bodyTemplate": "params={{params}}",
+   "params": [
+    {
+     "name": "poll_id",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "option_ids",
+     "type": "string | number | boolean | object",
+     "in": "payload",
+     "required": false
+    },
+    {
+     "name": "imei",
+     "type": "string",
+     "in": "payload",
+     "required": false
+    }
+   ],
+   "args": [
+    {
+     "arg": "_0x19768d",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "poll_id"
+     ],
+     "caller": false
+    },
+    {
+     "arg": "_0x5eab31",
+     "default": null,
+     "type": "any",
+     "mapsTo": [
+      "option_ids"
+     ],
+     "caller": false
+    }
+   ],
+   "captureNeeded": false,
+   "confidence": "certain",
+   "notes": "",
+   "sourceFile": "dist/libs/src/apis/votePoll.js"
+  }
+ ]
+}

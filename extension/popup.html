@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <title>DANGKHOAGMS - Social AI</title>
+    <link rel="stylesheet" href="theme.css" />
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header>
+      <div class="titles">
+        <div class="name wordmark">DANGKHOAGMS</div>
+        <div class="name-sub wordmark-sub">Social AI</div>
+        <div class="sub" id="server-line">Đang kiểm tra dashboard…</div>
+      </div>
+      <span class="dot" id="dot"></span>
+    </header>
+
+    <section id="platform-card" class="card">
+      <div class="row">
+        <div>
+          <div class="label">Trang hiện tại</div>
+          <div class="value" id="platform-name">—</div>
+        </div>
+        <span class="pill" id="login-pill">—</span>
+      </div>
+      <div class="missing hidden" id="missing"></div>
+      <label class="field">
+        <span>Tên gợi nhớ (tuỳ chọn)</span>
+        <input id="label" placeholder="vd: FB bán hàng 1" />
+      </label>
+      <button class="primary wide" id="btn-sync">Đồng bộ tài khoản này</button>
+      <button class="ghost wide sm" id="btn-sync-all">Đồng bộ tất cả nền tảng</button>
+    </section>
+
+    <div class="toast" id="toast"></div>
+    <script src="popup.js" type="module"></script>
+  </body>
+</html>

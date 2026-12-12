@@ -1,0 +1,28 @@
+{
+  "name": "socialai-local",
+  "version": "1.4.0",
+  "private": true,
+  "type": "module",
+  "description": "Local social automation with direct OpenAI text AI",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.js",
+    "dev": "node --env-file-if-exists=.env --watch server.js",
+    "test": "node --test tests/*.test.mjs",
+    "pack:extension": "python3 scripts/package-extension.py",
+    "pack:sale": "python3 scripts/pack-sale.py",
+    "mcp:setup": "node scripts/mcp-setup.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "ffmpeg-static": "^5.2.0",
+    "ffprobe-static": "^3.1.0",
+    "fzstd": "^0.1.1",
+    "mongodb": "^6.22.0",
+    "playwright-core": "^1.56.1",
+    "telegram": "^2.26.22",
+    "zca-js": "^2.4.0"
+  },
+  "license": "PolyForm-Noncommercial-1.0.0"
+}

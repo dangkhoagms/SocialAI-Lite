@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DANGKHOAGMS - Social AI</title>
+    <link rel="preload" href="/fonts/be-vietnam-pro-latin-400.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar" id="sidebar">
+        <div class="brand">
+          <a class="wordmark" href="https://dangkhoagms.com" target="_blank" rel="noopener" title="Mở dangkhoagms.com">DANGKHOAGMS</a>
+          <div class="brand-sub">Social AI · <span id="pf-name">Facebook</span></div>
+        </div>
+
+        <nav class="nav" id="nav" aria-label="Công cụ">
+        <div class="nav-items">
+          <button data-sale data-tab="duyet"><svg class="ico" aria-hidden="true"><use href="/icons.svg#i-check"/></svg><span class="lbl">Chờ duyệt</span> <span class="badge" id="badge-duyet" hidden>0</span></button>
+          <button data-sale data-tab="overview" class="active"><svg class="ico" aria-hidden="true"><use href="/icons.svg#i-desk"/></svg><span class="lbl">Tổng quan</span></button>
+          <button data-tab="stats"><svg class="ico" aria-hidden="true"><use href="/icons.svg#i-chart"/></svg><span class="lbl">Thống kê radar</span></button>
+        </div>
+        <!-- Facebook: mục xếp theo mục đích. Thống kê radar / Đối thủ & KOL là bản sao cho Facebook; bản dùng chung ẩn khi xem Facebook (style.css). -->
+        <div class="nav-items" data-pf="facebook">
+          <div class="nav-head">Fanpage</div>
+          <button data-sale data-tab="fbgraph" data-sub="connect" data-pf="facebook"><svg class="ico" aria-hidden="true"><use href="/icons.svg#i-sliders"/></svg><span class="lbl">Kết nối</span></button>
+          <button data-tab="fbgraph" data-sub="brain" data-pf="facebook"><svg class="ico" aria-hidden="true"><use href="/icons.svg#i-brain"/></svg><span class="lbl">Não tự động</span></button>
+          <button data-tab="fbgraph" data-sub="growth" data-pf="facebook"><svg class="ico" aria-hidden="true"><use href="/icons.svg#i-spark"/></svg><span class="lbl">Tăng tương tác</span></button>
+          <button data-tab="fbgraph" data-sub="schedule" data-pf="facebook"><svg class="ico" aria-hidden="true"><use href="/icons.svg#i-calendar"/></svg><span class="lbl">Lịch đăng</span></button>
+          <button data-sale data-tab="fbgraph" data-sub="inbox" data-pf="facebook"><svg class="ico" aria-hidden="true"><use href="/icons.svg#i-inbox"/></svg><span class="lbl">Hộp thư Page</span></button>
+          <button data-tab="fbgraph" data-sub="insights" data-pf="facebook"><svg class="ico" aria-hidden="true"><use href="/icons.svg#i-chart"/></svg><span class="lbl">Số liệu</span></button>
+        </div>
+        <div class="nav-items" data-pf="facebook">
+          <div class="nav-head">Tăng tương tác</div>
+          <button data-tab="jv-write" data-pf="facebook"><svg class="ico" aria-hidden="true"><use href="/icons.svg#i-pen"/></svg><span class="lbl">AI viết bài</span></button>
+          <button data-tab="calendar" data-pf="facebook"><svg class="ico" aria-hidden="true"><use href="/icons.svg#i-calendar"/></svg><span class="lbl">Lịch đăng (Chrome)</span></button>
+          <button data-tab="cover" data-pf="facebook"><svg class="ico" aria-hidden="true"><use href="/icons.svg#i-radar"/></svg><span class="lbl">Radar bài viết</span></button>
+          <button data-tab="campaigns" data-pf="facebook"><svg class="ico" aria-hidden="true"><use href="/icons.svg#i-comment"/></svg><span class="lbl">Tự bình luận group</span></button>
+        </div>
+        <div class="nav-items" data-pf="facebook">
+          <div class="nav-head">Nghiên cứu</div>
+          <button data-tab="rivals" data-pf="facebook"><svg class="ico" aria-hidden="true"><use href="/icons.svg#i-target"/></svg><span class="lbl">Đối thủ &amp; KOL</span></button>
+          <button data-tab="market" data-pf="facebook"><svg class="ico" aria-hidden="true"><use href="/icons.svg#i-target"/></svg><span class="lbl">Radar nhóm</span></button>
+          <button data-tab="stats" data-pf="facebook"><svg class="ico" aria-hidden="true"><use href="/icons.svg#i-chart"/></svg><span class="lbl">Thống kê radar</span></button>
+        </div>
+        <div class="nav-items">
+          <div class="nav-head" data-pf="facebook">Tìm khách hàng</div>
+          <button data-sale data-tab="lead"><svg class="ico" aria-hidden="true"><use href="/icons.svg#i-target"/></svg><span class="lbl">Khách hàng (Lead)</span> <span class="badge" id="badge-lead" hidden>0</span></button>
+          <button data-sale data-tab="inbox" data-kind="message"><svg class="ico" aria-hidden="true"><use href="/icons.svg#i-mail"/></svg><span class="lbl">Tin nhắn</span> <span class="badge" id="badge-msg">0</span></button>
+          <button data-sale data-tab="inbox" data-kind="comment" data-pf="facebook"><svg class="ico" aria-hidden="true"><use href="/icons.svg#i-comment"/></svg><span class="lbl">Bình luận</span> <span class="badge" id="badge-inbox">0</span></button>
+          <button data-sale data-tab="mk-groups" data-pf="facebook"><svg class="ico" aria-hidden="true"><use href="/icons.svg#i-compass"/></svg><span class="lbl">Săn khách trong nhóm</span></button>
+          <button data-sale data-tab="inbox" data-kind="group" data-pf="zalo"><svg class="ico" aria-hidden="true"><use href="/icons.svg#i-chats"/></svg><span class="lbl">Nhóm Zalo</span></button>
+          <button data-tab="rivals"><svg class="ico" aria-hidden="true"><use href="/icons.svg#i-target"/></svg><span class="lbl">Đối thủ &amp; KOL</span></button>
+          <button data-tab="ig-radar" data-pf="instagram"><svg class="ico" aria-hidden="true"><use href="/icons.svg#i-radar"/></svg><span class="lbl">Radar Instagram</span></button>
+          <button data-tab="threads-radar" data-pf="threads"><svg class="ico" aria-hidden="true"><use href="/icons.svg#i-radar"/></svg><span class="lbl">Radar Threads</span></button>
+          <button data-tab="inbox" data-kind="group" data-pf="telegram"><svg class="ico" aria-hidden="true"><use href="/icons.svg#i-chats"/></svg><span class="lbl">Nhóm Telegram</span></button>
+          <button data-tab="youtube" data-pf="youtube"><svg class="ico" aria-hidden="true"><use href="/icons.svg#i-play"/></svg><span class="lbl">Kênh YouTube</span></button>
+          <button data-tab="telegram" data-pf="telegram"><svg class="ico" aria-hidden="true"><use href="/icons.svg#i-sliders"/></svg><span class="lbl">Kết nối Telegram</span></button>
+          <button data-tab="zalo-ai" data-pf="zalo"><svg class="ico" aria-hidden="true"><use href="/icons.svg#i-sliders"/></svg><span class="lbl">AI cho Zalo</span></button>
+        </div>
+        <div class="nav-items">
+          <button data-sale data-tab="workflows"><svg class="ico" aria-hidden="true"><use href="/icons.svg#i-zap"/></svg><span class="lbl">Workflow tự động</span></button>
+          <button data-sale data-tab="activity"><svg class="ico" aria-hidden="true"><use href="/icons.svg#i-clock"/></svg><span class="lbl">Lịch sử hoạt động</span></button>
+          <button data-sale data-tab="accounts"><svg class="ico" aria-hidden="true"><use href="/icons.svg#i-user"/></svg><span class="lbl">Tài khoản</span> <span class="badge count" id="badge-accounts">0</span></button>
+          <button data-sale data-tab="settings"><svg class="ico" aria-hidden="true"><use href="/icons.svg#i-gear"/></svg><span class="lbl">Cài đặt</span></button>
+        </div>
+        </nav>
+
+        <div class="sidebar-foot">
+          <div class="status-line"><span class="dot" id="dot-server"></span><span id="server-status">Đang kết nối…</span></div>
+          <div class="mono" id="server-url">127.0.0.1:8789</div>
+          <a class="site-link" href="https://dangkhoagms.com" target="_blank" rel="noopener">dangkhoagms.com ↗</a>
+        </div>
+      </aside>
+      <div class="scrim" id="scrim" hidden></div>
+
+      <main class="main">
+        <div class="topbar">
+          <button type="button" class="ghost icon-btn menu-btn" id="btn-menu" aria-label="Mở menu" aria-controls="sidebar" aria-expanded="false"><svg class="ico" aria-hidden="true"><use href="/icons.svg#i-menu"/></svg></button>
+          <h1 id="page-title">Tổng quan</h1>
+          <div class="spacer"></div>
+          <button class="primary sm" id="btn-compose"><svg class="ico" aria-hidden="true"><use href="/icons.svg#i-plus"/></svg> Tạo bài</button>
+          <button class="ghost sm icon-btn" id="btn-refresh" aria-label="Làm mới" title="Làm mới"><svg class="ico" aria-hidden="true"><use href="/icons.svg#i-refresh"/></svg></button>
+          <span class="pill info" id="mode-pill">local</span>
+        </div>
+
+        <!-- ============================ OVERVIEW ============================ -->
+        <section class="tab" data-tab="duyet"><div id="duyet-root" class="queue"></div></section>
+        <section class="tab active" data-tab="overview">
+          <!-- Facebook: người dùng chọn mục đích, app chỉ từng bước và mở đúng màn hình. -->
+          <section class="goals" id="goals" data-pf="facebook" aria-labelledby="goals-h">
+            <div class="goals-head"><h2 id="goals-h">Bạn muốn làm gì?</h2><button type="button" class="ghost sm" id="goals-hide">Ẩn</button></div>
+            <div class="goal-cards">
+              <details class="goal" open>
+                <summary><b>Tăng tương tác Fanpage</b><span>Đăng đều, bài hay, trả lời khách nhanh</span></summary>
+                <ol>
+                  <li>Nối Fanpage: <a href="#" data-goto="fbgraph" data-sub="connect">Fanpage → Kết nối</a></li>
+                  <li>Cho AI viết bài, bạn duyệt rồi hẹn giờ đăng: <a href="#" data-goto="fbgraph" data-sub="schedule">Fanpage → Lịch đăng</a></li>
+                  <li>Bật Não tự động để tuần nào cũng đủ bài: <a href="#" data-goto="fbgraph" data-sub="brain">Fanpage → Não tự động</a></li>
+                  <li>Mỗi tuần xem điểm Page và việc nên làm: <a href="#" data-goto="fbgraph" data-sub="growth">Fanpage → Tăng tương tác</a></li>
+                  <li>Trả lời bình luận của khách trong ngày: <a href="#" data-goto="inbox" data-kind="comment">Bình luận</a></li>
+                </ol>
+              </details>
+              <details class="goal" open>
+                <summary><b>Nghiên cứu thị trường</b><span>Đối thủ đăng gì, khách đang nói gì</span></summary>
+                <ol>
+                  <li>Thêm fanpage đối thủ rồi bấm Quét, sau đó bấm AI phân tích: <a href="#" data-goto="rivals">Đối thủ &amp; KOL</a></li>
+                  <li>Theo dõi nhóm có khách của bạn, nhận báo cáo mỗi ngày: <a href="#" data-goto="market">Radar nhóm</a></li>
+                  <li>Lấy bài hay của trang khác để AI viết lại thành bài của bạn: <a href="#" data-goto="cover">Radar bài viết</a></li>
+                </ol>
+              </details>
+              <details class="goal" open>
+                <summary><b>Tìm khách hàng</b><span>Người đang cần mua → danh sách khách</span></summary>
+                <ol>
+                  <li>Đăng nhập nick Facebook đã vào các nhóm: <a href="#" data-goto="accounts">Tài khoản</a></li>
+                  <li>Chọn nhóm và từ khoá như "cần mua", "ai bán": <a href="#" data-goto="mk-groups">Săn khách trong nhóm</a></li>
+                  <li>Cho app tự quét 9h và 15h mỗi ngày (mẫu "Tìm kiếm khách hàng trong group"): <a href="#" data-goto="workflows">Workflow tự động</a></li>
+                  <li>Trả lời khách nhắn tới: <a href="#" data-goto="inbox" data-kind="message">Tin nhắn</a></li>
+                </ol>
+              </details>
+            </div>
+          </section>
+          <section class="goals goals-sale" aria-labelledby="goals-sale-h">
+            <div class="goals-head"><h2 id="goals-sale-h">Việc của sale mỗi ngày</h2><a class="site-link" href="https://dangkhoagms.com" target="_blank" rel="noopener">Hướng dẫn &amp; hỗ trợ: dangkhoagms.com ↗</a></div>
+            <div class="goal-cards">
+              <details class="goal" open>
+                <summary><b>1. Kết nối kênh</b><span>Làm một lần</span></summary>
+                <ol>
+                  <li>Đăng nhập nick Facebook và Zalo của bạn: <a href="#" data-goto="accounts">Tài khoản</a></li>
+                  <li>Nối Fanpage để trả lời khách bằng tên Page: <a href="#" data-goto="fbgraph" data-sub="connect">Fanpage → Kết nối</a></li>
+                  <li>Chọn AI soạn câu trả lời (OpenAI, Codex hoặc Claude): <a href="#" data-goto="settings">Cài đặt</a></li>
+                </ol>
+              </details>
+              <details class="goal" open>
+                <summary><b>2. Trả lời khách</b><span>Không để khách chờ</span></summary>
+                <ol>
+                  <li>Tin nhắn Zalo và Messenger, gửi được ảnh, báo giá PDF: <a href="#" data-goto="inbox" data-kind="message">Tin nhắn</a></li>
+                  <li>Bình luận hỏi giá trên bài: <a href="#" data-goto="inbox" data-kind="comment">Bình luận</a></li>
+                  <li>Tin nhắn và bình luận vào Fanpage: <a href="#" data-goto="fbgraph" data-sub="inbox">Hộp thư Page</a></li>
+                  <li>Câu AI soạn sẵn chờ bạn bấm gửi: <a href="#" data-goto="duyet">Chờ duyệt</a></li>
+                </ol>
+              </details>
+              <details class="goal" open>
+                <summary><b>3. Tìm khách mới</b><span>Người đang cần mua → danh sách khách</span></summary>
+                <ol>
+                  <li>Cửa hàng làm khách (minimart, đại lý…) có SĐT từ Google Maps, theo từng khu vực: <a href="#" data-goto="lead">Khách hàng (Lead)</a></li>
+                  <li>Chọn nhóm Facebook và từ khoá như "cần mua", "xin giá", "ai bán": <a href="#" data-goto="mk-groups">Săn khách trong nhóm</a></li>
+                  <li>Mỗi ngày quét 1–2 lần, mỗi lần dưới 10 nhóm để nick không bị Facebook hạn chế.</li>
+                  <li>Cho app tự quét nhóm 9h và 15h, nhắc tin chưa trả lời, bản tin sáng: <a href="#" data-goto="workflows">Workflow tự động</a></li>
+                  <li>Xem lại mọi việc đã làm: <a href="#" data-goto="activity">Lịch sử hoạt động</a></li>
+                </ol>
+              </details>
+            </div>
+          </section>
+          <div class="desk">
+            <div class="desk-main">
+              <div class="desk-head">
+                <h2>Chờ duyệt <span class="desk-count" id="desk-count"></span></h2>
+                <p class="keys" aria-label="Phím tắt"><kbd>A</kbd> duyệt <kbd>E</kbd> sửa <kbd>X</kbd> bỏ <kbd>J</kbd><kbd>K</kbd> chuyển nháp</p>
+              </div>
+              <div id="desk-queue" class="queue"></div>
+            </div>
+            <aside class="desk-side">
+              <section class="side-block">
+                <div class="side-head"><h3>Kênh</h3><a href="#" data-goto="accounts">Quản lý</a></div>
+                <div class="channels" id="channels"></div>
+              </section>
+              <section class="side-block">
+                <div class="side-head"><h3>Vừa chạy</h3><a href="#" data-goto="logs">Mở nhật ký</a></div>
+                <div id="overview-logs" class="runs"></div>
+              </section>
+            </aside>
+          </div>
+
+          <details class="desk-guide">
+            <summary>Hướng dẫn bắt đầu</summary>
+            <ol>
+              <li><a href="/socialai-extension.zip" download>Tải extension DANGKHOAGMS - Social AI</a>, giải nén rồi cài bằng Load unpacked trong chrome://extensions. Hoặc đăng nhập trực tiếp ở mục Tài khoản.</li>
+              <li>Vào <a href="#" data-goto="settings">Cài đặt &amp; API key</a> để chọn OpenAI API key, Codex hoặc Claude.</li>
+              <li data-pf="facebook">Muốn xem lại các bước theo mục đích: <a href="#" id="goals-show">hiện phần "Bạn muốn làm gì?"</a></li>
+              <li>Hoặc dán cookie thủ công ở <a href="#" data-goto="accounts">Tài khoản</a> (Facebook, TikTok, Zalo).</li>
+            </ol>
+          </details>
+        </section>
+
+        <!-- ============================ ACCOUNTS =========================== -->
+        <section class="tab" data-tab="activity"><div id="act-root"></div></section>
+        <section class="tab" data-tab="workflows"><div id="wf-root"></div></section>
+        <section class="tab" data-tab="cover"><div id="cover-root"></div></section>
+        <section class="tab" data-tab="threads-radar"><div id="threads-root"></div></section>
+        <section class="tab" data-tab="ig-radar"><div id="ig-root"></div></section>
+        <section class="tab" data-tab="stats"><div id="st-root"></div></section>
+        <section class="tab" data-tab="rivals"><div id="rv-root"></div></section>
+        <section class="tab" data-tab="market"><div id="market-root"></div></section>
+        <section class="tab" data-tab="zalo-ai"><div id="zalo-ai-root"></div></section>
+        <section class="tab" data-tab="youtube"><div id="yt-root"></div></section>
+        <section class="tab" data-tab="telegram"><div id="tg-root"></div></section>
+        <section class="tab" data-tab="fbgraph"><div id="fg-root"></div></section>
+        <section class="tab" data-tab="calendar"><div id="cal-root"></div></section>
+        <section class="tab" data-tab="inbox"><div id="ib-root"></div></section>
+        <section class="tab" data-tab="jv-write"><div id="jv-write"></div></section>
+        <section class="tab" data-tab="campaigns"><div id="cp-root"></div></section>
+        <section class="tab" data-tab="mk-groups"><div id="mk-groups-root"></div></section>
+        <section class="tab" data-tab="lead"><div id="lead-root"></div></section>
+
+
+        <section class="tab" data-tab="accounts">
+          <div class="card mb">
+            <div class="row">
+              <button class="primary" id="btn-add-account"><svg class="ico" aria-hidden="true"><use href="/icons.svg#i-plus"/></svg> Thêm tài khoản</button>
+              <button id="btn-bulk-import">Nhập hàng loạt</button>
+              <select id="filter-platform" class="grow" style="max-width:200px"></select>
+              <div class="spacer"></div>
+              <span class="muted mono" id="accounts-hint">Cookie được lưu cục bộ, chỉ máy này đọc được</span>
+            </div>
+          </div>
+          <div class="card">
+            <div id="accounts-table"><div class="empty">Chưa có tài khoản nào</div></div>
+          </div>
+        </section>
+
+
+
+        <!-- ============================== LOGS ============================= -->
+        <section class="tab" data-tab="logs">
+          <div class="card mb">
+            <div class="row">
+              <select id="logs-level" style="max-width:160px">
+                <option value="">Tất cả mức</option>
+                <option value="info">info</option>
+                <option value="warn">warn</option>
+                <option value="error">error</option>
+              </select>
+              <input id="logs-filter" placeholder="Lọc nội dung…" class="grow" />
+              <span class="pill" id="logs-count">0</span>
+            </div>
+          </div>
+          <div class="card"><div id="logs-table" class="scroll-y"></div></div>
+        </section>
+
+        <!-- ============================ SETTINGS =========================== -->
+        <section class="tab" data-tab="settings">
+          <div class="set-shortcuts" id="set-shortcuts"><button type="button" class="ghost sm" data-goto="logs"><svg class="ico" aria-hidden="true"><use href="/icons.svg#i-log"/></svg> Nhật ký kỹ thuật</button></div>
+          <div class="card mb" id="api-card">
+            <div class="card-head"><h3>Kết nối AI</h3></div>
+            <label class="field"><span>Cách kết nối</span><select id="set-ai-provider"><option value="openai">OpenAI — API key riêng</option><option value="codex">Codex — dùng đăng nhập ChatGPT trên máy</option><option value="claude">Claude — dùng đăng nhập Claude (Claude Code) trên máy</option></select></label>
+            <button class="primary" id="btn-save-provider">Lưu cách kết nối</button>
+            <div id="openai-settings">
+              <p class="muted">Key chỉ gửi trực tiếp tới api.openai.com.</p>
+              <div class="row"><input id="set-key" type="password" autocomplete="off" placeholder="sk-..." style="flex:1" /><button class="primary" id="btn-save-key">Lưu key</button><button class="ghost" id="btn-clear-key">Xoá key đã nhập</button></div>
+              <label class="field"><span>OpenAI model (ID model bạn có quyền dùng)</span><input id="set-model" autocomplete="off" /></label><button id="btn-save-model">Lưu model</button>
+            </div>
+            <div id="codex-settings" hidden>
+              <p>Dùng tài khoản ChatGPT đã đăng nhập trong Codex CLI trên máy này. Không cần nhập API key; DANGKHOAGMS không sao chép token đăng nhập.</p>
+              <label class="field"><span>Codex model (để trống dùng mặc định Codex)</span><input id="set-codex-model" autocomplete="off" placeholder="Mặc định Codex" /></label>
+              <button id="btn-save-codex-model">Lưu Codex model</button> <button id="btn-codex-status">Kiểm tra đăng nhập</button>
+              <p class="muted" id="codex-status">Nếu chưa đăng nhập, mở Terminal và chạy: codex login</p>
+              <p class="muted">Hạn mức theo tài khoản ChatGPT/Codex. Mỗi lần xử lý một yêu cầu. Không tự chuyển sang API key khi lỗi.</p>
+            </div>
+            <div id="claude-settings" hidden>
+              <p>Dùng tài khoản Claude đã đăng nhập trong Claude Code (lệnh <code>claude</code>) trên máy này. Không cần API key; DANGKHOAGMS không đọc hay sao chép thông tin đăng nhập. Claude chạy ở chế độ chỉ viết chữ: không công cụ, không đọc file, không lưu phiên.</p>
+              <label class="field"><span>Claude model</span><select id="set-claude-model">
+                <option value="claude-opus-5-5">Claude Opus 5.5 — cân bằng tốt nhất (mặc định)</option>
+                <option value="claude-sonnet-5-5">Claude Sonnet 5.5 — nhanh, hạn mức nhẹ hơn</option>
+                <option value="claude-haiku-5-5">Claude Haiku 5.5 — nhanh nhất</option>
+                <option value="claude-fable-5-2">Claude Fable 5.2 — mạnh nhất, tốn hạn mức nhất</option>
+              </select></label>
+              <button id="btn-save-claude-model">Lưu Claude model</button> <button id="btn-claude-status">Kiểm tra đăng nhập</button>
+              <p class="muted" id="claude-status">Nếu chưa đăng nhập, mở Terminal, chạy: claude — rồi làm theo hướng dẫn đăng nhập.</p>
+              <p class="muted">Hạn mức theo gói tài khoản Claude của bạn. Mỗi lần xử lý một yêu cầu, các yêu cầu sau tự xếp hàng. Không tự chuyển sang nhà cung cấp khác khi lỗi.</p>
+            </div>
+            <p class="muted">Nội dung AI chỉ gửi tới nhà cung cấp bạn chọn (OpenAI, Codex/ChatGPT hoặc Claude), không gửi tới RevidAPI. Codex và Claude có thể cần nhiều thời gian hơn API.</p>
+            <button id="btn-test-ai">Thử kết nối AI bằng câu mẫu</button>
+            <div class="muted mt" id="key-status">Đang kiểm tra…</div>
+          </div>
+          <div class="grid cols-2">
+            <div class="card">
+              <div class="card-head"><h3>Hiệu năng</h3></div>
+              <label class="field"><span>Delay giữa các lần chạy (ms)</span><input id="set-delay" type="number" min="0" step="100" /></label>
+              <label class="field"><span>Timeout request (ms)</span><input id="set-timeout" type="number" min="1000" step="1000" /></label>
+              <label class="field"><span>Số log giữ lại</span><input id="set-maxlogs" type="number" min="50" step="50" /></label>
+              <label class="field"><span>Mỗi tài khoản tối đa / giờ</span><input id="set-hcap" type="number" min="1" max="30" /></label>
+              <label class="field"><span>Mỗi tài khoản tối đa / 24 giờ</span><input id="set-dcap" type="number" min="1" max="100" /></label>
+              <button class="primary" id="btn-save-settings">Lưu cài đặt</button>
+            </div>
+            <div class="card">
+              <div class="card-head"><h3>Kết nối &amp; bảo mật</h3></div>
+              <p>Server chỉ lắng nghe trên <code>127.0.0.1</code> và dữ liệu nằm ở <code>data/db.json</code> (quyền 600).</p>
+              <p>Extension đồng bộ cookie qua <code>POST /api/extension/sync</code>. CORS chỉ mở cho <code>chrome-extension://</code> và localhost.</p>
+              <div class="row mt">
+                <a class="btn" href="/api/state" target="_blank">Xem state JSON</a>
+                <a class="btn" href="/api/ops" target="_blank">Xem ops JSON</a>
+              </div>
+              <p><a href="/socialai-extension.zip" download>Tải extension DANGKHOAGMS - Social AI</a> · Giải nén, mở chrome://extensions → Chế độ nhà phát triển → Tải tiện ích đã giải nén.</p>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div class="modal-host" id="modal-host"><div class="modal wide" id="modal"></div></div>
+    <div class="toasts" id="toasts"></div>
+
+    <script src="/app.js" type="module"></script>
+    <script src="/planner.js" type="module"></script>
+    <script src="/marketing.js" type="module"></script>
+    <script src="/leadcrm.js" type="module"></script>
+    <script src="/campaigns.js" type="module"></script>
+    <script src="/zchat.js" type="module"></script>
+    <script src="/tgchat.js" type="module"></script>
+    <script src="/fbchat.js" type="module"></script>
+    <script src="/inbox.js" type="module"></script>
+    <script src="/javis.js" type="module"></script>
+    <script src="/activity.js" type="module"></script>
+    <script src="/workflows.js" type="module"></script>
+    <script src="/cover.js" type="module"></script>
+    <script src="/threads.js" type="module"></script>
+    <script src="/instagram.js" type="module"></script>
+    <script src="/rivals.js" type="module"></script>
+    <script src="/stats.js" type="module"></script>
+    <script src="/market.js" type="module"></script>
+    <script src="/platform.js" type="module"></script>
+    <script src="/switcher.js" type="module"></script>
+    <script src="/youtube.js" type="module"></script>
+    <script src="/telegram.js" type="module"></script>
+    <script src="/fbgraph.js" type="module"></script>
+    <script src="/shell.js" type="module"></script>
+    <script src="/hub.js" type="module"></script>
+    <script src="/setup.js" type="module"></script>
+    <script src="/navmini.js" type="module"></script>
+  </body>
+</html>

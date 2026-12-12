@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <title>Cài đặt · DANGKHOAGMS - Social AI</title>
+    <link rel="stylesheet" href="theme.css" />
+    <style>
+      body { margin: 0; font: 400 14px/1.55 var(--sans); }
+      .wrap { max-width: 680px; margin: 0 auto; padding: 34px 20px 60px; }
+      .brand { margin-bottom: 22px; }
+      .brand .wordmark { font-size: 22px; }
+      .brand .wordmark-sub { font-size: 13px; margin-top: 2px; }
+      h1 { font-size: 22px; font-weight: 600; margin: 0 0 4px; letter-spacing: -0.02em; }
+      h2 { font-size: 15px; font-weight: 600; margin: 0 0 10px; }
+      p.lead { color: var(--muted); margin: 0 0 22px; }
+      .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--r-card); padding: 18px; margin-bottom: 14px; }
+      label.field { display: block; margin-bottom: 14px; }
+      label.field > span { display: block; font-size: 12.5px; font-weight: 500; margin-bottom: 5px; }
+      input { width: 100%; font: inherit; color: var(--text); background: var(--bg-card); border: 1px solid var(--border-strong); border-radius: var(--r-ctl); padding: 8px 10px; }
+      input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(15, 107, 92, .18); }
+      button { font: inherit; font-weight: 500; cursor: pointer; color: #fff; background: var(--accent); border: 1px solid var(--accent); border-radius: var(--r-ctl); padding: 8px 14px; }
+      button:hover { background: var(--accent-2); }
+      button.ghost { background: var(--bg-card); color: var(--text); border-color: var(--border-strong); }
+      button.ghost:hover { background: var(--bg-hover); }
+      .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+      .hint { font-size: 12.5px; color: var(--muted); margin-top: 6px; }
+      .status { font-size: 13px; margin-top: 10px; font-weight: 500; }
+      .status.ok { color: var(--accent-2); }
+      .status.err { color: var(--err-text); }
+      table { width: 100%; border-collapse: collapse; font-size: 13px; }
+      td { padding: 7px 8px; border-bottom: 1px solid var(--border); }
+      td:first-child { color: var(--muted); width: 130px; }
+      p.maker { font-size: 13px; color: var(--muted); margin: 0 0 22px; }
+      p.maker a { color: var(--accent-2); font-weight: 500; }
+      code { font-family: var(--mono); background: var(--bg-hover); padding: 1px 5px; border-radius: 4px; font-size: 12px; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="brand"><div class="wordmark">DANGKHOAGMS</div><div class="wordmark-sub">Social AI</div></div>
+      <h1>Cài đặt extension</h1>
+      <p class="lead" style="margin-bottom:6px">Extension chỉ nói chuyện với dashboard chạy trên máy bạn.</p>
+      <p class="maker">Extension do <a href="https://dangkhoagms.com/" target="_blank" rel="noopener noreferrer">https://dangkhoagms.com/</a> phát triển.</p>
+
+      <div class="card">
+        <label class="field">
+          <span>Địa chỉ dashboard</span>
+          <input id="server-url" placeholder="http://127.0.0.1:8789" />
+          <div class="hint">Địa chỉ cố định để tránh gửi nhầm cookie và dữ liệu sang máy chủ khác.</div>
+        </label>
+        <div class="row">
+          <button id="btn-save">Lưu</button>
+          <button class="ghost" id="btn-test">Kiểm tra kết nối</button>
+          <button class="ghost" id="btn-open">Mở dashboard</button>
+        </div>
+        <div class="status" id="status"></div>
+      </div>
+
+      <div class="card">
+        <h2>Cookie bắt buộc theo nền tảng</h2>
+        <table>
+          <tr><td>Facebook</td><td><code>c_user</code>, <code>xs</code> — domain <code>.facebook.com</code></td></tr>
+          <tr><td>TikTok</td><td><code>sessionid</code> — domain <code>.tiktok.com</code></td></tr>
+          <tr><td>Zalo</td><td><code>zpsid</code> — domain <code>.zalo.me</code></td></tr>
+        </table>
+        <div class="hint">Extension đọc cookie bằng quyền <code>cookies</code> của Chrome, không đọc mật khẩu.</div>
+      </div>
+
+      <div class="card">
+        <h2>Quyền riêng tư</h2>
+        <p class="hint" style="margin:0">Dữ liệu đồng bộ chỉ gửi tới <code>127.0.0.1</code>. Không có telemetry. Extension tương tác với mạng xã hội đang mở; cookie và lead chỉ đồng bộ về dashboard DANGKHOAGMS trên máy này. Key OpenAI nhập ở dashboard, không nhập vào extension. Cookie lưu ở <code>../data/db.json</code> với quyền 600.</p>
+      </div>
+    </div>
+    <script src="options.js" type="module"></script>
+  </body>
+</html>

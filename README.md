@@ -1,0 +1,70 @@
+# SocialAI — bản Sale (Facebook + Zalo)
+
+Phần mềm chạy trên máy của bạn, gom tin nhắn **Zalo** và **Facebook** (Messenger, bình luận, Fanpage) vào một chỗ,
+AI soạn sẵn câu trả lời, và giúp **tìm khách đang cần mua** trong các nhóm Facebook.
+
+## Cài đặt (một lần)
+
+1. Cài **Node.js 22** trở lên: https://nodejs.org (chọn bản LTS) và trình duyệt **Google Chrome**.
+2. Giải nén thư mục này, mở Terminal (macOS) hoặc PowerShell (Windows) tại thư mục đó, chạy:
+
+   ```
+   npm ci
+   cp .env.example .env        (Windows: copy .env.example .env)
+   npm start
+   ```
+
+3. Mở trình duyệt: http://127.0.0.1:8789
+
+Lần sau chỉ cần `npm start` rồi mở lại địa chỉ trên. Tắt app: nhấn Ctrl+C trong cửa sổ Terminal.
+
+## Bắt đầu
+
+- **Tài khoản**: đăng nhập nick Facebook và Zalo của CHÍNH BẠN (mỗi người một máy, một bộ tài khoản).
+- **Fanpage → Kết nối**: nối Fanpage công ty để trả lời khách bằng tên Page.
+- **Cài đặt**: chọn AI soạn câu trả lời (nhập khoá OpenAI, hoặc dùng Codex / Claude).
+- Extension Chrome (tuỳ chọn, để quét bằng chính Chrome đang đăng nhập): tải ở trang Tổng quan, cài bằng
+  *Load unpacked* trong `chrome://extensions`.
+
+## Việc hằng ngày
+
+| Mục | Dùng để |
+|---|---|
+| Tin nhắn | Chat Zalo / Messenger; gửi được ảnh, báo giá PDF, file (nút **Ảnh/Tệp**, dán hoặc kéo thả) |
+| Bình luận | Trả lời khách hỏi giá dưới bài viết |
+| Hộp thư Page | Tin nhắn và bình luận vào Fanpage |
+| Chờ duyệt | Câu AI soạn sẵn, bạn bấm duyệt mới gửi |
+| Khách hàng (Lead) | Não săn khách: quét Google Maps / Fanpage theo từng khu vực tìm cửa hàng (minimart, đại lý…) có SĐT, bỏ chuỗi lớn & trùng; theo dõi từng khách Mới → Đã liên hệ → Quan tâm → Chốt; hẹn gọi lại; AI soạn tin chào hàng; tải CSV |
+| Workflow tự động | Tự chạy theo giờ hoặc khi có tin mới (Facebook, Zalo): quét nhóm tìm khách 9h/15h, nhắc tin chưa trả lời, bản tin sáng, báo cáo cuối ngày, nhắn team. Không bước nào tự gửi tin cho khách |
+| Săn khách trong nhóm | Quét nhóm Facebook theo từ khoá "cần mua", "xin giá"… → danh sách khách |
+| Nhóm Zalo / AI cho Zalo | Đọc tin nhóm Zalo, chọn AI chỉ đọc / soạn / tự trả lời |
+| Lịch sử hoạt động | Mọi việc app đã làm |
+
+## Săn khách và dựng Workflow bằng Claude (tuỳ chọn)
+
+Nếu máy có **Claude Desktop** hoặc **Claude Code**, cài 2 MCP (săn khách `socialai-leads`, Workflow `socialai-workflows`) bằng một lệnh (SocialAI phải đang chạy):
+
+```
+npm run mcp:setup
+```
+
+Khởi động lại Claude rồi nhắn tự nhiên, ví dụ:
+- "Tìm nhóm Facebook về order mỹ phẩm"
+- "Quét 5 nhóm đã tham gia, tìm người cần mua son, kem chống nắng"
+- "Lưu các khách cần mua lại, xuất danh sách CSV"
+- "Chạy não săn khách ở Bình Dương" · "Tìm 20 minimart ở Dĩ An trên Google Maps" · "Hôm nay cần gọi lại ai?"
+- "Dựng workflow 9h và 15h quét các nhóm bán sỉ tìm người cần mua, báo cho tôi qua Zalo" · "Workflow nào đang chạy lỗi?"
+
+Claude dùng nick Facebook đã đăng nhập trong SocialAI để quét, đánh dấu ai **cần mua** / ai là **người bán**, lưu vào
+mục *Săn khách trong nhóm*. Claude chỉ trả lời bình luận của khách khi bạn đồng ý đúng câu đó.
+Workflow Claude dựng luôn được lưu ở trạng thái tắt; Claude hỏi bạn trước khi bật, chạy thử hay xoá.
+Gỡ ra: `npm run mcp:setup -- --remove`. Chỉ in cấu hình để tự dán: `npm run mcp:setup -- --print`.
+
+**Giữ nick an toàn:** mỗi ngày quét nhóm 1–2 lần, mỗi lần dưới 10 nhóm; không nhắn tin hàng loạt cho người lạ.
+
+## Dữ liệu
+
+Mọi thứ (cookie đăng nhập, tin nhắn khách) nằm trong thư mục `data/` trên máy bạn. **Không gửi thư mục `data/`
+hay file `.env` cho bất kỳ ai.**
+
+## Giấy phép

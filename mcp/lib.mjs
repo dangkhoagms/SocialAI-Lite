@@ -1,0 +1,60 @@
+/**
+ * Khung dùng chung cho các MCP server của SocialAI (stdio, JSON-RPC 2.0 mỗi dòng một thông điệp, không thư viện ngoài).
+ * Gọi API có khoá của app: http://127.0.0.1:8789/api/claude/* với X-API-KEY lấy từ data/claude-api.json.
+ * Đổi địa chỉ app bằng SOCIALAI_URL, đổi tệp khoá bằng SOCIALAI_KEY_FILE.
+ */
+import fs from "node:fs";
+import path from "node:path";
+import readline from "node:readline";
+import { fileURLToPath } from "node:url";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const APP = (process.env.SOCIALAI_URL || "http://127.0.0.1:8789").replace(/\/$/, "");
+const KEY_FILE = process.env.SOCIALAI_KEY_FILE || path.join(ROOT, "data", "claude-api.json");
+const key = () => {
+  try { return JSON.parse(fs.readFileSync(KEY_FILE, "utf8")).key; }
+  catch { throw new Error(`chưa có khoá API (${KEY_FILE}). Chạy SocialAI một lần (npm start) để app tự tạo khoá.`); }
+};
+
+/** Gọi một đường /api/claude/<prefix>…; lỗi của app thành Error có chữ dễ hiểu. */
+export function client(prefix) {
+  const base = `${APP}/api/claude/${prefix}`;
+  return async function api(method, p = "", body) {
+    let r;
+    try {
+      r = await fetch(base + p, { method, headers: { "X-API-KEY": key(), ...(body ? { "content-type": "application/json" } : {}) }, body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(300_000) });
+    } catch (e) {
+      throw new Error(`không gọi được SocialAI (${e.cause?.code || e.message}). App có đang chạy ở ${APP}? Mở thư mục SocialAI và chạy: npm start`);
+    }
+    const t = await r.text();
+    let j; try { j = JSON.parse(t); } catch { j = { raw: t.slice(0, 500) }; }
+    if (!r.ok || (j && !Array.isArray(j) && j.error)) throw new Error(j?.error || `HTTP ${r.status}`);
+    return j;
+  };
+}
+export const qs = (o = {}) => { const s = new URLSearchParams(Object.entries(o).filter(([, v]) => v != null && v !== "").map(([k, v]) => [k, String(v)])).toString(); return s ? `?${s}` : ""; };
+export const schema = (props, required = []) => ({ type: "object", properties: props, required, additionalProperties: false });
+
+/** Chạy server: tools = [{ name, description, inputSchema, run(args) }]. */
+export function serve({ name, version = "1.0.0", instructions = "", tools }) {
+  const send = (m) => process.stdout.write(JSON.stringify(m) + "\n");
+  async function handle({ id, method, params = {} }) {
+    if (method === "initialize") return { protocolVersion: params.protocolVersion || "2025-06-18", capabilities: { tools: {} }, serverInfo: { name, version }, instructions };
+    if (method === "ping") return {};
+    if (method === "tools/list") return { tools: tools.map(({ run, ...t }) => t) };
+    if (method === "tools/call") {
+      const t = tools.find((x) => x.name === params.name);
+      if (!t) throw Object.assign(new Error(`không có tool ${params.name}`), { code: -32602 });
+      try { return { content: [{ type: "text", text: JSON.stringify(await t.run(params.arguments || {}), null, 1) }] }; }
+      catch (e) { return { content: [{ type: "text", text: `Lỗi: ${e.message}` }], isError: true }; }
+    }
+    if (id === undefined) return undefined; // notification
+    throw Object.assign(new Error(`không hỗ trợ ${method}`), { code: -32601 });
+  }
+  readline.createInterface({ input: process.stdin }).on("line", async (line) => {
+    if (!line.trim()) return;
+    let m; try { m = JSON.parse(line); } catch { return send({ jsonrpc: "2.0", id: null, error: { code: -32700, message: "parse error" } }); }
+    try { const result = await handle(m); if (m.id !== undefined && result !== undefined) send({ jsonrpc: "2.0", id: m.id, result }); }
+    catch (e) { if (m.id !== undefined) send({ jsonrpc: "2.0", id: m.id, error: { code: e.code || -32603, message: e.message } }); }
+  });
+}

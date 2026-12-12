@@ -1,0 +1,254 @@
+{
+  "platform": "tiktok",
+  "label": "TikTok",
+  "hosts": ["www.tiktok.com", "shop.tiktok.com", "im-ws-sg.tiktok.com"],
+  "loginUrl": "https://www.tiktok.com/",
+  "cookieDomain": ".tiktok.com",
+  "requiredCookies": ["sessionid"],
+  "_source_note": "RevidAPI TikTok ops. Most ops need a full 'tiktokSession' JSON blob captured from a logged-in browser (headers + params + cookies + UA + ws params) — use the extension recorder. X-Bogus / X-Gnarly are signed per-request by utils/xB.js and utils/xG.js; the dashboard cannot reproduce them without those modules.",
+  "_auth": "Credential type 'tiktokApi' exposes two fields: tiktokSession (JSON string captured from browser) and proxyUrl (optional HTTP proxy).",
+  "_ws_note": "Two features — 'Send message' and the Trigger — use WebSocket to im-ws-sg.tiktok.com via the 'wsu' broker. They cannot be replayed as plain HTTP; captureNeeded=true.",
+  "ops": [
+    {
+      "id": "account.check",
+      "label": "Kiểm tra đăng nhập",
+      "category": "Account",
+      "method": "GET",
+      "url": "https://www.tiktok.com/passport/web/account/info/?aid=1459",
+      "headers": { "accept": "application/json" },
+      "params": [],
+      "expect": { "jsonError": true },
+      "captureNeeded": false,
+      "notes": "message=success + data.user_id => phiên hợp lệ. Có sẵn trong BUILTIN."
+    },
+    {
+      "id": "comment.create",
+      "label": "Đăng bình luận trên video",
+      "category": "Comment",
+      "method": "POST",
+      "url": "https://www.tiktok.com/api/comment/publish/?{{qs}}&X-Bogus={{xbogus}}&X-Gnarly={{xgnarly}}",
+      "headers": {
+        "accept": "*/*",
+        "content-type": "application/x-www-form-urlencoded",
+        "origin": "https://www.tiktok.com",
+        "referer": "https://www.tiktok.com/@user/video/{{aweme_id}}",
+        "priority": "u=1, i",
+        "sec-fetch-dest": "empty",
+        "sec-fetch-mode": "cors",
+        "sec-fetch-site": "same-site",
+        "cookie": "{{session_cookie}}"
+      },
+      "bodyTemplate": "aweme_id={{aweme_id}}&text={{text|url}}&text_extra={{text_extra|url}}",
+      "params": [
+        { "name": "aweme_id", "label": "Video ID (aweme_id)", "type": "string", "required": true },
+        { "name": "text", "label": "Nội dung bình luận", "type": "string", "required": true },
+        { "name": "text_extra", "label": "text_extra (JSON array, mặc định [])", "type": "string", "required": false, "example": "[]" },
+        { "name": "qs", "label": "Query string đầy đủ từ session (aid, device_id, verifyFp, msToken, ...)", "type": "string", "required": true },
+        { "name": "xbogus", "label": "X-Bogus (ký bởi utils/xB.js)", "type": "string", "required": true },
+        { "name": "xgnarly", "label": "X-Gnarly (ký bởi utils/xG.js)", "type": "string", "required": true },
+        { "name": "session_cookie", "label": "Cookie chuỗi từ tiktokSession.http.headers.Cookie", "type": "string", "required": true }
+      ],
+      "expect": { "status": [200] },
+      "captureNeeded": true,
+      "notes": "Cần toàn bộ query params từ tiktokSession.http.params (WebIdLastTime, aid, app_language, app_name, browser_language, browser_name, browser_online, browser_platform, browser_version, channel, cookie_enabled, data_collection_enabled, device_id, device_platform, focus_state, from_page, history_len, is_fullscreen, is_page_visible, odinId, os, priority_region, referer, region, screen_height, screen_width, tz_name, user_is_login, verifyFp, webcast_language, msToken) + UA + cookie + X-Bogus + X-Gnarly. Dùng extension recorder để lấy qs/xbogus/xgnarly/session_cookie cho 1 request mẫu, rồi replay."
+    },
+    {
+      "id": "hashtag.search",
+      "label": "Tìm gợi ý hashtag",
+      "category": "Hashtag",
+      "method": "GET",
+      "url": "https://www.tiktok.com/api/upload/challenge/sug/?keyword={{keyword|url}}&app_language={{app_language}}&aid=1988&msToken={{msToken}}&X-Bogus={{xbogus}}&X-Gnarly={{xgnarly}}",
+      "headers": {
+        "accept": "application/json, text/plain, */*",
+        "accept-language": "{{accept_language}}",
+        "priority": "u=1, i",
+        "referer": "https://www.tiktok.com/tiktokstudio/upload?from=creator_center",
+        "sec-fetch-dest": "empty",
+        "sec-fetch-mode": "cors",
+        "sec-fetch-site": "same-origin",
+        "cookie": "{{session_cookie}}"
+      },
+      "params": [
+        { "name": "keyword", "label": "Từ khoá", "type": "string", "required": true, "example": "dance" },
+        { "name": "app_language", "label": "Ngôn ngữ", "type": "string", "required": false, "example": "en" },
+        { "name": "msToken", "label": "msToken từ session", "type": "string", "required": true },
+        { "name": "xbogus", "label": "X-Bogus", "type": "string", "required": true },
+        { "name": "xgnarly", "label": "X-Gnarly", "type": "string", "required": true },
+        { "name": "accept_language", "label": "Accept-Language", "type": "string", "required": false, "example": "vi-VN,vi;q=0.9,en-US;q=0.8,en;q=0.7" },
+        { "name": "session_cookie", "label": "Cookie", "type": "string", "required": true }
+      ],
+      "expect": { "status": [200], "contains": "sug_list" },
+      "captureNeeded": true,
+      "notes": "Response JSON có mảng sug_list, mỗi phần tử có cha_name / view_count / cid / use_count. Node gốc giới hạn kết quả bằng tham số 'limit' (mặc định 10, tối đa 50)."
+    },
+    {
+      "id": "product.showcaseList",
+      "label": "Lấy sản phẩm trong showcase",
+      "category": "Product",
+      "method": "GET",
+      "url": "https://shop.tiktok.com/api/v1/streamer_desktop/showcase_product/list?count={{count}}&offset={{offset}}",
+      "headers": {
+        "accept": "application/json, text/plain, */*",
+        "referer": "https://www.tiktok.com/",
+        "cookie": "{{session_cookie}}"
+      },
+      "params": [
+        { "name": "count", "label": "Số sản phẩm (tối đa 50)", "type": "number", "required": false, "example": "6" },
+        { "name": "offset", "label": "Bắt đầu từ", "type": "number", "required": false, "example": "0" },
+        { "name": "session_cookie", "label": "Cookie (lấy từ tiktokSession.headers hoặc tiktokSession.http.headers)", "type": "string", "required": true }
+      ],
+      "expect": { "status": [200], "contains": "products" },
+      "captureNeeded": true,
+      "notes": "Response: { data: { products: [...] }, ... }. Không cần X-Bogus/X-Gnarly, chỉ cần cookie hợp lệ của tài khoản có TikTok Shop."
+    },
+    {
+      "id": "proxy.test",
+      "label": "Test proxy (lấy IP công khai)",
+      "category": "Proxy",
+      "method": "GET",
+      "url": "{{test_url}}",
+      "headers": {
+        "user-agent": "dangkhoagms-social",
+        "accept": "application/json, text/plain, */*"
+      },
+      "params": [
+        { "name": "test_url", "label": "URL test", "type": "string", "required": false, "example": "https://ifconfig.me" }
+      ],
+      "expect": { "status": [200] },
+      "captureNeeded": false,
+      "notes": "Chỉ hữu ích khi account có cấu hình proxy. Trả về IP công khai thấy từ proxy (origin/ip/query). Không cần cookie TikTok."
+    },
+    {
+      "id": "upload.stsToken",
+      "label": "Lấy STS token (upload auth)",
+      "category": "Upload",
+      "method": "GET",
+      "url": "https://www.tiktok.com/api/v1/video/upload/auth/?msToken={{msToken}}&X-Bogus={{xbogus}}&X-Gnarly={{xgnarly}}",
+      "headers": {
+        "accept": "application/json, text/plain, */*",
+        "referer": "https://www.tiktok.com/tiktokstudio/upload?from=creator_center",
+        "cookie": "{{session_cookie}}"
+      },
+      "params": [
+        { "name": "msToken", "label": "msToken", "type": "string", "required": true },
+        { "name": "xbogus", "label": "X-Bogus", "type": "string", "required": true },
+        { "name": "xgnarly", "label": "X-Gnarly", "type": "string", "required": true },
+        { "name": "session_cookie", "label": "Cookie", "type": "string", "required": true }
+      ],
+      "expect": { "status": [200], "contains": "token" },
+      "captureNeeded": true,
+      "notes": "Bước 1/3 của upload video. Trả về AWS STS token (AccessKeyId/SecretAccessKey/SessionToken) dùng để push file lên bytevcloudapi."
+    },
+    {
+      "id": "upload.video",
+      "label": "Push video lên TikTok (bytevcloudapi)",
+      "category": "Upload",
+      "method": "PUT",
+      "url": "https://www.tiktok.com/top/v1/upload?uploadId={{upload_id}}&partNumber={{part}}&totalPart={{total}}",
+      "headers": {
+        "content-type": "application/octet-stream",
+        "x-amz-security-token": "{{session_token}}",
+        "authorization": "AWS4-HMAC-SHA256 Credential={{access_key}}/..."
+      },
+      "bodyTemplate": "{{video_bytes}}",
+      "params": [
+        { "name": "upload_id", "label": "upload_id (từ STS)", "type": "string", "required": true },
+        { "name": "part", "label": "part number", "type": "number", "required": true },
+        { "name": "total", "label": "total parts", "type": "number", "required": true },
+        { "name": "session_token", "label": "SessionToken từ STS", "type": "string", "required": true },
+        { "name": "access_key", "label": "AccessKeyId từ STS", "type": "string", "required": true },
+        { "name": "video_bytes", "label": "chunk video (binary)", "type": "file", "required": true }
+      ],
+      "expect": { "status": [200] },
+      "captureNeeded": true,
+      "notes": "Bước 2/3. Host dự phòng: https://open-ap-singapore-1.bytevcloudapi.com/top/v1/... Upload chia chunk, CRC32 kiểm tra. Cần logic signer AWS SigV4 (có sẵn trong WASM main.we hoặc utils/xU.js)."
+    },
+    {
+      "id": "upload.cover",
+      "label": "Push ảnh cover",
+      "category": "Upload",
+      "method": "PUT",
+      "url": "https://www.tiktok.com/top/v1/upload?uploadId={{upload_id}}&partNumber={{part}}&totalPart={{total}}",
+      "headers": {
+        "content-type": "application/octet-stream",
+        "x-amz-security-token": "{{session_token}}"
+      },
+      "params": [
+        { "name": "upload_id", "label": "upload_id (cho image)", "type": "string", "required": true },
+        { "name": "part", "label": "part number", "type": "number", "required": true },
+        { "name": "total", "label": "total parts", "type": "number", "required": true },
+        { "name": "session_token", "label": "SessionToken", "type": "string", "required": true }
+      ],
+      "expect": { "status": [200] },
+      "captureNeeded": true,
+      "notes": "Bước 2b (tuỳ chọn). Cùng host /top/v1, chỉ khác upload_id cấp cho image."
+    },
+    {
+      "id": "post.create",
+      "label": "Tạo post (publish video)",
+      "category": "Post",
+      "method": "POST",
+      "url": "https://www.tiktok.com/tiktok/web/project/post/v1/",
+      "headers": {
+        "accept": "application/json, text/plain, */*",
+        "content-type": "application/json",
+        "referer": "https://www.tiktok.com/tiktokstudio/upload?from=creator_center",
+        "cookie": "{{session_cookie}}"
+      },
+      "bodyTemplate": "{{post_body_json}}",
+      "params": [
+        { "name": "post_body_json", "label": "Post body JSON (tạo bởi utils/xU.js createPostBody — gồm userId, uploadData, fileName, creationId, coverUri, options.text/visibilityType/allowComment/scheduleTime/blobUrl/anchors)", "type": "json", "required": true },
+        { "name": "session_cookie", "label": "Cookie", "type": "string", "required": true }
+      ],
+      "expect": { "status": [200], "contains": "status_code" },
+      "captureNeeded": true,
+      "notes": "Bước 3/3. Body JSON phức tạp, nên dùng extension recorder bắt 1 request publish mẫu rồi replay với {{post_body_json}}. visibilityType: 0=Public, 2=Friends, 1=Private; allowComment: 1/0; scheduleTime: unix seconds (0 = đăng ngay, tối thiểu 20 phút trong tương lai nếu >0)."
+    },
+    {
+      "id": "message.send",
+      "label": "Gửi tin nhắn DM (WebSocket)",
+      "category": "Message",
+      "method": "WS",
+      "url": "wss://im-ws-sg.tiktok.com/ws",
+      "headers": {
+        "Web-Sdk-Ms-Token": "{{msToken}}",
+        "cookie": "ttwid={{ttwid}}"
+      },
+      "params": [
+        { "name": "conversation_id", "label": "Conversation ID", "type": "string", "required": true },
+        { "name": "conversation_short_id", "label": "Conversation short ID", "type": "string", "required": true },
+        { "name": "text", "label": "Nội dung tin nhắn", "type": "string", "required": true },
+        { "name": "msToken", "label": "msToken", "type": "string", "required": true },
+        { "name": "ttwid", "label": "ttwid cookie", "type": "string", "required": true }
+      ],
+      "captureNeeded": true,
+      "notes": "KHÔNG phải HTTP — chạy qua WebSocket tới im-ws-sg.tiktok.com bằng broker 'wsu' (utils/wsu.js + extension). Node 'TikTok Send' thường đi kèm 'TikTok Trigger' để lấy conversation_id từ incoming message. Không thể replay bằng executor HTTP; cần chế độ RUN_FETCH trong extension hoặc chạy nguyên bộ wsu."
+    },
+    {
+      "id": "trigger.listen",
+      "label": "Trigger: lắng nghe tin nhắn đến (WebSocket)",
+      "category": "Trigger",
+      "method": "WS",
+      "url": "wss://im-ws-sg.tiktok.com/ws",
+      "headers": {},
+      "params": [],
+      "captureNeeded": true,
+      "notes": "Node trigger mở WebSocket cố định, parse protobuf-like message_type / sender / conversation_id / create_time / content_pb / sticker_card. Không phải op chạy 1 lần — là listener."
+    },
+    {
+      "id": "http.request",
+      "label": "HTTP tuỳ ý",
+      "category": "Advanced",
+      "method": "POST",
+      "url": "{{url}}",
+      "headers": { "content-type": "application/json" },
+      "bodyTemplate": "{{body}}",
+      "params": [
+        { "name": "url", "label": "URL", "type": "string", "required": true },
+        { "name": "body", "label": "Body", "type": "textarea", "required": false }
+      ],
+      "captureNeeded": false,
+      "notes": "Dùng cookie TikTok của account."
+    }
+  ]
+}
