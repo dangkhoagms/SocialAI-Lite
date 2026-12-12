@@ -29,6 +29,18 @@ Everything runs on your own computer: your logins, cookies and customer messages
 - **Bilingual UI** — English and Vietnamese; switch with the **VI | EN** toggle at the bottom of the sidebar.
 - **Claude MCP integration** — find leads and build workflows by chatting with Claude Desktop or Claude Code.
 
+## Set up with Claude (no technical skills needed)
+
+1. Install the [Claude desktop app](https://claude.ai/download) and sign in (the **Code** tab needs a paid plan).
+2. On this page click **Code → Download ZIP**, then unzip it, e.g. into `Documents/SocialAI-Lite`.
+3. In Claude open the **Code** tab, choose that folder and send:
+
+   > Install and run this app for me. I'm not technical — explain each step simply.
+
+Claude follows [CLAUDE.md](CLAUDE.md): it checks Node.js and Chrome, installs everything, starts the app
+and opens it in your browser. Click **Allow** when it asks to run a command. Then the app's step-by-step
+setup walks you through adding your Zalo (scan a QR code) and Facebook accounts and choosing the AI.
+
 ## Requirements
 
 - [Node.js](https://nodejs.org) 22 or later (LTS)

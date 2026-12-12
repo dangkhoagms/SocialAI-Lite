@@ -7,6 +7,18 @@ Tác giả: [dangkhoagms.com](https://dangkhoagms.com)
 Phần mềm chạy trên máy của bạn, gom tin nhắn **Zalo** và **Facebook** (Messenger, bình luận, Fanpage) vào một chỗ,
 AI soạn sẵn câu trả lời, và giúp **tìm khách đang cần mua** trong các nhóm Facebook.
 
+## Cài bằng Claude (không cần biết kỹ thuật)
+
+1. Cài [app Claude](https://claude.ai/download) và đăng nhập (tab **Code** cần gói trả phí).
+2. Trên trang này bấm **Code → Download ZIP**, rồi giải nén, ví dụ vào `Documents/SocialAI-Lite`.
+3. Trong Claude mở tab **Code**, chọn thư mục đó và gửi:
+
+   > Cài và chạy app này giúp tôi. Tôi không rành kỹ thuật, giải thích từng bước bằng tiếng Việt.
+
+Claude làm theo [CLAUDE.md](CLAUDE.md): kiểm tra Node.js và Chrome, cài mọi thứ, chạy app và mở trên
+trình duyệt. Khi Claude hỏi chạy lệnh, bấm **Cho phép**. Sau đó màn cài đặt từng bước trong app hướng dẫn
+bạn thêm tài khoản Zalo (quét mã QR), Facebook và chọn AI.
+
 ## Cài đặt (một lần)
 
 1. Cài **Node.js 22** trở lên: https://nodejs.org (chọn bản LTS) và trình duyệt **Google Chrome**.
