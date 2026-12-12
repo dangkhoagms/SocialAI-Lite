@@ -1,8 +1,7 @@
 import { getDb, saveDb, log } from "./store.js";
 import { id, nowIso } from "./util.js";
 import * as fbg from "./fbgraph.js";
-let ytMod = null;
-import("./youtube.js").then((m) => { ytMod = m; }).catch(() => {});
+const ytMod = null; // bản Lite không đăng YouTube
 
 /**
  * Truyện dài kỳ cho Fanpage (vd kênh truyện khoa học viễn tưởng về AI).
@@ -31,10 +30,10 @@ function craft(s) {
   if (isScifi(s.genre)) return "Khoa học trong truyện nghe hợp lý (AI, robot, mạng nơ-ron, ý thức máy, đạo đức AI…), không sến, không giảng đạo. Tên nhân vật và bối cảnh có thể là Việt Nam tương lai.";
   return "Văn hấp dẫn, nhân vật Việt, bối cảnh cụ thể, không sến, không giảng đạo.";
 }
-const where = (s) => (s.video?.on ? "làm thành video có giọng đọc đăng YouTube/TikTok/Facebook" : "đăng Facebook");
+const where = (s) => (s.video?.on ? "làm thành video có giọng đọc đăng Facebook" : "đăng Facebook");
 /** Viết cho tai nghe khi làm video. */
 const forEar = (s) => (s.video?.on ? " Đây là LỜI KỂ ĐỂ ĐỌC THÀNH TIẾNG: câu rõ ràng, không emoji, không ký hiệu, không chú thích trong ngoặc, thoại luôn nói rõ ai nói, kể ở ngôi thứ nhất hoặc thứ ba nhất quán." : " Câu ngắn dễ đọc trên điện thoại, đoạn ngắn 1-3 câu.");
-const VIDEO_DEFAULT = { on: false, youtube: true, shorts: true, facebook: true, rate: 165 };
+const VIDEO_DEFAULT = { on: false, youtube: false, shorts: true, facebook: true, rate: 165 };
 
 /* ------------------------------ tạo truyện ------------------------------ */
 
@@ -42,7 +41,7 @@ export async function createSeries(input = {}) {
   const video = input.video?.on ? { ...VIDEO_DEFAULT, ...pickVideo(input.video), on: true } : null;
   const p = input.pageId ? fbg.getPage(input.pageId) : null;
   if (input.pageId && !p) throw new Error("không tìm thấy Page");
-  if (!p && !video) throw new Error("chọn Page đăng truyện (hoặc bật làm video để đăng YouTube/TikTok)");
+  if (!p && !video) throw new Error("chọn Page đăng truyện");
   const episodes = Math.min(100, Math.max(3, Math.round(Number(input.episodes) || 20)));
   const s = {
     id: id("srs"), pageId: p?.id || "", video, status: "draft", createdAt: nowIso(),
@@ -164,12 +163,6 @@ async function readVotes(s, ep) {
   const fbId = post?.results?.[s.pageId]?.fbId;
   const p = s.pageId ? fbg.getPage(s.pageId) : null;
   if (fbId && p) { const r = await fbg.graph("GET", `${fbId}/comments`, { token: p.token, params: { limit: 200, fields: "id,message,from{id}", filter: "toplevel" } }).catch(() => null); all.push(...(r?.data || [])); }
-  // Video: đếm cả bình luận trên YouTube (video dài và Shorts).
-  const yt = s.video?.on ? await import("./youtube.js") : null;
-  for (const k of ["long", "short"]) {
-    const ref = ep.yt?.[k]?.ref, st = ref && yt?.uploadStatus(ref), vid = st?.url?.match(/[?&]v=([\w-]+)/)?.[1];
-    if (vid) all.push(...(await yt.videoComments(vid).catch(() => [])).map((c) => ({ ...c, from: { id: `yt:${c.from.id}` } })));
-  }
   return fbId || all.length ? countVotes(all) : null;
 }
 
@@ -297,12 +290,13 @@ export function seriesView(s) {
 export const listSeries = () => list().map(seriesView);
 export const getSeries = (sid) => seriesView(find(sid));
 
-/* ------------------------------ video (YouTube / TikTok / Facebook) ------------------------------ */
+/* ------------------------------ video (Facebook) ------------------------------ */
 
 const maxWords = (video) => (video?.on ? 2500 : 1500);
 function pickVideo(v = {}) {
   const o = {};
-  for (const k of ["youtube", "shorts", "facebook"]) if (v[k] !== undefined) o[k] = !!v[k];
+  for (const k of ["shorts", "facebook"]) if (v[k] !== undefined) o[k] = !!v[k];
+  o.youtube = false;
   if (v.rate !== undefined) o.rate = Math.min(220, Math.max(120, Math.round(Number(v.rate) || 165)));
   return o;
 }
@@ -319,7 +313,6 @@ export function captions(s, ep) {
     ytDesc: [ep.summary, "", s.bible?.logline || "", "", pollText(ep, ep.n), next, "", note, s.hashtags].filter((x, i, a) => x !== "" || a[i - 1] !== "").join("\n").slice(0, 4900),
     shortTitle: [...`${s.title} #${ep.n} ${isHorror(s.genre) ? "😱" : ""} #Shorts`].slice(0, 100).join(""),
     facebook: [`🎧 ${head.toUpperCase()}`, "", ep.summary, "", pollText(ep, ep.n), next, s.hashtags].filter((x, i, a) => x !== "" || a[i - 1] !== "").join("\n"),
-    tiktok: `${s.title} — Tập ${ep.n} 👀 Nghe trọn tập trên YouTube. ${pollText(ep, ep.n) ? "Bình luận A hay B cho tập sau!" : ""} ${s.hashtags} #fyp`.replace(/\s+/g, " ").trim(),
   };
 }
 
@@ -333,7 +326,7 @@ export async function processVideos(now = Date.now()) {
       for (const ep of s.eps.filter((e) => e.video)) {
         if (ep.video.status === "rendering" && !ep.video.pid) ep.video.status = "queued"; // app khởi động lại giữa lúc dựng
         if (ep.video.status === "queued") await renderEpisode(s, ep).catch((e) => { ep.video = { status: "failed", error: e.message }; saveDb(); slog(s, `Tập ${ep.n}: dựng video lỗi: ${e.message}`); });
-        if (ep.video.status === "ready") await maybeUpload(s, ep, now).catch((e) => slog(s, `Tập ${ep.n}: lỗi đăng YouTube: ${e.message}`));
+        if (ep.video.status === "ready") await maybeUpload(s, ep, now).catch((e) => slog(s, `Tập ${ep.n}: lỗi đăng video: ${e.message}`));
       }
     }
   } finally { busy = false; }
@@ -349,7 +342,7 @@ async function renderEpisode(s, ep) {
   const outro = ep.n < s.episodes ? (ep.poll ? `Bạn chọn hướng nào cho tập sau? A: ${ep.poll.a}. Hay B: ${ep.poll.b}. Hãy bình luận A hoặc B.` : "Hẹn gặp lại bạn ở tập sau.") : "Hết truyện. Cảm ơn bạn đã lắng nghe.";
   const long = await sv.render({ text: `${intro}\n${ep.text}\n${outro}`, title, sub: ep.title, rate: s.video.rate, seed: ep.n, name: base });
   let short = null;
-  if (s.video.shorts && ep.teaser) short = await sv.render({ text: ep.teaser, title, sub: "Nghe trọn tập trên YouTube", vertical: true, rate: s.video.rate, seed: ep.n + 7, name: `${base}_short` });
+  if (s.video.shorts && ep.teaser) short = await sv.render({ text: ep.teaser, title, sub: "Xem trọn tập trên Fanpage", vertical: true, rate: s.video.rate, seed: ep.n + 7, name: `${base}_short` });
   ep.video = { status: "ready", long: long.url, longFile: long.file, duration: long.duration, ...(short ? { short: short.url, shortFile: short.file, shortDuration: short.duration } : {}), renderedAt: nowIso() };
   // Facebook: bài video theo lịch, qua hàng duyệt như bài thường.
   if (s.video.facebook && s.pageId && fbg.getPage(s.pageId)?.enabled !== false) {
@@ -357,7 +350,6 @@ async function renderEpisode(s, ep) {
     post.series = s.id; post.episode = ep.n; ep.postId = post.id;
     if (s.auto) setTimeout(() => fbg.publishDue().catch(() => {}), 500);
   }
-  if (s.video.youtube) ep.yt = { status: s.auto ? "approved" : "waiting" };
   saveDb();
   slog(s, `Tập ${ep.n}: đã dựng video ${Math.round(long.duration / 60)} phút${short ? ` + video ngắn ${short.duration} giây` : ""}${s.auto ? "" : ", chờ duyệt"}`);
 }
@@ -369,27 +361,10 @@ function approved(s, ep) {
   return !!post && ["approved", "scheduled", "published", "publishing"].includes(post.status);
 }
 
-async function maybeUpload(s, ep, now = Date.now()) {
-  if (!s.video.youtube || !ep.yt || ep.yt.long || !approved(s, ep)) return;
-  const yt = await import("./youtube.js");
-  if (!yt.connected()) { if (ep.yt.status !== "no-channel") { ep.yt.status = "no-channel"; saveDb(); slog(s, "Chưa nối kênh YouTube: video nằm sẵn, nối kênh xong app sẽ tự đăng"); } return; }
-  const c = captions(s, ep);
-  const at = Date.parse(ep.at);
-  const sched = at > now + 5 * 60_000 ? { publishAt: new Date(at).toISOString(), privacy: "private" } : { privacy: "public" };
-  const tags = s.hashtags.replace(/#/g, "").split(/\s+/).filter(Boolean).join(",");
-  const up = yt.publishLocal(ep.video.longFile, { title: c.ytTitle, description: c.ytDesc, tags, ...sched });
-  ep.yt = { status: "uploading", long: { ref: up.id } };
-  if (ep.video.shortFile) {
-    // Shorts lên trước giờ tập chính 2 tiếng để kéo người xem.
-    const sat = at - 2 * HOUR;
-    const ssched = sat > now + 5 * 60_000 ? { publishAt: new Date(sat).toISOString(), privacy: "private" } : { privacy: "public" };
-    try { const su = yt.publishLocal(ep.video.shortFile, { title: c.shortTitle, description: `${c.ytDesc}`, tags, ...ssched }); ep.yt.short = { ref: su.id }; } catch (e) { slog(s, `Tập ${ep.n}: lỗi đăng Shorts: ${e.message}`); }
-  }
-  saveDb();
-  slog(s, `Tập ${ep.n}: đang tải lên YouTube${sched.publishAt ? `, hẹn công khai ${fmtVn(sched.publishAt)}` : ""}`);
-}
+/** Bản Lite không đăng YouTube: video tập truyện chỉ dùng cho Facebook. */
+async function maybeUpload() {}
 
-/** Duyệt một tập video: duyệt bài Facebook (nếu có) và cho phép đăng YouTube. */
+/** Duyệt một tập video: duyệt bài Facebook (nếu có). */
 export async function approveEpisode(sid, n) {
   const s = find(sid);
   const ep = s.eps.find((e) => e.n === Number(n));
@@ -400,7 +375,7 @@ export async function approveEpisode(sid, n) {
   if (ep.yt && ep.yt.status === "waiting") ep.yt.status = "approved";
   saveDb();
   slog(s, `Đã duyệt tập ${ep.n}`);
-  if (ep.video) await maybeUpload(s, ep).catch((e) => slog(s, `Tập ${ep.n}: lỗi đăng YouTube: ${e.message}`));
+  if (ep.video) await maybeUpload(s, ep).catch((e) => slog(s, `Tập ${ep.n}: lỗi đăng video: ${e.message}`));
   return seriesView(s);
 }
 
@@ -409,7 +384,7 @@ export function rerender(sid, n) {
   const s = find(sid);
   const ep = s.eps.find((e) => e.n === Number(n));
   if (!ep?.video) throw new Error("tập này không làm video");
-  if (ep.yt?.long) throw new Error("tập này đã đăng YouTube, không dựng lại");
+  if (ep.yt?.long) throw new Error("tập này đã đăng, không dựng lại");
   ep.video = { status: "queued" };
   saveDb();
   setTimeout(() => processVideos().catch(() => {}), 100);

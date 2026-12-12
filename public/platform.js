@@ -2,9 +2,7 @@
    Kèm trang "AI cho Zalo" (nhóm Zalo: chỉ đọc / AI soạn, tôi duyệt / AI tự trả lời). */
 const { $, $$, api, esc, toast, goto } = window.__app;
 
-const SALE = document.body.dataset.edition === "sale";
-const PF = [["facebook", "Facebook"], ["zalo", "Zalo"], ["threads", "Threads"], ["instagram", "Instagram"], ["telegram", "Telegram"], ["youtube", "YouTube"]]
-  .filter(([k]) => !SALE || k === "facebook" || k === "zalo");
+const PF = [["facebook", "Facebook"], ["zalo", "Zalo"]];
 let pf = "facebook";
 try { pf = localStorage.getItem("dkg.pf") || ""; } catch {}
 if (!PF.some(([k]) => k === pf)) pf = "facebook";
@@ -17,10 +15,6 @@ sw.setAttribute("aria-label", "Nền tảng đang xem");
 const PF_IC = {
   facebook: `<path d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 3.9v2.3H8v3h2.5V21z"/>`,
   zalo: `<path d="M12 4c-4.7 0-8.5 3.2-8.5 7.2 0 2.2 1.2 4.2 3 5.5L6 20l3.6-1.8c.8.2 1.6.3 2.4.3 4.7 0 8.5-3.2 8.5-7.3S16.7 4 12 4z"/>`,
-  threads: `<path d="M12 3.5a8.5 8.5 0 1 0 4.6 15.6l-1-1.6A6.6 6.6 0 1 1 18.6 12c0 1.6-.7 2.6-1.7 2.6s-1.5-.7-1.5-1.8V8.5h-1.8v.8a3.9 3.9 0 1 0 .3 5.6c.6 1 1.6 1.6 3 1.6 2.1 0 3.6-1.8 3.6-4.5A8.5 8.5 0 0 0 12 3.5zm0 10.7a2.2 2.2 0 1 1 0-4.4 2.2 2.2 0 0 1 0 4.4z"/>`,
-  instagram: `<path d="M8 3.5h8A4.5 4.5 0 0 1 20.5 8v8a4.5 4.5 0 0 1-4.5 4.5H8A4.5 4.5 0 0 1 3.5 16V8A4.5 4.5 0 0 1 8 3.5zm0 1.8A2.7 2.7 0 0 0 5.3 8v8A2.7 2.7 0 0 0 8 18.7h8a2.7 2.7 0 0 0 2.7-2.7V8A2.7 2.7 0 0 0 16 5.3zm4 3a3.7 3.7 0 1 1 0 7.4 3.7 3.7 0 0 1 0-7.4zm0 1.8a1.9 1.9 0 1 0 0 3.8 1.9 1.9 0 0 0 0-3.8zm4.3-2.9a.9.9 0 1 1 0 1.8.9.9 0 0 1 0-1.8z"/>`,
-  telegram: `<path d="M20.6 4.4 3.4 11c-1.1.4-1.1 1.1-.2 1.4l4.4 1.4 1.7 5.2c.2.6.4.8.8.8.4 0 .6-.2.9-.5l2.1-2 4.4 3.2c.8.4 1.4.2 1.6-.8l2.9-13.6c.3-1.2-.4-1.7-1.4-1.3zM9.3 13.6l8.3-5.2c.4-.2.7-.1.4.2l-7 6.3-.3 3z"/>`,
-  youtube: `<path d="M21 8.2c-.2-1.4-.9-2.4-2.4-2.6C16.3 5.3 12 5.3 12 5.3s-4.3 0-6.6.3C3.9 5.8 3.2 6.8 3 8.2 2.8 9.5 2.8 12 2.8 12s0 2.5.2 3.8c.2 1.4.9 2.4 2.4 2.6 2.3.3 6.6.3 6.6.3s4.3 0 6.6-.3c1.5-.2 2.2-1.2 2.4-2.6.2-1.3.2-3.8.2-3.8s0-2.5-.2-3.8zM10.2 15V9l5.2 3z"/>`,
 };
 sw.innerHTML = PF.map(([k, l]) => `<button type="button" role="radio" data-pf-pick="${k}"><svg class="pf-ic" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">${PF_IC[k] || ""}</svg><span>${l}</span></button>`).join("");
 document.querySelector(".brand").after(sw);
@@ -37,10 +31,10 @@ function apply(next, { notify = true } = {}) {
   if (active && active.dataset.pf && pf && active.dataset.pf !== pf) goto("overview");
   if (notify) window.dispatchEvent(new CustomEvent("pfchange", { detail: pf }));
 }
-/* Đối thủ & KOL chỉ dành cho nick Facebook cá nhân, Threads và Instagram (không cho Fanpage API, Zalo, Telegram, YouTube). */
+/* Đối thủ & KOL chỉ dành cho nick Facebook cá nhân (không cho Fanpage API, Zalo). */
 function rivalsGate() {
   const acc = String(window.__acc || "");
-  const on = pf === "threads" || pf === "instagram" || (pf === "facebook" && !acc.startsWith("fbp_"));
+  const on = pf === "facebook" && !acc.startsWith("fbp_");
   document.body.dataset.rivalsOff = on ? "" : "1";
   if (!on && $("#nav .nav-items button.active")?.dataset.tab === "rivals") goto("overview");
 }

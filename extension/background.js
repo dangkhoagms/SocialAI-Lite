@@ -40,33 +40,12 @@ export const PLATFORMS = {
     required: ["c_user", "xs"],
     loginUrl: "https://www.facebook.com/",
   },
-  tiktok: {
-    label: "TikTok",
-    cookieDomain: ".tiktok.com",
-    hosts: ["tiktok.com"],
-    required: ["sessionid"],
-    loginUrl: "https://www.tiktok.com/",
-  },
   zalo: {
     label: "Zalo",
     cookieDomain: ".zalo.me",
     hosts: ["zalo.me"],
     required: ["zpsid"],
     loginUrl: "https://chat.zalo.me/",
-  },
-  instagram: {
-    label: "Instagram",
-    cookieDomain: ".instagram.com",
-    hosts: ["instagram.com"],
-    required: ["sessionid"],
-    loginUrl: "https://www.instagram.com/accounts/login/",
-  },
-  threads: {
-    label: "Threads",
-    cookieDomain: ".threads.com",
-    hosts: ["threads.com", "threads.net"],
-    required: ["sessionid"],
-    loginUrl: "https://www.threads.com/login",
   },
 };
 
@@ -338,7 +317,6 @@ async function pollBridgeOnce({ max = 5 } = {}) {
       task = dm.task;
       if (!task) task = (await api("GET", "/api/bridge/next?kind=session")).task;
       if (!task) task = (await api("GET", "/api/bridge/next?kind=scan")).task;
-      if (!task) task = (await api("GET", "/api/bridge/next?kind=ytstudio")).task;
       if (!task) {
         const platform = await preferredBridgePlatform();
         if (!platform) break;
@@ -362,11 +340,6 @@ async function pollBridgeOnce({ max = 5 } = {}) {
     }
     if (task.kind === "scan") {
       await runScanTask(task);
-      done += 1;
-      continue;
-    }
-    if (task.kind === "ytstudio") {
-      await runYtStudioTask(task);
       done += 1;
       continue;
     }
@@ -409,51 +382,6 @@ async function runDmTask(task) {
   }
   await chrome.action.setBadgeText({ text: result?.ok ? "✓" : "!" });
   setTimeout(() => chrome.action.setBadgeText({ text: "" }), 5000);
-  return result;
-}
-
-/* ------------------------ YouTube Studio (đăng video) ---------------------- */
-
-function toB64(u8) {
-  let s = "";
-  for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
-  return btoa(s);
-}
-
-/**
- * Đăng video qua YouTube Studio: lấy tệp từ SocialAI, mở trang tải lên của đúng kênh,
- * chuyển tệp sang ytstudio.js theo từng khúc rồi nhờ nó gắn video và điền sẵn chữ.
- * Không bấm Đăng — người dùng tự bấm trong tab Studio. Kết quả luôn báo về server.
- */
-async function runYtStudioTask(task) {
-  const y = task.yt || {};
-  let result;
-  try {
-    if (!/^UC[\w-]{10,}$/.test(y.channelId || "")) throw new Error("thiếu kênh YouTube");
-    const res = await localFetch(`/api/youtube/studio-file/${encodeURIComponent(task.id)}`);
-    if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || `không lấy được video (${res.status})`);
-    const buf = new Uint8Array(await res.arrayBuffer());
-    const tab = await chrome.tabs.create({ url: `https://studio.youtube.com/channel/${y.channelId}/videos/upload?d=ud`, active: true });
-    await waitTabComplete(tab.id, 60000);
-    const cur = await chrome.tabs.get(tab.id);
-    const url = cur.url || cur.pendingUrl || "";
-    if (!/^https:\/\/studio\.youtube\.com\//.test(url)) throw new Error("Chrome chưa vào được YouTube Studio — đăng nhập đúng tài khoản Google của kênh rồi đăng lại");
-    if (!url.includes(y.channelId)) throw new Error(`Chrome đang mở Studio của kênh khác, không phải "${task.accountLabel || y.channelId}". Đổi sang đúng tài khoản Google trong Chrome rồi đăng lại.`);
-    await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ["ytstudio.js"] });
-    const CHUNK = 4 * 1024 * 1024, n = Math.max(1, Math.ceil(buf.length / CHUNK));
-    for (let i = 0; i < n; i++) {
-      const ok = await chrome.tabs.sendMessage(tab.id, { type: "YT_CHUNK", key: task.id, i, n, data: toB64(buf.subarray(i * CHUNK, (i + 1) * CHUNK)) });
-      if (!ok?.ok) throw new Error("tab Studio không nhận được video");
-    }
-    const reply = await chrome.tabs.sendMessage(tab.id, { type: "YT_FILL", key: task.id, name: y.name, mime: y.type, title: y.title, description: y.description, madeForKids: !!y.madeForKids, synthetic: !!y.synthetic });
-    result = reply?.ok ? reply : { ok: false, error: reply?.error || "tab Studio không phản hồi" };
-  } catch (err) {
-    result = { ok: false, error: err.message };
-  }
-  try { await api("POST", "/api/bridge/result", { taskId: task.id, result }); } catch { /* server tắt: việc hết hạn sau 30 phút */ }
-  await chrome.action.setBadgeText({ text: result.ok ? "✓" : "!" });
-  setTimeout(() => chrome.action.setBadgeText({ text: "" }), 5000);
-  if (result.ok) chrome.notifications?.create?.(`yt-${task.id}`, { type: "basic", iconUrl: "icons/icon128.png", title: "Video đã sẵn trong YouTube Studio", message: "Chọn chế độ hiển thị rồi bấm Đăng trong tab Studio." });
   return result;
 }
 

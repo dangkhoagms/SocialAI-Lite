@@ -6,11 +6,11 @@
 export const EDITION = "sale";
 export const isSale = EDITION === "sale";
 
-export const ALL_PLATFORMS = ["facebook", "zalo", "threads", "instagram", "telegram", "youtube"];
+export const ALL_PLATFORMS = ["facebook", "zalo"];
 export const PLATFORMS = isSale ? ["facebook", "zalo"] : ALL_PLATFORMS;
 
 /** Việc nền KHÔNG chạy ở bản sale (src/boot.js). */
-export const SALE_SKIP_JOBS = new Set(["campaigns", "cover", "threads-radar", "ig-radar", "rivals", "market", "youtube", "storybank"]);
+export const SALE_SKIP_JOBS = new Set(["campaigns", "cover", "rivals", "market"]);
 export const jobAllowed = (name) => !isSale || !SALE_SKIP_JOBS.has(name);
 
 /** Chèn phiên bản vào index.html (CSP chặn script nội tuyến nên dùng thuộc tính). */

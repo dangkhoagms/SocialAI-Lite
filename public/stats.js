@@ -1,7 +1,7 @@
 /* Thống kê radar: bài đã thu theo radar / chủ đề / ngày, nhóm nhiều bài nhất. Chỉ đọc. */
 const { $, api, esc, toast } = window.__app;
 
-const COLORS = { market: "#2C7BDB", threads: "#101010", cover: "#1BAF7E", ig: "#C13584", rivals: "#C27C0E" };
+const COLORS = { market: "#2C7BDB", cover: "#1BAF7E", rivals: "#C27C0E" };
 const fmt = (n) => Number(n || 0).toLocaleString("vi-VN");
 let data = null;
 

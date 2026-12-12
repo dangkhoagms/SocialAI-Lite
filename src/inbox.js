@@ -7,11 +7,10 @@ import { openSession, createComment, jitter } from "./browser.js";
 import * as revid from "./revid.js";
 import { agentSettings, checkQuota, useQuota } from "./agent.js";
 import { checkAccount, recordAction, noteFailure } from "./guard.js";
-import * as tg from "./telegram.js";
 import * as fbgraph from "./fbgraph.js";
 
 /**
- * Unified inbox: Zalo messages (zca-js) + Telegram (Bot API / gramjs, src/telegram.js) + Facebook Messenger threads + Facebook
+ * Unified inbox: Zalo messages (zca-js) + Facebook Messenger threads + Facebook
  * comments on posts this app published. Volumes stay low: each account is polled at most every 10 min
  * (+0–5 min jitter); Zalo uses one websocket listener, reconnecting no faster.
  * Replies are only sent on an explicit click and count against the agent's
@@ -69,8 +68,8 @@ export function aiAllowed(it, purpose = "draft") {
   const tm = it.threadId ? threadAiMode(it) : "";
   if (tm === "off") return false;
   if (tm === "auto") return true;
-  if (!isZaloGroup(it) && !tg.isTgGroup(it)) return true;
-  const m = isZaloGroup(it) ? zaloGroupMode() : tg.tgGroupMode();
+  if (!isZaloGroup(it)) return true;
+  const m = zaloGroupMode();
   if (m === "doc") return false;
   return purpose === "auto" ? m === "tu-dong" : true;
 }
@@ -97,7 +96,7 @@ export function setZaloGroupMode(mode) {
 }
 const nextGap = () => MIN_GAP + Math.random() * JITTER;
 
-const isGroupItem = (it) => isZaloGroup(it) || tg.isTgGroup(it);
+const isGroupItem = (it) => isZaloGroup(it);
 /** Dọn hộp thư: chỉ bỏ tin NHÓM cũ. Tin khách nhắn riêng, bình luận và tin của bạn không bị tin nhóm đẩy mất. */
 export function trimInbox(items) {
   const groups = items.filter((x) => isGroupItem(x) && !x.fromMe);
@@ -142,7 +141,7 @@ function addItem(item) {
   if (trimmed !== d.inbox) d.inbox = trimmed;
   saveDb();
   if (item.fromMe || item.catchup) return true; // tin của chính bạn / tin lấy bù: chỉ để hiện, AI không tự trả lời
-  if ((item.platform === "zalo" || item.platform === "telegram") && threadAiMode(item) === "auto" && isText(item)) { scheduleAuto(item.accountId, item.threadId); return true; }
+  if (item.platform === "zalo" && threadAiMode(item) === "auto" && isText(item)) { scheduleAuto(item.accountId, item.threadId); return true; }
   if (d.brain?.chatbot?.autoSuggest && item.platform && d.inbox[0] && aiAllowed(d.inbox[0], "draft")) {
     const nid = d.inbox[0].id;
     setTimeout(() => suggestReply(nid).catch((e) => log("error", `Tự gợi ý: ${e.message}`)), 2000);
@@ -154,9 +153,9 @@ function addItem(item) {
 export function listInbox({ platform, status, accountId, limit = 300 } = {}) {
   const d = db();
   const items = d.inbox.filter((x) => !fbgraph.isOffItem(x) && (!platform || x.platform === platform) && (!status || x.status === status) && (!accountId || x.accountId === accountId)).slice(0, Math.min(2000, Math.max(1, Number(limit) || 300)));
-  const accounts = d.accounts.filter((a) => ["facebook", "zalo", "telegram"].includes(a.platform)).map((a) => {
+  const accounts = d.accounts.filter((a) => ["facebook", "zalo"].includes(a.platform)).map((a) => {
     const s = d.inboxState[a.id] || {};
-    return { id: a.id, platform: a.platform, label: a.label || a.pagesCache?.profile?.name || a.id, lastPollAt: s.lastPollAt || null, nextAt: s.nextAt || null, error: s.error || "", live: zalo.get(a.id)?.status || tg.liveStatus(a.id) || "", ...(zalo.get(a.id)?.old ? { catchup: zalo.get(a.id).old } : {}), ...(a.platform === "zalo" && syncs.get(a.id) ? { sync: syncs.get(a.id) } : {}) };
+    return { id: a.id, platform: a.platform, label: a.label || a.pagesCache?.profile?.name || a.id, lastPollAt: s.lastPollAt || null, nextAt: s.nextAt || null, error: s.error || "", live: zalo.get(a.id)?.status || "", ...(zalo.get(a.id)?.old ? { catchup: zalo.get(a.id).old } : {}), ...(a.platform === "zalo" && syncs.get(a.id) ? { sync: syncs.get(a.id) } : {}) };
   });
   try { accounts.push(...fbgraph.inboxAccounts()); } catch {}
   return { items, accounts, threadAi: d.settings.threadAi || {}, unread: d.inbox.filter((x) => x.status === "new" && !x.fromMe).length };
@@ -658,23 +657,11 @@ async function connectZalo(acc) {
   saveDb();
 }
 
-/* ------------------------------- Telegram ------------------------------- */
-
-async function connectTelegram(acc) {
-  const s = st(acc.id);
-  s.lastPollAt = nowIso();
-  s.nextAt = new Date(Date.now() + nextGap()).toISOString();
-  saveDb();
-  await tg.connect(acc, (item) => addItem(item), (err) => { if (s.error !== err) { s.error = err; saveDb(); } });
-  s.error = "";
-  saveDb();
-}
-
 /* ------------------------------- polling ------------------------------- */
 
 async function pollAccount(acc, { manual = false } = {}) {
   const s = st(acc.id);
-  if (manual && acc.platform !== "telegram" && s.lastPollAt && Date.now() - Date.parse(s.lastPollAt) < MIN_GAP) {
+  if (manual && s.lastPollAt && Date.now() - Date.parse(s.lastPollAt) < MIN_GAP) {
     throw new Error(`vừa quét lúc ${new Date(s.lastPollAt).toLocaleTimeString("vi-VN")} — mỗi tài khoản tối đa 10 phút/lần`);
   }
   if (acc.platform === "zalo") {
@@ -683,11 +670,6 @@ async function pollAccount(acc, { manual = false } = {}) {
     const job = connectZalo(acc);
     zaloConnecting.set(acc.id, job);
     try { await job; } catch (e) { s.error = e.message; saveDb(); throw e; } finally { zaloConnecting.delete(acc.id); }
-    return 0;
-  }
-  if (acc.platform === "telegram") {
-    if (tg.isLive(acc.id)) return 0;
-    try { await connectTelegram(acc); } catch (e) { s.error = e.message; saveDb(); throw e; }
     return 0;
   }
   s.lastPollAt = nowIso();
@@ -827,9 +809,8 @@ export async function refreshAccount(accId) {
   if (!acc) throw new Error("không tìm thấy tài khoản");
   if (busy) return { added: 0, note: "App đang tự quét hộp thư, tin mới sẽ tự hiện sau khoảng 1 phút." };
   const s0 = st(acc.id);
-  if (acc.platform === "telegram" && tg.isLive(acc.id)) return { added: 0, note: "Telegram đang kết nối trực tiếp, tin mới tự hiện." };
   if (acc.platform === "zalo" && zalo.get(acc.id)?.status === "trực tuyến") { const r = await zaloCatchUp(acc.id); return { added: r.added || 0, note: r.added ? "" : "Đã hỏi lại các nhóm Zalo, không có tin nào mới hơn. Tin chat riêng chỉ về khi app đang trực tuyến." }; }
-  if (acc.platform !== "zalo" && acc.platform !== "telegram" && s0.lastPollAt && Date.now() - Date.parse(s0.lastPollAt) < MIN_GAP) {
+  if (acc.platform !== "zalo" && s0.lastPollAt && Date.now() - Date.parse(s0.lastPollAt) < MIN_GAP) {
     const t = (x) => new Date(x).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
     return { added: 0, note: `Vừa quét lúc ${t(s0.lastPollAt)}${s0.nextAt ? `, app tự quét tiếp lúc ${t(s0.nextAt)}` : ""}. Tin mới sẽ tự hiện, không cần bấm.` };
   }
@@ -843,8 +824,7 @@ async function tick() {
   try {
     const now = Date.now();
     for (const acc of db().accounts) {
-      if (!["facebook", "zalo", "telegram"].includes(acc.platform)) continue;
-      if (acc.platform === "telegram" && tg.isLive(acc.id)) continue;
+      if (!["facebook", "zalo"].includes(acc.platform)) continue;
       if (acc.platform === "zalo" && !acc.cookies?.zpw_sek) {
         const s0 = st(acc.id), msg = "Zalo thiếu mã thiết bị (z_uuid) — mở chat.zalo.me trong Chrome có extension rồi bấm Đồng bộ lại";
         if (s0.error !== msg) { s0.error = msg; saveDb(); }
@@ -861,7 +841,7 @@ async function tick() {
       }
       const s = st(acc.id);
       // Zalo là kết nối trực tiếp: mất kết nối (vd. app vừa khởi động lại) thì nối lại ngay; chỉ chờ khi lần trước lỗi.
-      const zaloDown = (acc.platform === "zalo" || acc.platform === "telegram") && !s.error;
+      const zaloDown = acc.platform === "zalo" && !s.error;
       if (!zaloDown && s.nextAt && Date.parse(s.nextAt) > now) continue;
       await pollAccount(acc).catch((e) => log("error", `Hộp thư ${acc.label || acc.id}: ${e.message}`));
     }
@@ -893,7 +873,7 @@ function styleGuide(it) {
   let g = `
 CÁCH VIẾT: bắt chước đúng phong cách của chủ tài khoản qua các tin mẫu bên dưới — độ dài câu, kiểu viết tắt (vd "a", "e", "k", "dc"), có/không viết hoa đầu câu, có/không dấu chấm, emoji, mức thân mật. Nhắn ngắn như chat thật, thường 1 câu, không văn mẫu, không chào hỏi dài dòng, không ký tên.`;
   g += `
-XƯNG HÔ: giữ ĐÚNG cách xưng hô chủ tài khoản đang dùng với người này${hereMine.length ? " (xem các tin của họ trong cuộc trò chuyện này)" : ""}. Nếu chưa có, suy ra từ cách người kia gọi chủ tài khoản (vd khách gọi "anh" thì chủ xưng "anh"/"a" và gọi khách là "em"/"e"; khách gọi "em" thì chủ xưng "em" và gọi "anh/chị"). ${isZaloGroup(it) || tg.isTgGroup(it) ? "Đây là nhóm: gọi đúng tên/vai người đang hỏi." : ""}`;
+XƯNG HÔ: giữ ĐÚNG cách xưng hô chủ tài khoản đang dùng với người này${hereMine.length ? " (xem các tin của họ trong cuộc trò chuyện này)" : ""}. Nếu chưa có, suy ra từ cách người kia gọi chủ tài khoản (vd khách gọi "anh" thì chủ xưng "anh"/"a" và gọi khách là "em"/"e"; khách gọi "em" thì chủ xưng "em" và gọi "anh/chị"). ${isZaloGroup(it) ? "Đây là nhóm: gọi đúng tên/vai người đang hỏi." : ""}`;
   if (hereMine.length) g += `\nTin chủ tài khoản đã nhắn CHO NGƯỜI NÀY (theo đúng xưng hô này):\n${hereMine.map((t) => "- " + t.slice(0, 200)).join("\n")}`;
   if (otherMine.length) g += `\nTin mẫu khác của chủ tài khoản (để học giọng văn, KHÔNG lấy xưng hô từ đây):\n${otherMine.map((t) => "- " + t.slice(0, 160)).join("\n")}`;
   return g;
@@ -952,7 +932,7 @@ export async function suggestReply(itemId) {
   const M = await import("./models.js");
   const chatModel = await M.resolveChat(agentSettings().model);
   const { text, credits } = await revid.chat([
-    { role: "system", content: `Bạn trả lời ${it.via === "graph" ? `${it.kind === "comment" ? "bình luận" : "tin nhắn Messenger"} gửi tới Fanpage, với tư cách Page (xưng "shop"/"mình" theo giọng Page, lịch sự, thân thiện)${it.postText ? `. Bài viết khách bình luận: "${it.postText}"` : ""}. Bỏ qua phần "bắt chước chủ tài khoản" nếu không có mẫu. Bạn` : ""}${it.kind === "comment" ? "bình luận Facebook" : it.platform === "zalo" ? "tin nhắn Zalo" : it.platform === "telegram" ? `tin nhắn Telegram${tg.isTgGroup(it) ? ` trong nhóm "${it.chatTitle || ""}"` : ""}` : "tin nhắn Messenger"} thay cho chủ tài khoản, như thể chính họ đang gõ. Tiếng Việt, không bịa thông tin giá/cam kết. Chỉ trả về nội dung câu trả lời.${fbgraph.replyRules(it)}${styleGuide(it)}${brief ? "\nThông tin doanh nghiệp: " + brief : ""}` },
+    { role: "system", content: `Bạn trả lời ${it.via === "graph" ? `${it.kind === "comment" ? "bình luận" : "tin nhắn Messenger"} gửi tới Fanpage, với tư cách Page (xưng "shop"/"mình" theo giọng Page, lịch sự, thân thiện)${it.postText ? `. Bài viết khách bình luận: "${it.postText}"` : ""}. Bỏ qua phần "bắt chước chủ tài khoản" nếu không có mẫu. Bạn` : ""}${it.kind === "comment" ? "bình luận Facebook" : it.platform === "zalo" ? "tin nhắn Zalo" : "tin nhắn Messenger"} thay cho chủ tài khoản, như thể chính họ đang gõ. Tiếng Việt, không bịa thông tin giá/cam kết. Chỉ trả về nội dung câu trả lời.${fbgraph.replyRules(it)}${styleGuide(it)}${brief ? "\nThông tin doanh nghiệp: " + brief : ""}` },
     ...threadContext(it),
   ], chatModel);
   useQuota(null, 0, credits);
@@ -974,14 +954,12 @@ export async function sendToItem(it, text) {
   // Trả lời tin nhắn KHÔNG tính vào hạn mức bình luận/ngày của Trợ lý AI.
   // Facebook: vẫn giữ hạn mức an toàn theo tài khoản (tránh bị khoá vì nhắn dồn).
   // Zalo: chat bình thường như trên điện thoại → không giới hạn số lượt.
-  if (it.platform !== "zalo" && it.platform !== "telegram") checkAccount(acc.id, Date.now(), { kind: "dm" });
+  if (it.platform !== "zalo") checkAccount(acc.id, Date.now(), { kind: "dm" });
   try {
     if (it.platform === "zalo") {
       const z = zalo.get(acc.id);
       if (!z) throw new Error("Zalo chưa kết nối — bấm Làm mới trước");
       await z.api.sendMessage(text, it.threadId, it.threadType);
-    } else if (it.platform === "telegram") {
-      await tg.send(acc, it.threadId, text);
     } else if (it.kind === "message") {
       await replyMessenger(acc, it, text);
     } else {

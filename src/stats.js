@@ -5,9 +5,7 @@ import { mongo } from "./mongo.js";
 
 const RADARS = [
   { key: "market", label: "Radar nhóm (Facebook)", posts: "market_posts", reports: "market_reports" },
-  { key: "threads", label: "Radar Threads", posts: "threads_posts", reports: "threads_reports" },
   { key: "cover", label: "Radar bài viết (Facebook)" },
-  { key: "ig", label: "Radar Instagram", posts: "instagram_posts", reports: "instagram_reports" },
   { key: "rivals", label: "Đối thủ & KOL", posts: "rival_posts", reports: "rival_reports" },
 ];
 const DAYS = 14;
@@ -20,7 +18,7 @@ export async function radarStats() {
   // Hàng chờ viết lại = bài Radar bài viết chưa đăng, chưa có bản AI.
   const waiting = coverItems.filter((x) => x.status === "new" && !x.cover).length;
   const sources =
-    (db.cover?.sources?.length || 0) + (db.threadsRadar?.sources?.length || 0) + (db.igRadar?.sources?.length || 0) +
+    (db.cover?.sources?.length || 0) +
     (db.market?.topics?.length || 0) + (db.rivals?.length || 0);
 
   const days = [];

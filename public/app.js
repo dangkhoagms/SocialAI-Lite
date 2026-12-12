@@ -3,7 +3,7 @@ const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 
 /* URL riêng cho từng mục: #/<nền tảng>/<mục>[/<loại tin | mục con Fanpage>]
    vd. #/zalo/inbox/message, #/facebook/fbgraph/schedule. F5 hay dán link là mở lại đúng màn hình. */
-const PFS = ["facebook", "zalo", "threads", "instagram", "telegram", "youtube"];
+const PFS = ["facebook", "zalo"];
 function parseRoute(h = location.hash) {
   const parts = decodeURIComponent(String(h).replace(/^#\/?/, "")).split("/").filter(Boolean);
   const pf = PFS.includes(parts[0]) ? parts.shift() : "";
@@ -112,12 +112,8 @@ const TITLES = {
   accounts: "Tài khoản",
   settings: "Cài đặt",
   "zalo-ai": "AI cho Zalo",
-  telegram: "Kết nối Telegram",
   fbgraph: "Fanpage",
-  youtube: "Kênh YouTube",
   cover: "Radar bài viết",
-  "threads-radar": "Radar Threads",
-  "ig-radar": "Radar Instagram",
   rivals: "Đối thủ & KOL",
   stats: "Thống kê radar",
   market: "Radar nhóm",
@@ -137,7 +133,7 @@ function goto(tab, kind, sub) {
   if (more) more.open = true;
   if (tab === "settings") window.__keyStatus?.();
   $$(".tab").forEach((s) => s.classList.toggle("active", s.dataset.tab === tab));
-  const IB_TITLE = { comment: "Bình luận của khách", group: window.__pf === "telegram" ? "Tin trong nhóm Telegram" : "Tin trong nhóm Zalo", message: window.__pf === "zalo" ? "Tin nhắn riêng Zalo" : window.__pf === "telegram" ? "Tin nhắn riêng Telegram" : "Tin nhắn Messenger" };
+  const IB_TITLE = { comment: "Bình luận của khách", group: "Tin trong nhóm Zalo", message: window.__pf === "zalo" ? "Tin nhắn riêng Zalo" : "Tin nhắn Messenger" };
   $("#page-title").textContent = tab === "inbox" ? IB_TITLE[window.__inboxKind] || IB_TITLE.message : tab === "fbgraph" ? window.__fbgraph?.title?.() || TITLES.fbgraph : TITLES[tab] || tab;
   window.__planner?.onTab(tab);
   window.__marketing?.onTab(tab);
@@ -148,15 +144,11 @@ function goto(tab, kind, sub) {
   window.__activity?.onTab(tab);
   window.__workflows?.onTab(tab);
   window.__cover?.onTab(tab);
-  window.__threads?.onTab(tab);
-  window.__ig?.onTab(tab);
   window.__rivals?.onTab(tab);
   window.__stats?.onTab(tab);
   window.__market?.onTab(tab);
   window.__zaloAi?.onTab(tab);
-  window.__telegram?.onTab(tab);
   window.__fbgraph?.onTab?.(tab);
-  window.__youtube?.onTab(tab);
   writeRoute(tab);
 }
 
@@ -239,7 +231,7 @@ function avatar(a, size = "") {
 }
 
 function shortPlatform(p) {
-  return { facebook: "Facebook", tiktok: "TikTok", zalo: "Zalo", threads: "Threads", instagram: "Instagram", telegram: "Telegram" }[p] || platformLabel(p);
+  return { facebook: "Facebook", zalo: "Zalo" }[p] || platformLabel(p);
 }
 
 function channelSub(a) {
@@ -356,7 +348,7 @@ function openChannel(id, tab = "info") {
 /* ---------------------------- cập nhật phiên ----------------------------- */
 
 const SESSION_SOURCE = { extension: "từ Chrome (extension)", relogin: "đăng nhập lại", paste: "dán cookie" };
-const LOGIN_URLS = { facebook: "https://www.facebook.com/", tiktok: "https://www.tiktok.com/login", zalo: "https://chat.zalo.me/", threads: "https://www.threads.com/login", instagram: "https://www.instagram.com/accounts/login/" };
+const LOGIN_URLS = { facebook: "https://www.facebook.com/", zalo: "https://chat.zalo.me/" };
 
 /**
  * Lấy phiên mới cho một kênh đã có, theo 3 cách. Server luôn thay hẳn bộ
@@ -606,7 +598,7 @@ function openAddAccount() {
     <div id="f-manual">
     <label class="field"><span>Cookie</span>
       <textarea id="f-cookies" placeholder="c_user=1000...; xs=...; datr=..."></textarea>
-      <div class="hint">Dán cookie dạng “a=1; b=2” hoặc JSON {a:1}. Với Facebook cần c_user + xs; TikTok cần sessionid; Zalo cần zpsid.</div>
+      <div class="hint">Dán cookie dạng “a=1; b=2” hoặc JSON {a:1}. Với Facebook cần c_user + xs; Zalo cần zpsid.</div>
     </label>
     </div>
     <label class="field"><span>Proxy (tuỳ chọn)</span><input id="f-proxy" placeholder="http://user:pass@host:port" /></label>

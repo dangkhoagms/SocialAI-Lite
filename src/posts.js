@@ -30,7 +30,7 @@ function clean(input, prev = {}) {
   const size = media.reduce((n, m) => n + String(m.dataUrl || "").length * 0.75, 0);
   if (size > MAX_MEDIA_BYTES) throw new Error("ảnh đính kèm quá lớn (tối đa ~40MB tổng)");
 
-  const TYPES = new Set(["profile", "page", "group", "instagram", "threads"]);
+  const TYPES = new Set(["profile", "page", "group"]);
   const targets = (Array.isArray(input.targets) ? input.targets : prev.targets || []).map((t) => {
     const type = TYPES.has(t.type) ? t.type : t.groupId ? "group" : "profile";
     return {
@@ -50,12 +50,8 @@ function clean(input, prev = {}) {
   const plat = new Map(getDb().accounts.map((a) => [a.id, a.platform]));
   // Bài hỏng cũ vẫn sửa được ghi chú; chỉ chặn khi tạo mới hoặc chọn lại nơi đăng.
   if (!prev.id || input.targets) for (const t of targets) {
-    if (t.type === "instagram" || !["facebook", "threads"].includes(plat.get(t.accountId))) throw new Error(`Chưa đăng được lên ${t.type === "instagram" ? "instagram" : plat.get(t.accountId)} — hãy chọn kênh Facebook hoặc Threads`);
+    if (plat.get(t.accountId) !== "facebook") throw new Error(`Chưa đăng được lên ${plat.get(t.accountId)} — hãy chọn kênh Facebook`);
   }
-  // Tài khoản Threads chỉ có một nơi đăng: chính tài khoản đó.
-  const thAcc = new Set(getDb().accounts.filter((a) => a.platform === "threads").map((a) => a.id));
-  for (const t of targets) if (thAcc.has(t.accountId)) Object.assign(t, { type: "threads", targetId: "", groupId: "", groupName: "" });
-  if (targets.some((t) => t.type === "threads" && !thAcc.has(t.accountId))) throw new Error("nơi đăng Threads phải là tài khoản Threads");
 
   const format = input.format ?? prev.format ?? (media.length ? "photo" : "status");
   if (!FORMATS.has(format)) throw new Error("loại bài không hợp lệ");
@@ -67,12 +63,6 @@ function clean(input, prev = {}) {
     if (media.length) throw new Error("bài chữ nền màu không kèm ảnh/video được (Facebook không cho)");
     if (!content.trim()) throw new Error("bài chữ nền màu cần có nội dung");
     if (content.length > 130) throw new Error(`chữ nền màu chỉ nhận tối đa 130 ký tự (đang ${content.length}) — Facebook tự bỏ nền nếu dài hơn`);
-  }
-  // Threads: chỉ chữ hoặc chữ + ảnh, tối đa 500 ký tự.
-  if (targets.some((t) => t.type === "threads")) {
-    if (kind !== "post") throw new Error("Threads chỉ hỗ trợ đăng bài mới");
-    if (!["status", "photo"].includes(format)) throw new Error("Threads chỉ đăng được bài chữ hoặc chữ + ảnh");
-    if ([...content].length > 500) throw new Error(`bài Threads tối đa 500 ký tự (đang ${[...content].length})`);
   }
   const postUrl = String(input.postUrl ?? prev.postUrl ?? "").trim();
   if (kind === "comment" && !/^https:\/\/(www|m|web)\.facebook\.com\//.test(postUrl)) {

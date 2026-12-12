@@ -1,29 +1,27 @@
 import { getDb, saveDb, log } from "./store.js";
 import { withReader, readers } from "./pool.js";
 import { id, nowIso } from "./util.js";
-import { readPagePosts, readThreadsPosts, readInstagramPosts } from "./browser.js";
+import { readPagePosts } from "./browser.js";
 import { enqueueTask } from "./publisher.js";
 import { checkQuota, useQuota, agentSettings } from "./agent.js";
 import * as revid from "./revid.js";
 import * as tasks from "./tasks.js";
 import { mongo, mongoUrl } from "./mongo.js";
 import { normalizeSourceUrl } from "./cover.js";
-import { normalizeThreadsSource } from "./threads.js";
-import { normalizeIgSource } from "./instagram.js";
 
 /**
  * Theo dõi đối thủ / KOL: chỉ dành cho TRANG CÔNG KHAI của doanh nghiệp, thương hiệu hoặc người
  * của công chúng đăng bài để kinh doanh (fanpage, KOL) — không dùng để theo dõi cá nhân bình thường.
  * Không đọc danh sách bạn bè, nhóm hay hoạt động riêng của ai: chỉ đọc bài họ tự đăng công khai.
  *
- * Mỗi đối thủ có thể gồm fanpage Facebook, @Threads, @Instagram. Tool đọc bài (chữ, giờ đăng,
+ * Mỗi đối thủ là một fanpage Facebook. Tool đọc bài (chữ, giờ đăng,
  * lượt tương tác), lưu MongoDB (socialai.rival_posts), thống kê nhịp đăng / giờ đăng / bài nổi bật
  * và AI phân tích chiến lược nội dung (socialai.rival_reports).
  */
 const AUTO_EVERY = 24 * 3600_000; // đối thủ không cần quét dày: 1 lần/ngày
 const headless = () => getDb().settings.browserHeadless !== false;
 const dayKey = (d = new Date()) => d.toLocaleDateString("sv-SE");
-const PF = { facebook: "Facebook", threads: "Threads", instagram: "Instagram" };
+const PF = { facebook: "Facebook" };
 
 function db() {
   const d = getDb();
@@ -37,21 +35,9 @@ const rival = (rid) => {
 };
 
 /** Chuẩn hoá các kênh của một đối thủ. Trang Facebook phải là link trang (không phải nhóm / bài). */
-export function cleanChannels({ facebook = "", threads = "", instagram = "" } = {}) {
-  const out = {};
-  if (String(facebook).trim()) out.facebook = normalizeSourceUrl(facebook);
-  if (String(threads).trim()) {
-    const t = normalizeThreadsSource(String(threads).trim().replace(/^(?!@|#|https?:|www\.|threads\.)/i, "@"));
-    if (t.kind !== "user") throw new Error("Threads: nhập @tên tài khoản của đối thủ, không phải hashtag");
-    out.threads = t.url;
-  }
-  if (String(instagram).trim()) {
-    const g = normalizeIgSource(String(instagram).trim().replace(/^(?!@|#|https?:|www\.|instagram\.)/i, "@"));
-    if (g.kind !== "user") throw new Error("Instagram: nhập @tên tài khoản của đối thủ, không phải hashtag");
-    out.instagram = g.url;
-  }
-  if (!Object.keys(out).length) throw new Error("nhập ít nhất một kênh: fanpage Facebook, @Threads hoặc @Instagram");
-  return out;
+export function cleanChannels({ facebook = "" } = {}) {
+  if (!String(facebook).trim()) throw new Error("nhập fanpage Facebook của đối thủ");
+  return { facebook: normalizeSourceUrl(facebook) };
 }
 
 export function listRivals() {
@@ -74,7 +60,7 @@ export function updateRival(rid, patch = {}) {
   if (patch.name !== undefined) r.name = String(patch.name).trim().slice(0, 80) || r.name;
   if (patch.note !== undefined) r.note = String(patch.note).trim().slice(0, 200);
   if (patch.auto !== undefined) r.auto = Boolean(patch.auto);
-  if (["facebook", "threads", "instagram"].some((k) => patch[k] !== undefined)) r.channels = cleanChannels({ ...Object.fromEntries(Object.entries(r.channels)), ...patch });
+  if (patch.facebook !== undefined) r.channels = cleanChannels({ ...Object.fromEntries(Object.entries(r.channels)), ...patch });
   saveDb();
   return r;
 }
@@ -150,14 +136,12 @@ export function scanRival(rid, { full = false } = {}) {
   const d = db();
   const pick = (pf) => readers(pf)[0] || null;
   const read = (pf, fn) => withReader(pf, "", fn, { anonymous: pf !== "facebook", label: `Đối thủ ${r.name}` });
-  const steps = Object.entries(r.channels).map(([pf, url]) => ({
+  const steps = Object.entries(r.channels).filter(([pf]) => pf === "facebook").map(([pf, url]) => ({
     pf, url,
     run: () => {
       const until = full ? new Date(Date.now() - 365 * 86400_000) : null;
       const o = (limit, deepLimit, rounds) => ({ headless: headless(), ...(full ? { limit: deepLimit, rounds, until } : { limit }) });
-      return pf === "facebook" ? read("facebook", (a) => readPagePosts(a, url, o(15, 300, 150)))
-        : pf === "threads" ? read("threads", (a) => readThreadsPosts(a, url, o(15, 300, 150)))
-          : read("instagram", (a) => readInstagramPosts(a, url, o(12, 150, 60)));
+      return read("facebook", (a) => readPagePosts(a, url, o(15, 300, 150)));
     },
   }));
   if (r.channels.facebook && !pick("facebook")) throw new Error("cần một tài khoản Facebook đã đăng nhập để đọc fanpage");
@@ -237,7 +221,7 @@ export async function buildRivalReport(rid, { days = 60 } = {}) {
   if (!posts.length) throw new Error("chưa có bài nào của đối thủ này — bấm Quét trước");
   checkQuota(null, 0, 2);
   const brief = (await import("./javis.js")).context();
-  const shorts = (await import("./threads.js")).shortsBrief();
+  const shorts = "";
   const DOW = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
   const hot = [];
   st.heat.forEach((row, d) => row.forEach((n, h) => n && hot.push([n, `${DOW[d]} ${h}h`])));
@@ -255,7 +239,7 @@ export async function buildRivalReport(rid, { days = 60 } = {}) {
 ## Việc bạn nên làm tuần này
 Trích bài bằng [n]. Chỉ dựa vào dữ liệu, không bịa số. Không bình luận đời tư của ai — chỉ nói về nội dung kinh doanh.
 
-Số liệu: ${facts}${brief ? `\n\nDoanh nghiệp của người đọc:\n${brief.slice(0, 2000)}` : ""}${shorts ? `\n\nKênh YouTube của người đọc:\n${shorts.slice(0, 1200)}` : ""}` },
+Số liệu: ${facts}${brief ? `\n\nDoanh nghiệp của người đọc:\n${brief.slice(0, 2000)}` : ""}${shorts ? `\n\nGhi chú thêm của người đọc:\n${shorts.slice(0, 1200)}` : ""}` },
     { role: "user", content: `${posts.length} bài:\n\n${list}` },
   ], await M.resolveChat(agentSettings().model));
   useQuota(null, 0, credits);

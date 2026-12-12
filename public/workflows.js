@@ -5,7 +5,7 @@ const DAYS = [[1, "T2"], [2, "T3"], [3, "T4"], [4, "T5"], [5, "T6"], [6, "T7"], 
 const RUN_STATUS = { queued: ["Đang chờ", "info"], running: ["Đang chạy", "info"], waiting: ["Đang chờ bước sau", "info"], done: ["Xong", "ok"], failed: ["Lỗi", "bad"], limited: ["Vượt hạn mức", "warn"] };
 let meta = null, items = [], runs = [], todos = [], pages = [], targets = [], fbSrc = [], rivals = [], ed = null, timer = null;
 
-const RUNNABLE = document.body.dataset.edition === "sale" ? ["facebook", "zalo"] : ["facebook", "zalo", "telegram"];
+const RUNNABLE = ["facebook", "zalo"];
 const ONLY_FB = ["ai_post", "fb_groups", "page_advice"];
 const TRIGGER_ICON = { schedule: "clock", message: "inbox", rival: "search", metric: "spark" };
 const ONLY_CHAT = ["team_message"];
@@ -75,10 +75,10 @@ async function render() {
     <p class="muted">Dựng chuỗi việc tự chạy: <b>khi nào chạy → điều kiện → làm gì</b>. AI soạn trả lời hay viết bài đều nằm ở <a href="#" data-wf="duyet">Chờ duyệt</a>, bạn duyệt mới gửi hoặc đăng. Thông báo chỉ gửi tới cuộc trò chuyện do bạn chọn.</p>
     ${RUNNABLE.includes(curPf())
       ? `<div class="alert ok wf-pf">Đang xem workflow chạy trên <b>${esc(meta.platforms[curPf()])}</b>. Đổi nền tảng ở thanh bên để xem workflow của nền tảng khác${others ? ` (còn ${others} workflow ở nền tảng khác)` : ""}.</div>`
-      : `<div class="alert warn wf-pf">Workflow hiện chạy trên Facebook, Zalo hoặc Telegram. Chọn một trong ba ở thanh bên để tạo workflow. Đang hiện tất cả workflow.</div>`}
+      : `<div class="alert warn wf-pf">Workflow hiện chạy trên Facebook hoặc Zalo. Chọn một trong hai ở thanh bên để tạo workflow. Đang hiện tất cả workflow.</div>`}
     <div class="card wf-ai">
       <b><svg class="ico" aria-hidden="true"><use href="/icons.svg#i-spark"/></svg> Nhờ AI tạo workflow</b>
-      <textarea id="wf-ai-text" rows="2" placeholder="vd: mỗi sáng 9h tìm người cần mua giày chạy bộ trong các group chạy bộ rồi báo tôi qua Telegram">${esc(window.__wfAiText || "")}</textarea>
+      <textarea id="wf-ai-text" rows="2" placeholder="vd: mỗi sáng 9h tìm người cần mua giày chạy bộ trong các group chạy bộ rồi báo tôi qua Zalo">${esc(window.__wfAiText || "")}</textarea>
       <div class="row"><button class="primary sm" data-wf="ai"><svg class="ico" aria-hidden="true"><use href="/icons.svg#i-spark"/></svg> AI dựng workflow</button><span class="hint">AI chỉ dựng bản nháp từ các bước có sẵn. Bạn xem lại, sửa rồi mới bấm Lưu. Workflow chưa tự bật.</span></div>
     </div>
     <h3 class="wf-h">Mẫu có sẵn</h3>
@@ -115,8 +115,8 @@ const blankStep = (type) => ({
   auto_send: { type, mode: "ai", text: "", perThreadPerDay: 3, groups: false },
   team_message: { type, targets: [], mode: "text", text: "", sameForAll: true },
   ai_post: { type, topics: [], pageIds: [] },
-  ai_summary: { type, platforms: ["zalo", "telegram"], hours: 14, focus: "" },
-  unreplied: { type, platforms: ["zalo", "telegram", "facebook"], hours: 2 },
+  ai_summary: { type, platforms: ["zalo"], hours: 14, focus: "" },
+  unreplied: { type, platforms: ["zalo", "facebook"], hours: 2 },
   fb_groups: { type, accountId: fbSrc[0]?.id || "", groups: [], keywords: ["cần mua", "cần tìm", "ai bán", "báo giá", "xin giá"], product: "", minScore: 60, postsPerGroup: 20 },
   extract_tasks: { type, platforms: [ed?.platform || "zalo"], hours: 6 },
   due_tasks: { type, hours: 24 },
@@ -137,7 +137,7 @@ function stepForm(s, i) {
     <label class="field"><span>Nội dung</span><select data-f="s${i}.mode"><option value="text" ${s.mode !== "ai" ? "selected" : ""}>Gửi nội dung tôi viết</option><option value="ai" ${s.mode === "ai" ? "selected" : ""}>AI viết theo yêu cầu của tôi</option></select></label>
     <label class="field"><span>${s.mode === "ai" ? "Yêu cầu cho AI" : "Tin nhắn"} (chèn được {{name}} = tên người nhận, {{summary}} = kết quả bước trước)</span><textarea data-f="s${i}.text" rows="3" placeholder="${s.mode === "ai" ? "Lời chào buổi sáng, nhắc họp giao ban 9h và nộp báo cáo tuần trước 17h" : "Chào {{name}}, chúc ngày mới hiệu quả! Họp giao ban lúc 9h nhé."}">${esc(s.text || "")}</textarea></label>
     ${s.mode === "ai" ? `<label class="wf-chk"><input type="checkbox" data-f="s${i}.sameForAll" ${s.sameForAll !== false ? "checked" : ""}> Mọi người nhận cùng một tin (bỏ chọn để AI viết riêng từng người)</label>` : ""}
-    <p class="hint">Gửi lần lượt, cách nhau 3–7 giây. Tin gửi bằng tài khoản Zalo/Telegram đã kết nối, như chính bạn nhắn.</p>`;
+    <p class="hint">Gửi lần lượt, cách nhau 3–7 giây. Tin gửi bằng tài khoản Zalo đã kết nối, như chính bạn nhắn.</p>`;
   }
   if (s.type === "auto_send") body = `
     <label class="field"><span>Nội dung gửi</span><select data-f="s${i}.mode"><option value="ai" ${s.mode !== "text" ? "selected" : ""}>AI soạn câu trả lời theo tin của khách</option><option value="text" ${s.mode === "text" ? "selected" : ""}>Gửi nội dung cố định</option></select></label>
@@ -199,7 +199,7 @@ function stepForm(s, i) {
     const cur = s.target.kind === "chat" ? `${s.target.accountId}|${s.target.threadId}` : "app";
     body = `
     <label class="field"><span>Gửi tới</span><select data-f="s${i}.target"><option value="app" ${cur === "app" ? "selected" : ""}>Chỉ lưu trong app (xem ở Lịch sử chạy)</option>${targets.map((t) => `<option value="${esc(`${t.accountId}|${t.threadId}`)}" ${cur === `${t.accountId}|${t.threadId}` ? "selected" : ""}>${esc(t.label)}</option>`).join("")}</select></label>
-    <p class="hint">Nên chọn cuộc trò chuyện của chính bạn (Telegram: Saved Messages, Zalo: Cloud của tôi). Cuộc trò chuyện phải từng có tin trong Hộp thư mới hiện ở đây.</p>
+    <p class="hint">Nên chọn cuộc trò chuyện của chính bạn (Zalo: Cloud của tôi). Cuộc trò chuyện phải từng có tin trong Hộp thư mới hiện ở đây.</p>
     <label class="field"><span>Nội dung (để trống = mặc định)</span><textarea data-f="s${i}.text" rows="3" placeholder="${ed.trigger.type === "message" ? "{{platformLabel}} · {{author}}: {{text}}" : "{{summary}}"}">${esc(s.text || "")}</textarea></label>
     <p class="hint">Chèn được: <code>{{author}}</code> <code>{{text}}</code> <code>{{platformLabel}}</code> <code>{{summary}}</code> <code>{{time}}</code> <code>{{workflow}}</code>${ed.trigger.type === "rival" ? ` <code>{{rivalName}}</code> <code>{{added}}</code>` : ""}${ed.trigger.type === "metric" ? ` <code>{{pageName}}</code> <code>{{score}}</code> <code>{{reason}}</code>` : ""}. <code>{{summary}}</code> gồm kết quả của mọi bước đọc/tóm tắt phía trên.</p>`;
   }

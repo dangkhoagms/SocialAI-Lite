@@ -93,7 +93,7 @@ async function loadView(t) {
       const { items } = await api("GET", `/api/market/reports?topicId=${t.id}&kind=${S.repKind}`);
       const rep = items[0];
       box.innerHTML = `<div class="mk-rep-bar">
-          <select id="mk-rep-kind" aria-label="Loại báo cáo">${[["", "Báo cáo thị trường"], ["shorts", "Ý tưởng YouTube Shorts"]].map(([k, l]) => `<option value="${k}" ${k === S.repKind ? "selected" : ""}>${l}</option>`).join("")}</select>
+          <select id="mk-rep-kind" aria-label="Loại báo cáo">${[["", "Báo cáo thị trường"]].map(([k, l]) => `<option value="${k}" ${k === S.repKind ? "selected" : ""}>${l}</option>`).join("")}</select>
           <select id="mk-rep-days" aria-label="Khoảng thời gian">${[["1", "Hôm nay"], ["3", "3 ngày"], ["7", "7 ngày"], ["30", "30 ngày"], ["90", "90 ngày"], ["year", `Cả năm ${YEAR}`]].map(([k, l]) => `<option value="${k}" ${k === S.repDays ? "selected" : ""}>${l}</option>`).join("")}</select>
           <button type="button" class="sm primary" data-act="report"><svg class="ico" aria-hidden="true"><use href="/icons.svg#i-spark"/></svg> AI tổng hợp</button>
           ${items.length > 1 ? `<select id="mk-rep-old" aria-label="Báo cáo cũ">${items.map((r, i) => `<option value="${i}">${esc(r.range || r.day)} · ${r.postCount} bài</option>`).join("")}</select>` : ""}

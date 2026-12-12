@@ -12,8 +12,8 @@ function addDays(d, n) { const x = new Date(d); x.setDate(x.getDate() + n); retu
 function sameDay(a, b) { return a.toDateString() === b.toDateString(); }
 function hhmm(d) { return d.toTimeString().slice(0, 5); }
 function toLocalInput(d) { const x = new Date(d); x.setMinutes(x.getMinutes() - x.getTimezoneOffset()); return x.toISOString().slice(0, 16); }
-// Chỉ hai nền tảng này đăng bài được.
-function postable() { return state.accounts.filter((a) => ["facebook", "threads"].includes(a.platform)); }
+// Chỉ Facebook đăng bài được.
+function postable() { return state.accounts.filter((a) => a.platform === "facebook"); }
 function account(id) { return state.accounts.find((a) => a.id === id); }
 const posts = () => state.posts || [];
 // Lịch chỉ hiện bài của "Tài khoản đang xem" (thanh bên). Fanpage (fbp_<id>) = bài đăng lên Page đó.
@@ -178,7 +178,7 @@ async function destinationsFor(accountId, fresh = false) {
   destCache[accountId] = r;
   return r;
 }
-const TYPE_LABEL = { profile: "Trang cá nhân", page: "Trang", group: "Nhóm", instagram: "Instagram", threads: "Threads" };
+const TYPE_LABEL = { profile: "Trang cá nhân", page: "Trang", group: "Nhóm" };
 const FORMAT_LIST = [
   ["status", "Chỉ chữ"], ["background", "Chữ nền màu"], ["link", "Chữ + link xem trước"], ["photo", "Chữ + ảnh"], ["video", "Chữ + video"], ["reel", "Reel"], ["story", "Story"],
 ];
@@ -318,11 +318,11 @@ function openComposer({ postId, scheduledAt, kind, postUrl, targets, content, me
     const acc = account(ui.acc);
     let items;
     if (ui.tab === "profile") items = [{ id: d.profile?.id || "", name: d.profile?.name || acc.profileName || acc.label, picture: d.profile?.picture || acc.picture, sub: "Dòng thời gian của bạn" }];
-    else items = (ui.tab === "page" ? d.pages : ui.tab === "group" ? d.groups : d.instagram).map((x) => ({ ...x, sub: ui.tab === "page" ? "Trang bạn quản lý" : ui.tab === "group" ? "Nhóm đã tham gia" : "Instagram" }));
+    else items = (ui.tab === "page" ? d.pages : d.groups).map((x) => ({ ...x, sub: ui.tab === "page" ? "Trang bạn quản lý" : "Nhóm đã tham gia" }));
     const q = ui.q.toLowerCase();
     if (q && ui.tab !== "profile") items = items.filter((x) => x.name.toLowerCase().includes(q));
     if (!items.length) {
-      const msg = ui.tab === "instagram" ? "Chưa thấy tài khoản Instagram nào liên kết với các trang của bạn." : q ? "Không có kết quả." : ui.tab === "page" ? "Tài khoản này chưa quản lý trang nào." : "Chưa tải được danh sách nhóm. Bấm nút tải lại để thử lại.";
+      const msg = q ? "Không có kết quả." : ui.tab === "page" ? "Tài khoản này chưa quản lý trang nào." : "Chưa tải được danh sách nhóm. Bấm nút tải lại để thử lại.";
       list.innerHTML = `<div class="dest-empty">${msg}${d.errors?.length ? `<br/><small>${esc(d.errors.join("; "))}</small>` : ""}</div>`;
       return;
     }
@@ -373,7 +373,7 @@ function openComposer({ postId, scheduledAt, kind, postUrl, targets, content, me
     const f = draft.format;
     let msg = "";
     if ((f === "reel" || f === "story") && arr.some((t) => t.type === "group")) msg = `<b>${f === "reel" ? "Reel" : "Story"}</b> không đăng được vào nhóm. Bỏ chọn các nhóm hoặc đổi loại bài.`;
-    else if (f === "story" && arr.some((t) => t.type === "instagram") === false && arr.length && arr.every((t) => t.type === "group")) msg = "Story chỉ có trên trang cá nhân, Trang và Instagram.";
+    else if (f === "story" && arr.length && arr.every((t) => t.type === "group")) msg = "Story chỉ có trên trang cá nhân và Trang.";
     else if (f === "reel" && !draft.media.some((x) => String(x.type || "").startsWith("video/"))) msg = "Reel cần một tệp video (dọc 9:16 là đẹp nhất).";
     else if (f === "story" && !draft.media.length) msg = "Story cần một ảnh hoặc một video.";
     else if (f === "story" && draft.media.length > 1) msg = "Story chỉ đăng tệp đầu tiên; các tệp sau bị bỏ qua.";
@@ -402,7 +402,7 @@ function openComposer({ postId, scheduledAt, kind, postUrl, targets, content, me
     const me = acc ? acc.profileName || acc.label : "Bạn";
     const mePic = acc?.picture;
     // Who appears as the author: a Page posts as itself; profile and groups post as you.
-    const author = t?.type === "page" || t?.type === "instagram" ? { name: t.targetName, picture: t.picture } : { name: me, picture: mePic };
+    const author = t?.type === "page" ? { name: t.targetName, picture: t.picture } : { name: me, picture: mePic };
     const text = esc(draft.content) || `<span style="color:#8a8d91">${draft.kind === "comment" ? "Bình luận của bạn…" : "Nội dung bài viết…"}</span>`;
     const out = $("#cmp-preview", m);
     if (draft.kind === "comment") {
@@ -553,7 +553,7 @@ function openComposer({ postId, scheduledAt, kind, postUrl, targets, content, me
 function openAddChannel() {
   const m = modal(`
     <div class="card-head"><h2>Thêm kênh</h2><div class="spacer"></div><button class="ghost sm" id="ac-x" aria-label="Đóng" title="Đóng"><svg class="ico" aria-hidden="true"><use href="/icons.svg#i-x"/></svg></button></div>
-    <div class="pf-pick">${["facebook", "tiktok", "zalo", "threads", "instagram"].map((p, i, all) => `<label class="pf-opt"><input type="radio" name="ac-pf" value="${p}" ${(all.includes(window.__pf) ? p === window.__pf : !i) ? "checked" : ""} /><span class="ch-av" data-pf="${p}">${p[0].toUpperCase()}</span>${shortPlatform(p)}</label>`).join("")}</div>
+    <div class="pf-pick">${["facebook", "zalo"].map((p, i, all) => `<label class="pf-opt"><input type="radio" name="ac-pf" value="${p}" ${(all.includes(window.__pf) ? p === window.__pf : !i) ? "checked" : ""} /><span class="ch-av" data-pf="${p}">${p[0].toUpperCase()}</span>${shortPlatform(p)}</label>`).join("")}</div>
     <div class="methods">
       <section class="method">
         <h3>Dùng extension DANGKHOAGMS - Social AI</h3>
@@ -574,7 +574,7 @@ function openAddChannel() {
     <p class="muted alt">Đã có cookie sẵn? <a href="#" id="ac-paste">Dán cookie thủ công</a></p>`);
   m.classList.remove("xwide");
   const pf = () => $("input[name=ac-pf]:checked", m).value;
-  const URLS = { facebook: "https://www.facebook.com/", tiktok: "https://www.tiktok.com/login", zalo: "https://chat.zalo.me/", threads: "https://www.threads.com/login", instagram: "https://www.instagram.com/accounts/login/" };
+  const URLS = { facebook: "https://www.facebook.com/", zalo: "https://chat.zalo.me/" };
   $("#ac-x", m).onclick = closeModal;
   $("#ac-paste", m).onclick = (e) => { e.preventDefault(); openAddAccount(); };
   $("#ac-ext", m).onclick = () => {

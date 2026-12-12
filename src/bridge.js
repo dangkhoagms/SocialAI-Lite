@@ -2,8 +2,8 @@
  * Browser bridge: run an operation inside the user's real browser tab
  * through the SocialAI Chrome extension.
  *
- * Facebook / TikTok heavily bind requests to browser TLS fingerprint, IP and
- * page-injected tokens (fb_dtsg, lsd, X-Bogus, ...). Running the request from
+ * Facebook heavily binds requests to browser TLS fingerprint, IP and
+ * page-injected tokens (fb_dtsg, lsd, ...). Running the request from
  * the same tab that holds the session sidesteps all of that, and the extension
  * only needs a plain `fetch(..., {credentials:'include'})`.
  *
@@ -24,8 +24,6 @@ const DM_TTL_MS = 30 * 60_000;
 // cũng chờ người dùng mở Chrome nên giữ lâu như tin nhắn.
 const SCAN_TTL_MS = 30 * 60_000;
 export const SCAN_ACTIONS = ["feed", "comments", "groups", "bump", "mystyle"];
-// Đăng video qua YouTube Studio: chờ người dùng mở Chrome, rồi tải video lên trang nên giữ lâu.
-const YT_STUDIO_TTL_MS = 30 * 60_000;
 // Lấy phiên đăng nhập từ Chrome: chỉ đọc cookie, xong trong 1 giây nếu extension đang chạy.
 const SESSION_TTL_MS = 3 * 60_000;
 
@@ -46,7 +44,7 @@ function prune() {
   const live = bridge.tasks.filter((t) => {
     if (t.status !== "pending" && t.status !== "dispatched") return false;
     const ts = Date.parse(t.createdAt) || 0;
-    return ts >= now - (t.kind === "dm" ? DM_TTL_MS : t.kind === "scan" ? SCAN_TTL_MS : t.kind === "ytstudio" ? YT_STUDIO_TTL_MS : t.kind === "session" ? SESSION_TTL_MS : TASK_TTL_MS);
+    return ts >= now - (t.kind === "dm" ? DM_TTL_MS : t.kind === "scan" ? SCAN_TTL_MS : t.kind === "session" ? SESSION_TTL_MS : TASK_TTL_MS);
   });
   const done = bridge.tasks
     .filter((t) => t.status === "done" || t.status === "failed")
@@ -84,24 +82,6 @@ export function enqueueBrowserTask({ account, op, params, request, kind = "run" 
  * còn `ref` giữ id bản ghi nghiệp vụ (outreach) để khi có kết quả trả về thì
  * server cập nhật đúng dòng — không cần extension biết gì về nghiệp vụ.
  */
-/**
- * Xếp việc ĐĂNG VIDEO QUA YOUTUBE STUDIO: extension mở trang tải lên của đúng kênh trong Chrome
- * của người dùng, gắn video, điền tiêu đề/mô tả. Extension KHÔNG bấm Đăng: người dùng tự chọn
- * chế độ hiển thị và bấm ở bước cuối. `ref` là id bản ghi tải lên bên youtube.js.
- */
-export function enqueueYtStudioTask({ channelId, channelTitle = "", ref, file }) {
-  const bridge = bridgeState();
-  prune();
-  const task = {
-    id: id("br"), kind: "ytstudio", platform: "youtube", accountId: channelId, accountLabel: channelTitle,
-    opId: null, request: null, params: null, yt: { ref, channelId, ...file },
-    status: "pending", createdAt: nowIso(), dispatchedAt: null, result: null,
-  };
-  bridge.tasks.push(task);
-  saveDb();
-  return task;
-}
-
 export function enqueueDmTask({ platform = "facebook", accountId = null, accountLabel = "", ref = null, userId, threadId, text, author = "" }) {
   const bridge = bridgeState();
   prune();
@@ -183,7 +163,7 @@ export function takeNextTask(platform, kind = null) {
       t.status === "pending" &&
       (!platform || t.platform === platform) &&
       // Extension đời cũ hỏi theo platform, không có kind: không giao việc quét cho nó.
-      (kind ? t.kind === kind : t.kind !== "scan" && t.kind !== "session" && t.kind !== "ytstudio"),
+      (kind ? t.kind === kind : t.kind !== "scan" && t.kind !== "session"),
   );
   if (!task) return null;
   task.status = "dispatched";
@@ -252,7 +232,7 @@ const STALE_MS = 25_000;
 
 /**
  * Ghi nhận extension vừa gọi `GET /api/bridge/next`.
- * `platform` có thể là "facebook"/"tiktok"/"zalo" hoặc null khi chỉ hỏi việc DM.
+ * `platform` có thể là "facebook"/"zalo" hoặc null khi chỉ hỏi việc DM.
  */
 export function touch(platform = null) {
   const bridge = bridgeState();

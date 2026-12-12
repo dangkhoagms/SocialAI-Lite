@@ -21,7 +21,6 @@
     "fzstd": "^0.1.1",
     "mongodb": "^6.22.0",
     "playwright-core": "^1.56.1",
-    "telegram": "^2.26.22",
     "zca-js": "^2.4.0"
   },
   "license": "PolyForm-Noncommercial-1.0.0"

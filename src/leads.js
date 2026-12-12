@@ -20,7 +20,7 @@ function normPhones(text) {
 }
 
 /**
- * Chuẩn hoá link hồ sơ khách. Chỉ nhận link facebook/instagram/tiktok hợp lệ;
+ * Chuẩn hoá link hồ sơ khách. Chỉ nhận link facebook hợp lệ;
  * loại link bài viết, ảnh, video, và các link rác mà GraphQL hay trả kèm.
  */
 function normProfileUrl(u) {
@@ -37,11 +37,7 @@ function normProfileUrl(u) {
   const okHost =
     host === "facebook.com" ||
     host === "fb.com" ||
-    host.endsWith(".facebook.com") ||
-    host === "instagram.com" ||
-    host.endsWith(".instagram.com") ||
-    host === "tiktok.com" ||
-    host.endsWith(".tiktok.com");
+    host.endsWith(".facebook.com");
   if (!okHost) return null;
 
   const seg = parsed.pathname.replace(/^\/+|\/+$/g, "");

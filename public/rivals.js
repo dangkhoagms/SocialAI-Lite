@@ -2,7 +2,7 @@
 const { $, api, esc, toast } = window.__app;
 
 const S = { sel: "", view: "report", days: "60", data: { rivals: [], mongo: {} } };
-const PF = { facebook: "Facebook", threads: "Threads", instagram: "Instagram" };
+const PF = { facebook: "Facebook" };
 const DOW = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
 let timer = null;
 
@@ -49,7 +49,7 @@ async function paint() {
   const r = sel();
   root.innerHTML = `
     <div class="mk-head">
-      <p class="muted">Theo dõi <b>trang công khai</b> của đối thủ hoặc KOL cùng ngành (fanpage, @Threads, @Instagram): họ đăng gì, bao nhiêu bài mỗi tuần, đăng giờ nào, bài nào nhiều tương tác, đang bán gì. Tool chỉ đọc bài họ tự đăng công khai, lưu vào MongoDB, AI phân tích và gợi ý việc bạn nên làm. Không dùng để theo dõi cá nhân.</p>
+      <p class="muted">Theo dõi <b>trang công khai</b> của đối thủ hoặc KOL cùng ngành (fanpage): họ đăng gì, bao nhiêu bài mỗi tuần, đăng giờ nào, bài nào nhiều tương tác, đang bán gì. Tool chỉ đọc bài họ tự đăng công khai, lưu vào MongoDB, AI phân tích và gợi ý việc bạn nên làm. Không dùng để theo dõi cá nhân.</p>
       <span class="pill ${m.ok ? "ok" : "bad"}" title="${esc(m.url || "")}">${m.ok ? `MongoDB · ${esc(m.db)} · ${m.posts} bài đối thủ` : `MongoDB lỗi: ${esc(m.error || "")}`}</span>
     </div>
     <div class="mk-layout">
@@ -67,18 +67,16 @@ function addForm() {
     <h3 style="margin-top:0">Thêm đối thủ / KOL</h3>
     <form id="rv-form">
       <div class="rv-form">
-        <label class="field"><span>Tên gợi nhớ</span><input id="rv-name" placeholder="vd: Kênh động vật X"></label>
-        <label class="field"><span>Ghi chú (không bắt buộc)</span><input id="rv-note" placeholder="vd: đối thủ mảng Shorts động vật"></label>
+        <label class="field"><span>Tên gợi nhớ</span><input id="rv-name" placeholder="vd: Shop trà sữa X"></label>
+        <label class="field"><span>Ghi chú (không bắt buộc)</span><input id="rv-note" placeholder="vd: đối thủ cùng khu vực"></label>
       </div>
       <div class="rv-form">
         <label class="field"><span>Fanpage Facebook</span><input id="rv-fb" placeholder="facebook.com/tentrang"></label>
-        <label class="field"><span>Threads</span><input id="rv-th" placeholder="@tentaikhoan"></label>
-        <label class="field"><span>Instagram</span><input id="rv-ig" placeholder="@tentaikhoan"></label>
       </div>
       <label class="rv-confirm"><input type="checkbox" id="rv-ok"> <span>Tôi xác nhận đây là trang <b>công khai</b> của doanh nghiệp, thương hiệu hoặc người của công chúng (KOL) — không phải tài khoản cá nhân của một người bình thường.</span></label>
       <div class="row">${S.data.rivals.length ? `<button type="button" class="ghost" data-act="cancel">Huỷ</button>` : ""}<span class="spacer"></span><button class="primary" type="submit">Thêm &amp; quét</button></div>
     </form>
-    <p class="muted" style="font-size:12.5px">Đọc fanpage cần một tài khoản Facebook đã đăng nhập. Threads / Instagram đọc được khi chưa đăng nhập nhưng ít bài hơn (Instagram: cần đăng nhập để xem trang cá nhân).</p>
+    <p class="muted" style="font-size:12.5px">Đọc fanpage cần một tài khoản Facebook đã đăng nhập.</p>
   </div>`;
 }
 
@@ -182,7 +180,7 @@ async function onSubmit(e) {
   const btn = e.target.querySelector("button[type=submit]");
   btn.disabled = true;
   try {
-    const r = await api("POST", "/api/rivals", { name: $("#rv-name").value, note: $("#rv-note").value, facebook: $("#rv-fb").value, threads: $("#rv-th").value, instagram: $("#rv-ig").value, confirmPublic: $("#rv-ok").checked });
+    const r = await api("POST", "/api/rivals", { name: $("#rv-name").value, note: $("#rv-note").value, facebook: $("#rv-fb").value, confirmPublic: $("#rv-ok").checked });
     S.sel = r.id; S.adding = false;
     toast(`Đã thêm ${r.name}`, "ok");
     await scan(r.id);

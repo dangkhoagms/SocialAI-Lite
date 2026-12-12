@@ -337,7 +337,7 @@ async function onClick(e) {
     $("#zc-input")?.focus();
     // Nhóm: tải thêm lịch sử gần nhất (cả tin của bạn) từ Zalo.
     const t = threads().find((x) => x.key === S.sel);
-    // Mở cuộc trò chuyện = đã xem (giống Telegram / Fanpage).
+    // Mở cuộc trò chuyện = đã xem (giống Fanpage).
     if (t?.unread) api("POST", "/api/inbox/thread-read", { accountId: t.accountId, threadId: t.threadId }).then(() => window.__zchat.reload()).catch(() => {});
     if (t?.group) api("POST", "/api/inbox/history", { accountId: t.accountId, threadId: t.threadId }).then((r) => { if (r.added) window.__zchat.reload(); }).catch(() => {});
     return;

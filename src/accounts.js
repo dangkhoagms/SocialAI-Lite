@@ -123,7 +123,6 @@ export async function deleteAccount(accountId) {
   const [removed] = d.accounts.splice(idx, 1);
   d.removedAccounts = [...(d.removedAccounts || []), { id: removed.id, platform: removed.platform, uid: accountUid(removed) }].slice(-100);
   saveDb();
-  if (removed.platform === "telegram") (await import("./telegram.js")).disconnect(removed.id);
   // Drop the browser profile too — it holds this account's live session.
   const profileId = removed.extra?.profileId;
   if (profileId) {
@@ -153,8 +152,6 @@ export async function checkAccount(accountId) {
   const account = getAccount(accountId);
   if (!account) throw new Error("không tìm thấy account");
   if (account.platform === "zalo") return checkZalo(account);
-  if (account.platform === "telegram") return (await import("./telegram.js")).check(account);
-  if (account.platform === "threads" || account.platform === "instagram") return checkThreads(account);
   const op = getOp(account.platform, "account.check", { customOps: getDb().customOps }) || getOp(account.platform, "http.request", { customOps: getDb().customOps });
   if (!op) throw new Error(`platform ${account.platform} không có op kiểm tra`);
 
@@ -205,26 +202,10 @@ async function checkZalo(account) {
   return { ok, verdict: ok ? "ok" : "expired", status: ok ? 200 : 0, statusText, error, bodyPreview: "" };
 }
 
-/**
- * Threads: chưa có API kiểm tra phiên ổn định không cần trình duyệt, nên chỉ xét
- * cookie đăng nhập (sessionid + ds_user_id). Việc quét / đăng sẽ báo rõ nếu phiên hết hạn.
- */
-function checkThreads(account) {
-  const c = account.cookies || {};
-  const ok = Boolean(c.sessionid && c.ds_user_id);
-  account.lastCheckedAt = nowIso();
-  account.status = ok ? "ok" : "bad";
-  const nm = account.platform === "instagram" ? "Instagram" : "Threads";
-  account.statusText = ok ? `Có phiên đăng nhập ${nm}` : `Thiếu cookie đăng nhập ${nm} — bấm Đăng nhập lại`;
-  saveDb();
-  log(ok ? "info" : "warn", `Check ${account.label}: ${account.statusText}`, { accountId: account.id });
-  return { ok, verdict: ok ? "ok" : "expired", status: ok ? 200 : 0, statusText: account.statusText, error: ok ? null : account.statusText, bodyPreview: "" };
-}
-
 /* ---------------------------- cập nhật phiên ---------------------------- */
 
 /** Cookie định danh người dùng — để chắc phiên mới là của ĐÚNG tài khoản này. */
-const IDENTITY_COOKIE = { facebook: "c_user", tiktok: "uid_tt", zalo: "zpw_uid", threads: "ds_user_id", instagram: "ds_user_id" };
+const IDENTITY_COOKIE = { facebook: "c_user", zalo: "zpw_uid" };
 
 export function identityOf(platform, jar = {}) {
   const key = IDENTITY_COOKIE[platform];
@@ -251,7 +232,7 @@ export async function refreshSession(accountId, { cookies, userAgent, extra, sou
   const pack = getPacks({ customOps: getDb().customOps })[account.platform];
   // Chỉ đòi cookie lõi chứng minh đã đăng nhập; requiredCookies của manifest có
   // thể kèm cookie phụ (datr, fr, presence…) mà Chrome không phải lúc nào cũng có.
-  const core = { facebook: ["c_user", "xs"], tiktok: ["sessionid"], zalo: ["zpsid"] }[account.platform] || (pack?.requiredCookies || []).slice(0, 2);
+  const core = { facebook: ["c_user", "xs"], zalo: ["zpsid"] }[account.platform] || (pack?.requiredCookies || []).slice(0, 2);
   const missing = core.filter((k) => !jar[k]);
   if (missing.length) throw new Error(`Thiếu cookie đăng nhập: ${missing.join(", ")}. Hãy đăng nhập ${pack?.label || account.platform} trước.`);
 

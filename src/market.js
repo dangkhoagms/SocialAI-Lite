@@ -194,7 +194,7 @@ export async function listPosts({ topicId = "", days = 1, q = "", limit = 100 } 
 
 /** AI tổng hợp bài mới trong ngày của một chủ đề → lưu vào market_reports. */
 export async function buildReport(tid, { days = 1, kind = "" } = {}) {
-  const shorts = kind === "shorts";
+  const shorts = false; // bản Lite không có ý tưởng YouTube Shorts
   const t = topic(tid);
   const db0 = await mongo();
   const isYear = String(days) === "year";
@@ -220,7 +220,7 @@ export async function buildReport(tid, { days = 1, kind = "" } = {}) {
   const list = posts.map((p, i) => `[${i + 1}] ${p.day} ${p.groupName ? `(${p.groupName}) ` : ""}${p.author ? p.author + ": " : ""}${p.text.replace(/\s+/g, " ").slice(0, cut)}`).join("\n\n");
   const M = await import("./models.js");
   const { text, credits } = await revid.chat([
-    { role: "system", content: shorts ? (await import("./threads.js")).shortsPrompt("Facebook", t.name) : `Bạn là chuyên viên nghiên cứu thị trường. Đọc các bài mới trong nhóm Facebook về chủ đề "${t.name}" (từ khoá: ${t.keywords.join(", ")}) và viết báo cáo NGẮN bằng tiếng Việt cho chủ doanh nghiệp đọc trong 2 phút.
+    { role: "system", content: `Bạn là chuyên viên nghiên cứu thị trường. Đọc các bài mới trong nhóm Facebook về chủ đề "${t.name}" (từ khoá: ${t.keywords.join(", ")}) và viết báo cáo NGẮN bằng tiếng Việt cho chủ doanh nghiệp đọc trong 2 phút.
 Dùng đúng các mục sau (tiêu đề bắt đầu bằng "## "), mỗi mục 2–5 gạch đầu dòng "- ", bỏ mục nào không có dữ liệu:
 ## Tóm tắt
 ## Chủ đề đang được bàn nhiều

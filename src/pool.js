@@ -2,14 +2,14 @@ import { getDb, saveDb, log } from "./store.js";
 import { nowIso } from "./util.js";
 
 /**
- * Nhóm tài khoản cho Facebook / Threads / Instagram.
+ * Nhóm tài khoản Facebook.
  *
  * - Vai trò (account.role): "both" (mặc định) · "read" chỉ đọc cho radar · "act" chỉ đăng / trả lời.
  *   Tài khoản "read" không bao giờ được đăng, bình luận hay nhắn tin (guard.checkAccount chặn).
  * - Radar đọc bài bằng withReader(): chọn tài khoản ít dùng nhất, bỏ qua tài khoản đang nghỉ;
  *   tài khoản bị checkpoint / chặn / đăng xuất thì cho nghỉ và chuyển việc sang tài khoản khác.
  */
-export const POOL_PLATFORMS = ["facebook", "threads", "instagram"];
+export const POOL_PLATFORMS = ["facebook"];
 export const ROLE_LABEL = { both: "Đọc + làm", read: "Chỉ đọc (radar)", act: "Chỉ làm (đăng, trả lời)" };
 const REST_MS = 24 * 3600_000;
 
@@ -17,7 +17,6 @@ export const roleOf = (a) => (a?.role === "read" || a?.role === "act" ? a.role :
 
 export function loggedIn(a) {
   if (!a?.cookies) return false;
-  if (a.platform === "threads" || a.platform === "instagram") return Boolean(a.cookies.sessionid);
   return Object.keys(a.cookies).length > 0;
 }
 
@@ -43,7 +42,7 @@ export function pickReader(platform, preferredId = "") {
 
 const VERIFY_RE = /checkpoint|xác thực danh tính|xác minh|confirm your identity|bị khóa|locked/i;
 const BLOCK_RE = /tạm thời bị chặn|bị chặn|temporarily blocked|you can't use this feature|bạn không thể dùng tính năng|giới hạn tần suất|rate limit|spam/i;
-const LOGOUT_RE = /phiên đăng nhập đã hết|phiên (instagram|threads) đã hết|cần cập nhật cookie|yêu cầu đăng nhập|logged out|session expired/i;
+const LOGOUT_RE = /phiên đăng nhập đã hết|cần cập nhật cookie|yêu cầu đăng nhập|logged out|session expired/i;
 
 /** Ghi nhận lỗi khi đọc. Trả về true nếu tài khoản phải nghỉ (nên thử tài khoản khác). */
 export function noteReadFailure(acc, err) {
@@ -76,7 +75,7 @@ export async function withReader(platform, preferredId, fn, { anonymous = false,
   const order = [...list.filter((a) => a.id === preferredId), ...list.filter((a) => a.id !== preferredId)].slice(0, 3);
   if (!order.length) {
     if (anonymous) return fn(null);
-    const name = { facebook: "Facebook", threads: "Threads", instagram: "Instagram" }[platform] || platform;
+    const name = { facebook: "Facebook" }[platform] || platform;
     const all = getDb().accounts.filter((a) => a.platform === platform);
     throw new Error(all.length
       ? `không còn tài khoản ${name} nào đọc được — tài khoản đang nghỉ, bị đăng xuất hoặc đặt "Chỉ làm" (xem mục Tài khoản)`
@@ -133,8 +132,6 @@ export function migratePool() {
   const free = (x) => { if (x && x.accountId) { x.accountId = ""; n++; } };
   for (const s of d.cover?.sources || []) free(s);
   for (const t of d.market?.topics || []) free(t);
-  for (const s of d.threadsRadar?.sources || []) free(s);
-  for (const s of d.igRadar?.sources || []) free(s);
   d.settings.poolMigrated = nowIso();
   saveDb();
   return n;

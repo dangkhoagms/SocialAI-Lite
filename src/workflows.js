@@ -3,7 +3,7 @@
  *
  * Bản đầu (2026-12-07) chỉ có hai kiểu kích hoạt và bốn kiểu bước:
  *   Kích hoạt:  schedule (giờ VN cố định, chọn thứ trong tuần)
- *               message  (tin mới vào Hộp thư: Zalo / Telegram / Messenger / bình luận Page),
+ *               message  (tin mới vào Hộp thư: Zalo / Messenger / bình luận Page),
  *                        lọc thêm được trong/ngoài giờ làm việc và khách mới/khách quen
  *               rival    (đối thủ vừa quét có bài mới — bài lưu ở MongoDB rival_posts)
  *               metric   (điểm sức khoẻ Page tụt dưới ngưỡng hoặc giảm X điểm, kiểm tối đa 1 lần/giờ)
@@ -14,7 +14,7 @@
  *               ai_post    AI viết bài Fanpage → nằm ở Chờ duyệt, KHÔNG tự đăng
  *               ai_summary AI tóm tắt tin nhắn trong N giờ qua (bản tin buổi sáng)
  *               unreplied  liệt kê tin riêng của khách chưa trả lời quá N giờ
- *               notify     gửi kết quả tới một cuộc trò chuyện CỦA BẠN (Zalo/Telegram) hoặc chỉ lưu trong app
+ *               notify     gửi kết quả tới một cuộc trò chuyện CỦA BẠN (Zalo) hoặc chỉ lưu trong app
  *
  * Nguyên tắc:
  *   • Không bước nào tự gửi tin cho khách hay tự đăng bài: mọi thứ ra ngoài đi qua Chờ duyệt.
@@ -35,7 +35,7 @@ const SCHEDULE_GRACE_MS = 30 * 60_000;
 const MAX_SUMMARY_MSGS = 400;
 const MAX_GROUPS = 10;
 const MAX_TEAM = 30;
-/** Giãn cách giữa hai tin gửi team, để Zalo/Telegram không coi là nhắn hàng loạt. */
+/** Giãn cách giữa hai tin gửi team, để Zalo không coi là nhắn hàng loạt. */
 const TEAM_GAP_MS = [3000, 7000];
 
 /** Nhận ID nhóm, hoặc link facebook.com/groups/<id|tên>; trả phần định danh nhóm. */
@@ -62,7 +62,7 @@ export const STEPS = {
   notify: "Gửi thông báo cho bạn",
   team_message: "Gửi tin cho team",
 };
-export const PLATFORMS = { zalo: "Zalo", telegram: "Telegram", facebook: "Facebook / Fanpage" };
+export const PLATFORMS = { zalo: "Zalo", facebook: "Facebook / Fanpage" };
 /** Bước chỉ chạy được trên một nền tảng. */
 const STEP_PLATFORM = { ai_post: "facebook", fb_groups: "facebook", page_advice: "facebook" };
 /** Điều kiện của kích hoạt "Khi có tin mới". */
@@ -78,7 +78,7 @@ function guessPlatform(w) {
   const step = (w.steps || []).find((s) => STEP_PLATFORM[s.type]);
   if (step) return STEP_PLATFORM[step.type];
   const all = [...(w.trigger?.platforms || []), ...(w.steps || []).flatMap((s) => s.platforms || [])];
-  return ["zalo", "telegram", "facebook"].find((p) => all.includes(p)) || "zalo";
+  return ["zalo", "facebook"].find((p) => all.includes(p)) || "zalo";
 }
 
 export const SCOPES = { private: "Tin riêng", group: "Tin trong nhóm", comment: "Bình luận" };
@@ -240,7 +240,7 @@ function normStep(s = {}, trigger, platform) {
     return { type: "fb_groups", accountId, groups, keywords, product: String(s.product || "").trim().slice(0, 300), minScore: Math.min(100, Math.max(0, Math.trunc(Number(s.minScore ?? 60)))), postsPerGroup: Math.min(40, Math.max(5, Math.trunc(Number(s.postsPerGroup) || 20))) };
   }
   if (s.type === "team_message") {
-    if (!["zalo", "telegram"].includes(platform)) throw new Error("bước gửi tin cho team chỉ dùng được khi nền tảng chạy là Zalo hoặc Telegram");
+    if (!["zalo"].includes(platform)) throw new Error("bước gửi tin cho team chỉ dùng được khi nền tảng chạy là Zalo");
     const seen = new Set();
     const targets = (Array.isArray(s.targets) ? s.targets : []).map((t) => ({ platform: t.platform, accountId: String(t.accountId || ""), threadId: String(t.threadId || ""), threadType: Number(t.threadType) || 0, label: String(t.label || "").slice(0, 120) }))
       .filter((t) => t.accountId && t.threadId && !seen.has(`${t.accountId}|${t.threadId}`) && seen.add(`${t.accountId}|${t.threadId}`));
@@ -272,7 +272,7 @@ function normStep(s = {}, trigger, platform) {
     ? { kind: "chat", platform: s.target.platform, accountId: String(s.target.accountId || ""), threadId: String(s.target.threadId || ""), threadType: Number(s.target.threadType) || 0, label: String(s.target.label || "").slice(0, 120) }
     : { kind: "app" };
   if (target.kind === "chat") {
-    if (!["zalo", "telegram"].includes(target.platform)) throw new Error("thông báo chỉ gửi được qua Zalo hoặc Telegram");
+    if (!["zalo"].includes(target.platform)) throw new Error("thông báo chỉ gửi được qua Zalo");
     if (!target.accountId || !target.threadId) throw new Error("chọn cuộc trò chuyện nhận thông báo");
   }
   const text = String(s.text || "").trim().slice(0, 2000);
@@ -283,7 +283,7 @@ function normalize(input = {}, prev = null) {
   const name = String(input.name ?? prev?.name ?? "").trim().slice(0, 120);
   if (!name) throw new Error("đặt tên cho workflow");
   const platform = String(input.platform ?? prev?.platform ?? "");
-  if (!(platform in PLATFORMS)) throw new Error("chọn nền tảng chạy cho workflow (Facebook, Zalo hoặc Telegram)");
+  if (!(platform in PLATFORMS)) throw new Error("chọn nền tảng chạy cho workflow (Facebook, Zalo)");
   if (isSale) {
     const A = allowed();
     if (!(platform in A.platforms)) throw new Error("bản này chỉ chạy workflow trên Facebook hoặc Zalo");
@@ -353,16 +353,16 @@ export function listRuns({ wfId = "", limit = 50 } = {}) {
 export const TEMPLATES = [
   {
     id: "hoi-gia",
-    platforms: ["zalo", "telegram", "facebook"],
+    platforms: ["zalo", "facebook"],
     name: "Khách hỏi giá → AI soạn trả lời, báo cho bạn",
     desc: "Tin riêng hoặc bình luận có chữ giá, bao nhiêu, ship… AI soạn câu trả lời vào Chờ duyệt và báo bạn biết.",
     group: "Bán hàng",
-    trigger: { type: "message", platforms: ["zalo", "telegram", "facebook"], scopes: ["private", "comment"], keywords: ["giá", "bao nhiêu", "báo giá", "ship", "còn hàng", "size"] },
+    trigger: { type: "message", platforms: ["zalo", "facebook"], scopes: ["private", "comment"], keywords: ["giá", "bao nhiêu", "báo giá", "ship", "còn hàng", "size"] },
     steps: [{ type: "ai_reply" }, { type: "notify", target: { kind: "app" }, text: "Khách {{author}} ({{platformLabel}}) hỏi: {{text}}\nAI đã soạn trả lời, vào Chờ duyệt để gửi." }],
   },
   {
     id: "tu-tra-loi",
-    platforms: ["zalo", "telegram", "facebook"],
+    platforms: ["zalo", "facebook"],
     name: "Tự trả lời khách nhắn tới",
     desc: "Khách nhắn tin riêng hoặc bình luận có chữ giá, còn hàng, ship… AI tự trả lời ngay. Chỉ tự gửi khi chế độ chung là AI tự làm, tối đa 3 tin/người/ngày.",
     group: "Bán hàng",
@@ -371,7 +371,7 @@ export const TEMPLATES = [
   },
   {
     id: "nhan-team-sang",
-    platforms: ["zalo", "telegram"],
+    platforms: ["zalo"],
     name: "Nhắn team 8h sáng",
     desc: "8h sáng thứ 2–6 tự gửi tin cho các thành viên hoặc nhóm team bạn chọn: lời chào và việc cần làm trong ngày. Gửi lần lượt, cách nhau vài giây.",
     group: "Văn phòng",
@@ -381,21 +381,21 @@ export const TEMPLATES = [
   },
   {
     id: "ban-tin-sang",
-    platforms: ["zalo", "telegram"],
+    platforms: ["zalo"],
     name: "Bản tin 8h sáng",
-    desc: "AI đọc tin Zalo/Telegram từ tối qua, tóm tắt việc giao cho bạn, ai nhắc tên bạn, việc gấp.",
+    desc: "AI đọc tin Zalo từ tối qua, tóm tắt việc giao cho bạn, ai nhắc tên bạn, việc gấp.",
     group: "Văn phòng",
     trigger: { type: "schedule", times: ["08:00"], days: [1, 2, 3, 4, 5, 6] },
-    steps: [{ type: "ai_summary", platforms: ["zalo", "telegram"], hours: 14 }, { type: "notify", target: { kind: "app" }, text: "Bản tin sáng:\n{{summary}}" }],
+    steps: [{ type: "ai_summary", platforms: ["zalo"], hours: 14 }, { type: "notify", target: { kind: "app" }, text: "Bản tin sáng:\n{{summary}}" }],
   },
   {
     id: "nhac-tra-loi",
-    platforms: ["zalo", "telegram", "facebook"],
+    platforms: ["zalo", "facebook"],
     name: "Nhắc tin chưa trả lời",
     desc: "10h, 14h, 17h: liệt kê tin riêng của khách/sếp đã chờ quá 2 giờ mà bạn chưa trả lời.",
     group: "Văn phòng",
     trigger: { type: "schedule", times: ["10:00", "14:00", "17:00"], days: [1, 2, 3, 4, 5, 6] },
-    steps: [{ type: "unreplied", platforms: ["zalo", "telegram", "facebook"], hours: 2 }, { type: "notify", target: { kind: "app" }, text: "{{summary}}" }],
+    steps: [{ type: "unreplied", platforms: ["zalo", "facebook"], hours: 2 }, { type: "notify", target: { kind: "app" }, text: "{{summary}}" }],
   },
   {
     id: "bai-moi-sang",
@@ -422,7 +422,7 @@ export const TEMPLATES = [
   },
   {
     id: "bao-cao-cuoi-ngay",
-    platforms: ["zalo", "telegram", "facebook"],
+    platforms: ["zalo", "facebook"],
     name: "Báo cáo cuối ngày",
     desc: "17h30 thứ 2–6: AI tóm tắt việc trong ngày từ tin nhắn (đã xong, còn tồn, việc gấp) và liệt kê tin khách còn chờ trả lời.",
     group: "Văn phòng",
@@ -435,7 +435,7 @@ export const TEMPLATES = [
   },
   {
     id: "ngoai-gio",
-    platforms: ["zalo", "telegram", "facebook"],
+    platforms: ["zalo", "facebook"],
     name: "Trả lời ngoài giờ",
     desc: "Khách nhắn tin riêng ngoài giờ làm việc (trước 8h, sau 17h30, Chủ nhật) thì tự gửi một câu báo đã nhận tin. Mỗi người tối đa 1 tin/ngày. Chỉ tự gửi khi chế độ chung là AI tự làm.",
     group: "Bán hàng",
@@ -447,7 +447,7 @@ export const TEMPLATES = [
   },
   {
     id: "bat-viec",
-    platforms: ["zalo", "telegram"],
+    platforms: ["zalo"],
     name: "Bắt việc từ tin nhắn",
     desc: "8h, 12h, 17h: AI đọc tin 6 giờ qua, rút việc được giao kèm hạn, lưu vào danh sách Việc bắt từ tin nhắn rồi nhắc các việc tới hạn trong 24 giờ.",
     group: "Văn phòng",
@@ -456,13 +456,13 @@ export const TEMPLATES = [
   },
   {
     id: "doi-thu-bai-moi",
-    platforms: ["zalo", "telegram", "facebook"],
+    platforms: ["zalo", "facebook"],
     name: "Đối thủ có bài mới → tóm tắt gửi bạn",
     desc: "Mỗi khi app quét đối thủ (mục Đối thủ, bật tự quét mỗi ngày) và thấy bài mới, AI tóm tắt họ đang đẩy gì, bài nào ăn khách, bạn nên làm gì, rồi gửi cho bạn.",
     group: "Marketing",
     trigger: { type: "rival", rivalIds: [], minPosts: 1 },
     steps: [{ type: "rival_digest", rivalIds: [], hours: 24 }, { type: "notify", target: { kind: "app" }, text: "Đối thủ {{rivalName}} có {{added}} bài mới:\n{{summary}}" }],
-    needs: "Cần có đối thủ ở mục Đối thủ. Nên chọn Zalo/Telegram của bạn để nhận tin.",
+    needs: "Cần có đối thủ ở mục Đối thủ. Nên chọn Zalo của bạn để nhận tin.",
   },
   {
     id: "page-tut-diem",
@@ -689,7 +689,7 @@ async function stepSummary(step, ctx, now) {
   if (!msgs.length) return { summary: `Không có tin nhắn nào trong ${step.hours} giờ qua.`, note: "không có tin" };
   const lines = msgs.map((m) => `[${m.platform}${Number(m.threadType) === 1 ? ` · nhóm ${m.chatTitle || m.threadName || m.threadId}` : ""}] ${m.fromMe ? "Tôi" : m.author || "?"}: ${String(m.text).replace(/\s+/g, " ").slice(0, 300)}`);
   const summary = await _deps.aiText(
-    "Bạn là trợ lý văn phòng. Đọc tin nhắn Zalo/Telegram/Facebook của chủ tài khoản và viết bản tin ngắn bằng tiếng Việt, gồm các mục: (1) Việc được giao cho tôi hoặc cần tôi làm, kèm hạn nếu có; (2) Ai nhắc tới tôi hoặc hỏi tôi mà chưa được trả lời; (3) Việc gấp; (4) Tóm tắt từng nhóm 1–2 dòng. Bỏ mục nào không có. Không bịa nội dung không có trong tin. Gạch đầu dòng, ngắn gọn." + (step.focus ? `\nChú ý thêm: ${step.focus}` : ""),
+    "Bạn là trợ lý văn phòng. Đọc tin nhắn Zalo/Facebook của chủ tài khoản và viết bản tin ngắn bằng tiếng Việt, gồm các mục: (1) Việc được giao cho tôi hoặc cần tôi làm, kèm hạn nếu có; (2) Ai nhắc tới tôi hoặc hỏi tôi mà chưa được trả lời; (3) Việc gấp; (4) Tóm tắt từng nhóm 1–2 dòng. Bỏ mục nào không có. Không bịa nội dung không có trong tin. Gạch đầu dòng, ngắn gọn." + (step.focus ? `\nChú ý thêm: ${step.focus}` : ""),
     lines.join("\n"),
   );
   return { summary: summary || "AI không trả về nội dung.", note: `${msgs.length} tin` };
@@ -906,7 +906,7 @@ async function stepTeam(step, ctx) {
   const write = async (name) => {
     if (step.mode === "text") return fill(step.text, { ...ctx, name }).trim();
     return String(await _deps.aiText(
-      "Bạn viết tin nhắn công việc ngắn gọn bằng tiếng Việt, giọng thân thiện, lịch sự, gửi cho thành viên trong team qua Zalo/Telegram. Không bịa số liệu, lịch họp hay việc không có trong yêu cầu. Chỉ trả về nội dung tin.",
+      "Bạn viết tin nhắn công việc ngắn gọn bằng tiếng Việt, giọng thân thiện, lịch sự, gửi cho thành viên trong team qua Zalo. Không bịa số liệu, lịch họp hay việc không có trong yêu cầu. Chỉ trả về nội dung tin.",
       `Yêu cầu: ${fill(step.text, { ...ctx, name })}\nHôm nay: ${ctx.time}${name && !step.sameForAll ? `\nGửi cho: ${name}` : ""}${ctx.summary ? `\nThông tin từ bước trước:\n${ctx.summary}` : ""}`,
     ) || "").trim();
   };
@@ -1030,12 +1030,12 @@ export async function executeRun(runId) {
   return { ok: true, result: { runId } };
 }
 
-/** Cuộc trò chuyện Zalo/Telegram có thể nhận thông báo (lấy từ Hộp thư). */
+/** Cuộc trò chuyện Zalo có thể nhận thông báo (lấy từ Hộp thư). */
 export function notifyTargets() {
   const d = db();
   const seen = new Map();
   for (const it of d.inbox || []) {
-    if (!["zalo", "telegram"].includes(it.platform) || !it.threadId) continue;
+    if (!["zalo"].includes(it.platform) || !it.threadId) continue;
     const k = `${it.accountId}|${it.threadId}`;
     if (seen.has(k)) continue;
     const acc = (d.accounts || []).find((a) => a.id === it.accountId);
@@ -1050,7 +1050,7 @@ export function notifyTargets() {
 const SCHEMA_HINT = `Cấu trúc JSON một workflow:
 {
   "name": "tên ngắn tiếng Việt",
-  "platform": "facebook" | "zalo" | "telegram",
+  "platform": "facebook" | "zalo",
   "trigger": một trong
      {"type":"schedule","times":["HH:MM",...],"days":[0-6]}   (0=CN,1=T2,...,6=T7; giờ Việt Nam)
      {"type":"message","scopes":["private"|"group"|"comment"],"keywords":["từ khoá",...],"who":"any"|"new"|"known","hoursMode":"any"|"in"|"out","work":{"from":"08:00","to":"17:30","days":[1,2,3,4,5,6]}}   (tin mới vào Hộp thư của nền tảng đó; keywords rỗng = mọi tin; who: khách mới lần đầu nhắn / khách quen; hoursMode: chỉ trong hoặc ngoài giờ làm việc "work")
@@ -1063,7 +1063,7 @@ const SCHEMA_HINT = `Cấu trúc JSON một workflow:
      {"type":"ai_summary","hours":1-72,"focus":"điều cần chú ý"}   AI tóm tắt tin nhắn N giờ qua
      {"type":"unreplied","hours":1-72}   liệt kê tin riêng của khách chưa trả lời quá N giờ
      {"type":"fb_groups","accountId":"id tài khoản","groups":["id group"],"keywords":["cần mua",...],"product":"sản phẩm","minScore":0-100,"postsPerGroup":5-40}   chỉ platform facebook: tìm khách trong group Facebook, tối đa 10 group
-     {"type":"team_message","targets":["mã cuộc trò chuyện",...],"mode":"text"|"ai","text":"nội dung (text, chèn được {{name}}) hoặc yêu cầu để AI viết (ai)","sameForAll":true}   chỉ platform zalo/telegram: gửi tin cho các thành viên/nhóm team mà người dùng chọn
+     {"type":"team_message","targets":["mã cuộc trò chuyện",...],"mode":"text"|"ai","text":"nội dung (text, chèn được {{name}}) hoặc yêu cầu để AI viết (ai)","sameForAll":true}   chỉ platform zalo: gửi tin cho các thành viên/nhóm team mà người dùng chọn
      {"type":"extract_tasks","hours":1-72}   AI rút việc được giao + hạn từ tin nhắn N giờ qua, lưu vào danh sách việc
      {"type":"due_tasks","hours":1-168}   liệt kê việc đã bắt sắp tới hạn trong N giờ tới (kèm việc quá hạn)
      {"type":"rival_digest","rivalIds":["id đối thủ"],"hours":1-168}   AI tóm tắt bài mới của đối thủ (rỗng = đối thủ vừa kích hoạt)

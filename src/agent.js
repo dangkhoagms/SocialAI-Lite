@@ -15,7 +15,6 @@ import * as marketing from "./marketing.js";
 import * as accountsApi from "./accounts.js";
 import { runOp } from "./runner.js";
 import * as chamSoc from "./cham-soc.js";
-import * as tiktok from "./tiktok.js";
 
 /**
  * Autonomous agent. The RevidAPI chat endpoint has no native tool calling, so
@@ -405,137 +404,7 @@ const TOOLS = {
       });
     },
   },
-  // ── TikTok: kênh thứ ba, có op chạy được từ server và op cần Chrome ──
-  tiktok_ops: {
-    desc: "Liệt kê 24 thao tác TikTok: cái nào chạy được ngay từ server (đọc hồ sơ, số liệu, chi tiết video) và cái nào bắt buộc phải qua Chrome đang đăng nhập (đăng video, thả tim, theo dõi, nhắn tin). Gọi trước khi làm bất cứ việc TikTok nào.",
-    args: '{"only":"all|runnable|browser"}',
-    async run({ only = "all" } = {}) {
-      // Đọc qua getOp() của ops.js — nơi tính referenceOnly/captureNeeded.
-      // Đọc thẳng tiktok.OPERATIONS thì cờ đó không có và op nào cũng "runnable"
-      // (đã từng sai: 24/24, trong khi thực tế chỉ 7 op gọi được từ server).
-      const { getOp } = await import("./ops.js");
-      const d = getDb();
-      const list = tiktok.OPERATION_IDS.map((oid) => {
-        const o = getOp("tiktok", oid, { customOps: d.customOps }) || {};
-        return {
-          opId: oid,
-          label: o.label || "",
-          category: o.category || "",
-          runnable: !o.referenceOnly && !o.captureNeeded,
-          transport: o.transport || "http",
-          reason: o.referenceReason || "",
-        };
-      });
-      const runnable = list.filter((o) => o.runnable);
-      const browser = list.filter((o) => !o.runnable);
-      const pick = only === "runnable" ? runnable : only === "browser" ? browser : list;
-      return {
-        total: list.length,
-        runnableCount: runnable.length,
-        browserCount: browser.length,
-        note: "op 'browser' phải chạy qua extension trong Chrome đang đăng nhập TikTok; gọi sai sẽ báo lỗi chứ không âm thầm thất bại.",
-        ops: pick,
-      };
-    },
-  },
-  tiktok_check: {
-    desc: "Kiểm tra một tài khoản TikTok còn đăng nhập được không (đọc passport account/info). Dùng trước khi lên kế hoạch đăng bài để không tốn công vô ích.",
-    args: '{"accountId":"tiktok:..."}',
-    async run({ accountId } = {}) {
-      const id = accountId || firstAccountOf("tiktok");
-      if (!id) throw new Error("không có tài khoản TikTok nào trong app");
-      const rec = await runOp({ accountId: id, opId: "account.check", params: {}, source: "agent" });
-      const body = bodyOf(rec);
-      const alive = rec.ok ? tiktok.isValidSession(body) : false;
-      return {
-        accountId: id,
-        ok: rec.ok,
-        alive,
-        userId: body ? userIdOf(body) : null,
-        message: rec.ok
-          ? (alive ? "Phiên còn sống, đăng nhập được." : "Gọi được nhưng KHÔNG thấy user_id — nhiều khả năng đã hết phiên, cần đăng nhập lại.")
-          : rec.error,
-      };
-    },
-  },
-  tiktok_profile: {
-    desc: "Đọc hồ sơ công khai một kênh TikTok (tên, số người theo dõi, tổng tim, số video) từ trang @handle. Không cần chữ ký, chạy được từ server. Dùng để nghiên cứu đối thủ.",
-    args: '{"handle":"@ten","accountId":"(tuỳ chọn) tiktok:..."}',
-    async run({ handle, accountId } = {}) {
-      if (!handle) throw new Error("thiếu handle (ví dụ @tiktok)");
-      const h = tiktok.normHandle(handle);
-      const id = accountId || firstAccountOf("tiktok");
-      if (!id) throw new Error("cần ít nhất một tài khoản TikTok trong app để chạy");
-      const rec = await runOp({ accountId: id, opId: "account.profile", params: { handle: h }, source: "agent" });
-      if (!rec.ok) return { handle: "@" + h, ok: false, error: rec.error, status: rec.status };
-      // Thân là HTML trang hồ sơ → bóc bằng parseProfileHtml của src/tiktok.js.
-      const parsed = tiktok.parseProfileHtml(bodyOf(rec));
-      return {
-        handle: "@" + h,
-        ok: !!parsed.ok,
-        url: tiktok.profileUrl(h),
-        profile: parsed.profile || null,
-        error: parsed.ok ? null : parsed.error || "Không bóc được hồ sơ từ HTML (có thể TikTok trả trang xác minh).",
-      };
-    },
-  },
-  tiktok_video: {
-    desc: "Đọc chi tiết một video TikTok công khai (mô tả, số tim, số bình luận, tác giả) từ link hoặc id. Chạy được từ server, không cần chữ ký.",
-    args: '{"username":"@ten","videoId":"7123...","accountId":"(tuỳ chọn)"}',
-    async run({ username, videoId, accountId } = {}) {
-      if (!username || !videoId) throw new Error("cần username và videoId");
-      const u = tiktok.normHandle(username);
-      const id = accountId || firstAccountOf("tiktok");
-      if (!id) throw new Error("cần ít nhất một tài khoản TikTok trong app để chạy");
-      const rec = await runOp({ accountId: id, opId: "video.detail", params: { username: u, videoId }, source: "agent" });
-      if (!rec.ok) return { ok: false, error: rec.error, status: rec.status, url: tiktok.videoUrl(u, videoId) };
-      return { ok: true, url: tiktok.videoUrl(u, videoId), video: jsonOf(rec) ?? bodyOf(rec).slice(0, 2000) };
-    },
-  },
-  tiktok_oembed: {
-    desc: "Lấy thông tin công khai của một video TikTok qua oembed (không cần cookie, không cần tài khoản). Dùng để xác nhận link còn sống trước khi đăng lại.",
-    args: '{"url":"https://www.tiktok.com/@ten/video/7123..."}',
-    async run({ url } = {}, run = {}) {
-      if (!url) throw new Error("thiếu url video");
-      const accounts = getDb().accounts.filter((a) => a.platform === "tiktok");
-      // oembed không cần cookie, nhưng runOp cần account để ghi lịch sử.
-      const tmp = accounts[0];
-      if (!tmp) {
-        const r = await fetch(`https://www.tiktok.com/oembed?url=${encodeURIComponent(url)}`, { signal: AbortSignal.timeout(20_000) });
-        if (!r.ok) throw new Error(`oembed lỗi ${r.status}`);
-        return { ok: true, source: "gọi trực tiếp (chưa có tài khoản TikTok)", data: await r.json() };
-      }
-      const rec = await runOp({ accountId: tmp.id, opId: "video.oembed", params: { url }, source: "agent" });
-      return { ok: rec.ok, error: rec.error || null, data: jsonOf(rec) ?? bodyOf(rec).slice(0, 2000) };
-    },
-  },
 };
-
-/** Tài khoản đầu tiên của một kênh — tiện cho tool chỉ cần "một cái để chạy". */
-function firstAccountOf(platform) {
-  return (getDb().accounts || []).find((a) => a.platform === platform)?.id || null;
-}
-
-/**
- * Thân phản hồi của runOp: `rec.response.body` là CHUỖI (đã cắt 50k).
- * Trước đây các tool đọc rec.body/rec.data nên luôn nhận {} — sai im lặng.
- */
-function bodyOf(rec) {
-  return rec?.response?.body ?? "";
-}
-
-/** Thân phản hồi đã parse JSON, hoặc null nếu không phải JSON. */
-function jsonOf(rec) {
-  try { return JSON.parse(bodyOf(rec)); } catch { return null; }
-}
-
-/** Bóc user_id từ phản hồi passport của TikTok (có thể là chuỗi JSON gốc). */
-function userIdOf(body) {
-  try {
-    if (typeof body === "string") return JSON.parse(body)?.data?.user_id ?? null;
-    return body?.data?.user_id ?? body?.user_id ?? null;
-  } catch { return null; }
-}
 
 function systemPrompt() {
   const s = agentSettings();

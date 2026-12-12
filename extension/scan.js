@@ -825,7 +825,6 @@
     const host = location.hostname;
     let platform = null;
     if (host.includes("facebook.com")) platform = "facebook";
-    else if (host.includes("tiktok.com")) platform = "tiktok";
     else if (host.includes("zalo.me")) platform = "zalo";
 
     const groupMatch = url.match(/facebook\.com\/groups\/(\d+|[A-Za-z0-9._-]+)/);

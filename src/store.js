@@ -66,7 +66,7 @@ function dropDryRun() {
  *  "tài khoản đã bị xoá" mãi. Nối id cũ sang tài khoản cùng nền tảng khi chỉ có đúng một. */
 const LINKED = ["campaigns", "posts", "engagements", "inbox", "inboxState", "actionLog", "cover", "market", "radars", "leads", "groupScans", "joinQa", "jobs", "approvals"];
 /** Mã người dùng thật của tài khoản — để nhận ra cùng một người khi đăng nhập lại. */
-const UID_KEY = { facebook: "c_user", tiktok: "uid_tt", threads: "ds_user_id", instagram: "ds_user_id" };
+const UID_KEY = { facebook: "c_user" };
 export function accountUid(a) {
   if (a?.platform === "zalo") return String(a.extra?.imei || "");
   const k = UID_KEY[a?.platform];

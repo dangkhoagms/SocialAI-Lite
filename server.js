@@ -2,7 +2,7 @@ import "./src/network-policy.js";
 import http from "node:http";
 import net from "node:net";
 import { handleRequest } from "./src/app.js";
-import { getDb, flushDb, log } from "./src/store.js";
+import { getDb, flushDb, log, DATA_DIR } from "./src/store.js";
 import { boot, shutdown, status } from "./src/boot.js";
 import { apiKey } from "./src/claude-api.js";
 
@@ -54,7 +54,7 @@ if (!bootResult.ok) {
 
 const server = http.createServer(handleRequest);
 server.listen(PORT, HOST, () => {
-  console.log(`SocialAI → http://${HOST}:${PORT}  (dữ liệu: ${process.cwd()}/data)`);
+  console.log(`SocialAI → http://${HOST}:${PORT}  (dữ liệu: ${DATA_DIR})`);
   const st = status();
   const on = Object.values(st.parts || {}).filter((v) => v === "ok").length;
   console.log(`Tác vụ nền: ${on}/${Object.values(st.parts || {}).filter((v) => v !== "tắt (bản sale)").length} bộ đang chạy`);

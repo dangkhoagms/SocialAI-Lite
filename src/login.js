@@ -30,10 +30,7 @@ const POLL_MS = 1500;
  */
 const CORE_COOKIES = {
   facebook: ["c_user", "xs"],
-  tiktok: ["sessionid"],
   zalo: ["zpsid"],
-  threads: ["sessionid"],
-  instagram: ["sessionid"],
 };
 
 function coreCookiesFor(platform) {

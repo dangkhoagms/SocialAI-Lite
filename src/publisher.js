@@ -2,7 +2,7 @@ import { getDb, saveDb, log } from "./store.js";
 import { addActivity, asActor } from "./activity.js";
 import { nowIso } from "./util.js";
 import * as tasks from "./tasks.js";
-import { createPost as browserPost, createReel, createStory, createComment, createThreadsPost, jitter } from "./browser.js";
+import { createPost as browserPost, createReel, createStory, createComment, jitter } from "./browser.js";
 import { checkAccount, recordAction, noteFailure } from "./guard.js";
 
 /**
@@ -26,7 +26,6 @@ function headless() {
 async function publishTarget(post, t) {
   const account = getDb().accounts.find((a) => a.id === t.accountId);
   if (!account) throw new Error("tài khoản đã bị xoá");
-  if (account.platform === "threads" || t.type === "threads") return publishThreads(post, t, account);
   if (account.platform !== "facebook") throw new Error(`chưa hỗ trợ đăng lên ${account.platform}`);
   // Hạn mức an toàn dùng chung với chiến dịch / chăm khách / trợ lý AI.
   // Kiểm tra TRƯỚC khi mở trình duyệt để không tốn một phiên vô ích.
@@ -37,7 +36,6 @@ async function publishTarget(post, t) {
     if (post.kind === "comment") {
       r = await createComment(account, post.postUrl, { text: post.content, actAs: t.type === "page" ? t.targetId : "", headless: headless() });
     } else {
-      if (t.type === "instagram") throw new Error("chưa hỗ trợ Instagram");
       const where = { type: t.type, targetId: t.targetId };
       if (post.format === "reel") r = await createReel(account, where, { text: post.content, media: post.media, headless: headless() });
       else if (post.format === "story") r = await createStory(account, where, { text: post.content, media: post.media, headless: headless() });
@@ -55,22 +53,6 @@ async function publishTarget(post, t) {
   } else {
     addActivity({ type: kind, status: "pending", accountId: account.id, url: post.postUrl, target: t.targetName || t.groupName || t.type, text: post.content, note: "Bài đã gửi, đang chờ admin nhóm duyệt" });
   }
-  return r;
-}
-
-/** Threads: cùng hạn mức an toàn + Lịch sử hoạt động như bài Facebook. */
-async function publishThreads(post, t, account) {
-  if (account.platform !== "threads") throw new Error("bài Threads phải chọn tài khoản Threads");
-  checkAccount(account.id);
-  let r;
-  try {
-    r = await createThreadsPost(account, { text: post.content, media: post.media, headless: headless() });
-  } catch (err) {
-    addActivity({ type: "post", status: "failed", accountId: account.id, target: "Threads", text: post.content, error: err.message });
-    noteFailure(account.id, err);
-    throw err;
-  }
-  recordAction(account.id, r?.url || `threads:${account.id}`, { kind: "post", log: { type: "post", target: "Threads", text: post.content, ...(post.source && post.source !== "user" ? { by: "ai", note: `Nguồn: ${post.source === "cover" ? "Radar Threads" : post.source}` } : {}) } });
   return r;
 }
 

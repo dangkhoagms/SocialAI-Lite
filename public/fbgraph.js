@@ -4,7 +4,7 @@ const { $, api, esc, toast } = window.__app;
 
 let sub = "connect";
 // Mục đã bỏ khỏi menu (Kho truyện video, Truyện dài kỳ, Nick cá nhân): link cũ mở về Kết nối.
-const HIDDEN_SUBS = new Set(["bank", "story", "personal"]);
+const HIDDEN_SUBS = new Set(["story", "personal"]);
 let S = null;
 let insPage = "";
 const TZ = "Asia/Ho_Chi_Minh";
@@ -400,17 +400,13 @@ async function viewGrowth() {
 /* ------------------------------- Truyện dài kỳ ------------------------------- */
 const SST = { draft: "Bản nháp", running: "Đang chạy", paused: "Tạm dừng", done: "Đã xong" };
 let SERIES = [];
-const YTS = { waiting: "YouTube: chờ duyệt", approved: "YouTube: sắp tải lên", "no-channel": "YouTube: chưa nối kênh", uploading: "YouTube: đang tải lên" };
 const VST = { queued: "chờ dựng video", rendering: "đang dựng video", ready: "video xong", failed: "dựng video lỗi" };
 function epVideo(s, e) {
   if (!e.video) return "";
-  const v = e.video, yl = e.yt?.long, ys = e.yt?.short;
-  const ytPill = yl ? (yl.status === "ok" ? `<a class="pill ok" href="${esc(yl.url)}" target="_blank" rel="noopener">YouTube ${yl.privacy === "private" ? "(hẹn giờ)" : ""}</a>` : yl.status === "failed" ? `<span class="pill bad" title="${esc(yl.error || "")}">YouTube lỗi</span>` : `<span class="pill info">YouTube: đang tải lên</span>`) : e.yt ? `<span class="pill">${esc(YTS[e.yt.status] || e.yt.status)}</span>` : "";
-  const sPill = ys?.status === "ok" ? `<a class="pill ok" href="${esc(ys.url)}" target="_blank" rel="noopener">Shorts</a>` : ys?.status === "failed" ? `<span class="pill bad" title="${esc(ys.error || "")}">Shorts lỗi</span>` : "";
+  const v = e.video;
   return `<div class="row fg-epv"><span class="pill ${v.status === "ready" ? "ok" : v.status === "failed" ? "bad" : "info"}" title="${esc(v.error)}">🎬 ${VST[v.status] || v.status}${v.duration ? ` · ${Math.round(v.duration / 60)} phút` : ""}</span>
     ${v.long ? `<a href="${esc(v.long)}" target="_blank" rel="noopener">xem video</a>` : ""}
-    ${v.short ? `<a href="${esc(v.short)}" download>tải bản TikTok</a> <button class="sm ghost" data-fg="st-tt" data-id="${s.id}" data-n="${e.n}">chép chú thích TikTok</button>` : ""}
-    ${ytPill} ${sPill}
+    ${v.short ? `<a href="${esc(v.short)}" download>tải bản dọc</a>` : ""}
     ${v.status === "ready" && !s.auto && !e.approved && !(e.yt?.long) ? `<button class="sm primary" data-fg="st-ok" data-id="${s.id}" data-n="${e.n}">Duyệt tập ${e.n}</button>` : ""}
     ${v.status === "failed" || (v.status === "ready" && !e.yt?.long) ? `<button class="sm ghost" data-fg="st-rr" data-id="${s.id}" data-n="${e.n}">Dựng lại</button>` : ""}</div>`;
 }
@@ -433,13 +429,13 @@ async function viewStory() {
     </div>
     <div class="row"><label class="fg-chk"><input type="checkbox" id="st-vote" checked> Độc giả bình chọn A/B cuối mỗi tập</label>
       <label class="fg-chk"><input type="checkbox" id="st-auto"> Tự đăng, không chờ duyệt</label></div>
-    <div class="row"><label class="fg-chk"><input type="checkbox" id="st-video" checked> 🎬 Làm video có giọng đọc: YouTube (video dài) + bản dọc cho TikTok/Shorts + Facebook (nếu chọn Page)</label></div>
-    <p class="muted">Video dựng ngay trên máy: giọng đọc tiếng Việt của macOS, phụ đề, nền tối và tiếng ù tự tạo (không dùng nhạc hay hình của ai). YouTube tự đăng qua API khi tập được duyệt. TikTok: app làm sẵn file dọc và chú thích, bạn tải về rồi tự đăng.</p>
+    <div class="row"><label class="fg-chk"><input type="checkbox" id="st-video" checked> 🎬 Làm video có giọng đọc (video dài + bản dọc), đăng lên Page đã chọn</label></div>
+    <p class="muted">Video dựng ngay trên máy: giọng đọc tiếng Việt của macOS, phụ đề, nền tối và tiếng ù tự tạo (không dùng nhạc hay hình của ai). Tập được duyệt thì video đăng lên Page.</p>
     <button class="primary" data-fg="st-create"><svg class="ico" aria-hidden="true"><use href="/icons.svg#i-spark"/></svg> Dựng truyện</button>
   </section>`;
   const card = (s) => `<section class="card za-card fg-brain ${s.status === "running" ? "on" : ""}">
     <div class="fg-brain-h"><b>📖 ${esc(s.title)}</b> <span class="pill ${s.status === "running" ? "ok" : ""}">${SST[s.status]}</span>
-      <span class="muted">${esc([s.page, s.video?.on ? "🎬 YouTube" + (s.video.shorts ? " + TikTok/Shorts" : "") : ""].filter(Boolean).join(" · "))} · ${s.eps.filter((e) => e.text).length}/${s.episodes} tập · ${s.perWeek} tập/tuần lúc ${s.hour}h${s.interactive ? " · có bình chọn" : ""}</span>
+      <span class="muted">${esc([s.page, s.video?.on ? "🎬 Video" + (s.video.shorts ? " + bản dọc" : "") : ""].filter(Boolean).join(" · "))} · ${s.eps.filter((e) => e.text).length}/${s.episodes} tập · ${s.perWeek} tập/tuần lúc ${s.hour}h${s.interactive ? " · có bình chọn" : ""}</span>
       ${s.status === "running" ? `<button class="sm" data-fg="st-pause" data-id="${s.id}">Tạm dừng</button>` : s.status !== "done" ? `<button class="sm primary" data-fg="st-start" data-id="${s.id}">Bắt đầu</button>` : ""}
       ${s.status !== "done" ? `<button class="sm" data-fg="st-write" data-id="${s.id}">Viết tập tiếp ngay</button>` : ""}
       <button class="sm ghost" data-fg="st-del" data-id="${s.id}">Xoá</button></div>
@@ -457,72 +453,10 @@ async function viewStory() {
     </div>
     <div class="row"><label class="fg-chk"><input type="checkbox" data-fg="st" data-id="${s.id}" name="interactive" ${s.interactive ? "checked" : ""}> Bình chọn A/B</label>
       <label class="fg-chk"><input type="checkbox" data-fg="st" data-id="${s.id}" name="auto" ${s.auto ? "checked" : ""}> Tự đăng, không chờ duyệt</label>
-      ${s.video?.on ? `<label class="fg-chk"><input type="checkbox" data-fg="st" data-id="${s.id}" name="v.shorts" ${s.video.shorts ? "checked" : ""}> Bản dọc TikTok/Shorts</label><label class="fg-chk"><input type="checkbox" data-fg="st" data-id="${s.id}" name="v.youtube" ${s.video.youtube ? "checked" : ""}> Đăng YouTube</label><label class="fg-chk"><input type="checkbox" data-fg="st" data-id="${s.id}" name="v.facebook" ${s.video.facebook ? "checked" : ""}> Đăng video lên Page</label>` : ""}</div>
+      ${s.video?.on ? `<label class="fg-chk"><input type="checkbox" data-fg="st" data-id="${s.id}" name="v.shorts" ${s.video.shorts ? "checked" : ""}> Bản dọc (Reels)</label><label class="fg-chk"><input type="checkbox" data-fg="st" data-id="${s.id}" name="v.facebook" ${s.video.facebook ? "checked" : ""}> Đăng video lên Page</label>` : ""}</div>
     ${s.log?.length ? `<details><summary>Nhật ký (${s.log.length})</summary><ul class="fg-log">${s.log.slice(0, 10).map((l) => `<li><span class="muted">${t(l.at)}</span> ${esc(l.text)}</li>`).join("")}</ul></details>` : ""}
   </section>`;
   return `${all.map(card).join("")}${form}`;
-}
-
-/* ------------------------------- Kho truyện video ------------------------------- */
-const BST = { writing: ["info", "Đang viết"], draft: ["", "Đã viết xong"], queued: ["info", "Chờ dựng video"], rendering: ["info", "Đang dựng video"], ready: ["warn", "Video xong, chờ duyệt"], scheduled: ["ok", "Đã lên lịch đăng"], published: ["ok", "Đã đăng xong"], failed: ["bad", "Lỗi"] };
-const PF = { youtube: "YouTube", facebook: "Facebook", tiktok: "TikTok" };
-const IST = { waiting: "chờ tới giờ tải lên", uploading: "đang tải lên", scheduled: "đã hẹn giờ", ok: "đã đăng", failed: "lỗi", manual: "bạn tự đăng", done: "đã đăng" };
-let BANK = null;
-async function viewBank() {
-  const b = BANK = await api("GET", "/api/storybank");
-  const st = b.settings;
-  const pages = S.pages.filter((p) => p.enabled);
-  const fmtName = (id) => b.formats.find((f) => f.id === id)?.name || id;
-  const dur = (sec) => sec >= 60 ? `${Math.round(sec / 60)} phút` : `${sec} giây`;
-  const groups = ["ready", "writing", "draft", "queued", "rendering", "failed", "scheduled", "published"];
-  const card = (x) => {
-    const [cls, label] = BST[x.status] || ["", x.status];
-    return `<section class="card za-card fg-bank-item">
-      <div class="fg-brain-h"><b>👻 ${esc(x.title)}</b> <span class="pill ${cls}">${label}${x.progress ? ` · ${esc(x.progress)}` : ""}</span>
-        <span class="muted">${x.wordCount ? `${x.wordCount} chữ · ~${Math.round(x.wordCount / 170)} phút đọc · ` : ""}${esc(fmtName(x.formatId))}</span>
-        <button class="sm ghost" data-fg="bk-del" data-id="${x.id}">Xoá</button></div>
-      <p><i>${esc(x.logline)}</i></p>
-      ${x.error ? `<div class="alert err">${esc(x.error)} <button class="sm" data-fg="bk-retry" data-id="${x.id}">Thử lại</button></div>` : ""}
-      ${x.text ? `<details><summary>Đọc truyện</summary><div class="fg-bank-text">${esc(x.text).replace(/\n/g, "<br>")}</div></details>` : ""}
-      ${x.status === "draft" ? `<div class="row"><select data-fg-sel="${x.id}">${b.formats.map((f) => `<option value="${f.id}" ${f.id === x.formatId ? "selected" : ""}>${esc(f.name)}</option>`).join("")}</select><button class="sm primary" data-fg="bk-choose" data-id="${x.id}">🎬 Làm video truyện này</button></div>` : ""}
-      ${x.video ? `<div class="fg-bank-vids">${x.video.long ? `<a href="${esc(x.video.long.url)}" target="_blank" rel="noopener">▶ Video dài (${dur(x.video.long.duration)})</a>` : ""}${x.video.parts.map((p) => `<a href="${esc(p.url)}" target="_blank" rel="noopener">▶ Tập ${p.n}/${p.of} (${dur(p.duration)})</a>`).join("")}</div>` : ""}
-      ${x.status === "ready" ? `<div class="row"><button class="sm primary" data-fg="bk-approve" data-id="${x.id}">✅ Duyệt và lên lịch đăng</button><button class="sm ghost" data-fg="bk-unchoose" data-id="${x.id}">Bỏ, không làm video</button></div>` : ""}
-      ${x.items?.length ? `<details ${x.status === "scheduled" ? "open" : ""}><summary>Lịch đăng (${x.items.length})</summary><ul class="fg-log">${x.items.slice().sort((a, c) => Date.parse(a.at) - Date.parse(c.at)).map((it) => `<li><span class="muted">${t(it.at)}</span> <b>${PF[it.platform]}</b> ${it.kind === "long" ? "video dài" : `tập ${it.n}`} — <span class="pill ${it.status === "ok" || it.status === "done" ? "ok" : it.status === "failed" ? "bad" : it.status === "manual" ? "warn" : ""}" title="${esc(it.error || "")}">${IST[it.status] || it.status}</span>${it.url ? ` <a href="${esc(it.url)}" target="_blank" rel="noopener">mở</a>` : ""}</li>`).join("")}</ul></details>` : ""}
-    </section>`;
-  };
-  const sorted = b.stories.slice().sort((a, c) => groups.indexOf(a.status) - groups.indexOf(c.status));
-  const counts = groups.map((g) => [g, b.stories.filter((x) => x.status === g).length]).filter(([, n]) => n);
-  return `<section class="card za-card"><h3>Kho truyện video</h3>
-      <p class="muted">Quy trình: <b>1.</b> AI viết trước hàng loạt truyện → <b>2.</b> bạn đọc và chọn truyện nào làm video, theo format nào → <b>3.</b> app dựng video trên máy → <b>4.</b> bạn duyệt → app lên lịch: YouTube và Facebook tự đăng đúng giờ, TikTok app làm sẵn file và chú thích để bạn tự đăng.</p>
-      ${counts.length ? `<p>${counts.map(([g, n]) => `<span class="pill ${BST[g][0]}">${BST[g][1]}: ${n}</span>`).join(" ")}${b.writing ? ` <span class="muted">· AI đang viết ở nền…</span>` : ""}${b.rendering ? ` <span class="muted">· đang dựng video…</span>` : ""}</p>` : ""}
-    </section>
-    ${b.tiktok.length ? `<section class="card za-card"><h3>TikTok cần đăng</h3><ul class="fg-posts">${b.tiktok.slice(0, 8).map((x) => `<li class="${x.due ? "fg-due" : ""}"><div><span class="pill ${x.due ? "bad" : ""}">${x.due ? "Đăng hôm nay" : t(x.at)}</span> <b>${esc(x.title)}</b> — Tập ${x.n}</div>
-      <div class="row"><a class="btn sm" href="${esc(x.url)}" download>Tải video</a><button class="sm" data-fg="bk-ttcap" data-id="${x.sid}" data-key="${x.key}">Chép chú thích</button><button class="sm primary" data-fg="bk-ttdone" data-id="${x.sid}" data-key="${x.key}">Đã đăng</button></div></li>`).join("")}</ul></section>` : ""}
-    <section class="card za-card"><h3>Viết trước hàng loạt</h3>
-      <div class="fg-brain-grid">
-        <label class="field"><span>Số truyện</span><input id="bk-count" type="number" min="1" max="20" value="5"></label>
-        <label class="field"><span>Format</span><select id="bk-format">${b.formats.map((f) => `<option value="${f.id}">${esc(f.name)}</option>`).join("")}</select></label>
-        <label class="field"><span>Số chữ mỗi truyện (để trống theo format)</span><input id="bk-words" type="number" min="800" max="9000" step="100" placeholder="3500"></label>
-        <label class="field"><span>Thể loại</span><input id="bk-genre" value="${esc(st.genre)}" list="st-genres"></label>
-      </div>
-      <label class="field"><span>Định hướng (tuỳ chọn)</span><input id="bk-idea" placeholder="vd: truyện ở bệnh viện, ký túc xá, nghề bốc mộ, chợ đêm miền Tây…"></label>
-      <button class="primary" data-fg="bk-batch"><svg class="ico" aria-hidden="true"><use href="/icons.svg#i-spark"/></svg> Viết hàng loạt</button>
-      <p class="muted">Mỗi truyện được viết theo từng phần để giữ mạch, khoảng 1–2 phút mỗi phần. App viết ở nền, khởi động lại vẫn viết tiếp.</p>
-    </section>
-    ${sorted.map(card).join("")}
-    <details class="card za-card"><summary><b>Format học từ kênh tham khảo</b> (số liệu YouTube)</summary>
-      <table class="fg-table"><tr><th>Kênh</th><th>Người đăng ký</th><th>Format</th><th>Nhịp đăng</th><th>Lượt xem trung vị</th></tr>${b.refs.map((r) => `<tr><td><b>${esc(r.name)}</b><div class="muted">${esc(r.title)}</div></td><td>${r.subs.toLocaleString("vi-VN")}</td><td>${esc(r.format)}${r.note ? `<div class="muted">${esc(r.note)}</div>` : ""}</td><td>${esc(r.cadence)}</td><td>${r.median.toLocaleString("vi-VN")}</td></tr>`).join("")}</table>
-      <ul>${b.formats.map((f) => `<li><b>${esc(f.name)}</b>: ${esc(f.desc)}</li>`).join("")}</ul>
-      <p class="muted">App chỉ học cách trình bày (độ dài, cách chia tập, kiểu tiêu đề, nhịp đăng), không lấy nội dung truyện của kênh nào.</p></details>
-    <details class="card za-card"><summary><b>Cài đặt đăng</b></summary><div class="fg-brain-grid">
-      <label class="field"><span>Tên kênh (đọc ở đầu video)</span><input data-fg="bk-set" name="channel" value="${esc(st.channel)}" placeholder="để trống: lấy tên kênh YouTube"></label>
-      <label class="field"><span>Page Facebook</span><select data-fg="bk-set" name="pageId"><option value="">(Không đăng Facebook)</option>${pages.map((p) => `<option value="${p.id}" ${p.id === st.pageId ? "selected" : ""}>${esc(p.name)}</option>`).join("")}</select></label>
-      <label class="field"><span>Giờ đăng tập ngắn</span><input type="number" min="0" max="23" data-fg="bk-set" name="hourShorts" value="${st.hourShorts}"></label>
-      <label class="field"><span>Giờ đăng video dài</span><input type="number" min="0" max="23" data-fg="bk-set" name="hourLong" value="${st.hourLong}"></label>
-      <label class="field"><span>Video dài mỗi tuần</span><input type="number" min="1" max="7" data-fg="bk-set" name="longPerWeek" value="${st.longPerWeek}"></label>
-      <label class="field"><span>YouTube tải tối đa/ngày</span><input type="number" min="1" max="6" data-fg="bk-set" name="ytPerDay" value="${st.ytPerDay}"></label>
-      <label class="field"><span>Tốc độ đọc (120–220)</span><input type="number" min="120" max="220" step="5" data-fg="bk-set" name="rate" value="${st.rate}"></label>
-    </div><label class="fg-chk"><input type="checkbox" data-fg="bk-set" name="auto" ${st.auto ? "checked" : ""}> Dựng xong tự lên lịch, không chờ duyệt</label></details>`;
 }
 
 /* ------------------------------- Nick cá nhân ------------------------------- */
@@ -555,7 +489,7 @@ async function render() {
     insPage = only;
   }
   const tabs = [["connect", "Kết nối"], ["brain", "Não tự động"], ["growth", "Tăng tương tác"], ["schedule", "Lịch đăng"], ["inbox", "Hộp thư Page"], ["insights", "Số liệu"]];
-  const body = sub === "connect" ? viewConnect() : sub === "brain" ? viewBrain() : sub === "growth" ? await viewGrowth() : sub === "bank" ? await viewBank() : sub === "story" ? await viewStory() : sub === "schedule" ? viewSchedule() : sub === "inbox" ? viewInbox() : sub === "insights" ? await viewInsights() : viewPersonal();
+  const body = sub === "connect" ? viewConnect() : sub === "brain" ? viewBrain() : sub === "growth" ? await viewGrowth() : sub === "story" ? await viewStory() : sub === "schedule" ? viewSchedule() : sub === "inbox" ? viewInbox() : sub === "insights" ? await viewInsights() : viewPersonal();
   root.innerHTML = `<p class="muted">Fanpage qua API chính thức của Meta (Graph API ${esc(S.version)}): ổn định, không cần cookie hay Chrome. ${S.allPages ? `Đang xem riêng Page <b>${esc(S.pages[0].name)}</b> (chọn “Tất cả tài khoản” ở thanh bên để xem đủ ${S.allPages.length} Page).` : `${S.pages.length} Page đã kết nối.`}</p>
     ${body}`;
   syncNav(tabs);
@@ -563,7 +497,7 @@ async function render() {
 }
 
 // Các mục con của Fanpage nằm ở thanh bên: tô mục đang mở, đặt tiêu đề trang, số nhắc việc cho Nick cá nhân.
-const SUB_LABEL = { connect: "Kết nối", brain: "Não tự động", growth: "Tăng tương tác", bank: "Kho truyện video", story: "Truyện dài kỳ", schedule: "Lịch đăng", inbox: "Hộp thư Page", insights: "Số liệu", personal: "Nick cá nhân" };
+const SUB_LABEL = { connect: "Kết nối", brain: "Não tự động", growth: "Tăng tương tác", story: "Truyện dài kỳ", schedule: "Lịch đăng", inbox: "Hộp thư Page", insights: "Số liệu", personal: "Nick cá nhân" };
 function syncNav() {
   if (!document.querySelector('.tab[data-tab="fbgraph"].active')) return;
   document.querySelectorAll('#nav button[data-tab="fbgraph"]').forEach((b) => b.classList.toggle("active", b.dataset.sub === sub));
@@ -667,22 +601,8 @@ async function onClick(e) {
       case "st-start": await api("PATCH", `/api/fbgraph/series/${pid}`, { status: "running" }); toast("Truyện đã chạy, app sẽ viết tập 1 trong vài phút"); break;
       case "st-pause": await api("PATCH", `/api/fbgraph/series/${pid}`, { status: "paused" }); break;
       case "st-write": toast("AI đang viết tập mới…"); await api("POST", `/api/fbgraph/series/${pid}/write`); toast("Đã viết xong tập mới"); break;
-      case "bk-batch": {
-        const f = (x) => root.querySelector(x).value;
-        toast("AI đang nghĩ cốt truyện, khoảng 30–60 giây…");
-        const r = await api("POST", "/api/storybank/batch", { count: f("#bk-count"), formatId: f("#bk-format"), words: f("#bk-words"), genre: f("#bk-genre"), idea: f("#bk-idea") });
-        toast(`Đã thêm ${r.length} truyện, AI đang viết ở nền`); break;
-      }
-      case "bk-choose": await api("POST", `/api/storybank/stories/${pid}/choose`, { formatId: root.querySelector(`[data-fg-sel="${pid}"]`)?.value }); toast("Đã đưa vào hàng dựng video"); break;
-      case "bk-unchoose": await api("POST", `/api/storybank/stories/${pid}/unchoose`); break;
-      case "bk-approve": { if (!confirm("Duyệt truyện này? App sẽ lên lịch: YouTube và Facebook tự đăng đúng giờ, TikTok vào danh sách để bạn tự đăng.")) return; await api("POST", `/api/storybank/stories/${pid}/approve`); toast("Đã lên lịch đăng"); break; }
-      case "bk-retry": await api("POST", `/api/storybank/stories/${pid}/retry`); break;
-      case "bk-del": if (!confirm("Xoá truyện này khỏi kho? Bài đã hẹn giờ trên Facebook chưa đăng cũng bị huỷ.")) return; await api("DELETE", `/api/storybank/stories/${pid}`); break;
-      case "bk-ttcap": { const x = BANK?.tiktok.find((y) => y.sid === pid && y.key === b.dataset.key); await navigator.clipboard.writeText(x?.caption || "").catch(() => {}); toast("Đã chép chú thích TikTok"); return; }
-      case "bk-ttdone": await api("POST", `/api/storybank/stories/${pid}/manual`, { key: b.dataset.key }); toast("Đã đánh dấu"); break;
-      case "st-ok": await api("POST", `/api/fbgraph/series/${pid}/eps/${b.dataset.n}/approve`); toast("Đã duyệt: video sẽ lên YouTube/Facebook đúng giờ"); break;
+      case "st-ok": await api("POST", `/api/fbgraph/series/${pid}/eps/${b.dataset.n}/approve`); toast("Đã duyệt: video sẽ lên Facebook đúng giờ"); break;
       case "st-rr": await api("POST", `/api/fbgraph/series/${pid}/eps/${b.dataset.n}/rerender`); toast("Đang dựng lại video…"); break;
-      case "st-tt": { const e = SERIES.find((x) => x.id === pid)?.eps.find((x) => x.n === Number(b.dataset.n)); await navigator.clipboard.writeText(e?.captions?.tiktok || "").catch(() => {}); toast("Đã chép chú thích TikTok"); return; }
       case "st-replan": if (!confirm("Lập lại dàn ý cho các tập chưa viết?")) return; await api("POST", `/api/fbgraph/series/${pid}/replan`); break;
       case "st-del": if (!confirm("Xoá truyện này? Các bài đã đăng trên Facebook vẫn giữ nguyên.")) return; await api("DELETE", `/api/fbgraph/series/${pid}`); break;
       case "hk-save": case "hk-off": {
@@ -742,11 +662,6 @@ async function onChange(e) {
       if (el.name === "enabled" && v && !confirm("Bật bộ não cho Page này? Mỗi giờ nó sẽ kiểm tra, soạn bài cho 7 ngày tới và cập nhật số liệu.")) { el.checked = false; return; }
       const r = await api("PATCH", `/api/fbgraph/pages/${pid}/brain`, { [el.name]: v }); toast("Đã lưu"); if (el.name === "enabled" || el.name === "niche" || el.name === "followStage") render();
       void r;
-    }
-    else if (k === "bk-set") {
-      const v = el.type === "checkbox" ? el.checked : el.value;
-      if (el.name === "auto" && v && !confirm("Dựng xong tự lên lịch đăng YouTube/Facebook, không chờ bạn duyệt. Bật?")) { el.checked = false; return; }
-      await api("PATCH", "/api/storybank/settings", { [el.name]: v }); toast("Đã lưu");
     }
     else if (k === "st") {
       const v = el.type === "checkbox" ? el.checked : el.value;

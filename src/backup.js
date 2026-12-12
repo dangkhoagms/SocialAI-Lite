@@ -28,7 +28,7 @@ export async function runBackup({ withMongo = true, day = new Date().toLocaleDat
   fs.rmSync(tmp, { recursive: true, force: true });
   fs.mkdirSync(tmp, { mode: 0o700 });
   flushDb();
-  for (const f of ["db.json", "activity.jsonl", "youtube.json"]) {
+  for (const f of ["db.json", "activity.jsonl"]) {
     const p = path.join(DATA_DIR, f);
     if (fs.existsSync(p)) put(tmp, f, fs.readFileSync(p));
   }

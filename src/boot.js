@@ -2,12 +2,9 @@ import { getDb, saveDb, log } from "./store.js";
 import { startPublisher, tick as publishTick, queueState } from "./publisher.js";
 import { startCampaigns } from "./campaigns.js";
 import { startInbox } from "./inbox.js";
-import { startYoutube } from "./youtube.js";
 import { startBackup } from "./backup.js";
 import { startCover } from "./cover.js";
 import { migratePool } from "./pool.js";
-import { startThreads } from "./threads.js";
-import { startInstagram } from "./instagram.js";
 import { startRivals } from "./rivals.js";
 import { startMarket } from "./market.js";
 import { startCare } from "./cham-soc.js";
@@ -145,13 +142,9 @@ export function boot({ quiet = false } = {}) {
   guard("inbox", () => startInbox());
   guard("pool", () => migratePool());
   guard("cover", () => startCover());
-  guard("threads-radar", () => startThreads());
-  guard("ig-radar", () => startInstagram());
   guard("rivals", () => startRivals());
   guard("market", () => startMarket());
-  guard("youtube", () => startYoutube());
   guard("backup", () => startBackup());
-  guard("storybank", () => { import("./storybank.js").then((m) => m.start()).catch((e) => log("error", `Kho truyện: ${e.message}`)); });
   guard("workflows", () => { import("./workflows.js").then((m) => m.start()).catch((e) => log("error", `Workflow: ${e.message}`)); });
   guard("fbgraph", () => { import("./fbgraph.js").then((m) => m.start()).catch((e) => log("error", `Fanpage API: ${e.message}`)); });
 

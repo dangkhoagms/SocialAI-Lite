@@ -80,7 +80,7 @@ const TOOLS = [
   // ---- truyện dài kỳ ----
   { name: "fb_series", description: "Danh sách truyện dài kỳ (bài hoặc video) và các tập; có id thì trả đủ một truyện (thế giới, nhân vật, dàn ý).",
     inputSchema: S({ id: { type: "string" } }), run: (a) => api("GET", a.id ? `/series/${encodeURIComponent(a.id)}` : "/series") },
-  { name: "fb_series_create", description: "Dựng truyện dài kỳ mới (bản nháp, chưa chạy; 30–60 giây). video={on:true} để dựng thành video YouTube/TikTok/Facebook.",
+  { name: "fb_series_create", description: "Dựng truyện dài kỳ mới (bản nháp, chưa chạy; 30–60 giây). video={on:true} để dựng thành video đăng Facebook/Facebook.",
     inputSchema: S({ page: PAGE, genre: { type: "string" }, idea: { type: "string" }, episodes: { type: "integer", minimum: 1, maximum: 200 }, perWeek: { type: "integer", minimum: 1, maximum: 14 }, hour: { type: "integer", minimum: 0, maximum: 23 }, words: { type: "integer", minimum: 100, maximum: 5000 }, interactive: { type: "boolean" }, auto: { type: "boolean" }, tone: { type: "string" }, video: { type: "object" } }, ["genre"]),
     run: (a) => api("POST", "/series", a) },
   { name: "fb_series_update", description: "Sửa truyện: status running (bắt đầu — hỏi trước) | paused, perWeek, hour, words, interactive, auto (true = đăng không chờ duyệt — hỏi trước), tone, idea, title, outline, video, pageId.",
@@ -88,7 +88,7 @@ const TOOLS = [
     run: ({ id, ...b }) => api("PATCH", `/series/${encodeURIComponent(id)}`, b) },
   { name: "fb_series_write", description: "Viết ngay tập kế tiếp của truyện.",
     inputSchema: S({ id: { type: "string" } }, ["id"]), run: (a) => api("POST", `/series/${encodeURIComponent(a.id)}/write`) },
-  { name: "fb_series_approve", description: "Duyệt tập n → đăng đúng giờ (Facebook/YouTube). CHỈ sau khi người dùng đồng ý.",
+  { name: "fb_series_approve", description: "Duyệt tập n → đăng đúng giờ (Facebook). CHỈ sau khi người dùng đồng ý.",
     inputSchema: S({ id: { type: "string" }, n: { type: "integer", minimum: 1 } }, ["id", "n"]), run: (a) => api("POST", `/series/${encodeURIComponent(a.id)}/eps/${a.n}/approve`) },
 ];
 

@@ -18,10 +18,7 @@ import { listCampaigns, createCampaign, updateCampaign, deleteCampaign, runCampa
 import { createPost as browserPost } from "./browser.js";
 import * as agent from "./agent.js";
 import * as inbox from "./inbox.js";
-import * as yt from "./youtube.js";
 import * as cover from "./cover.js";
-import * as threadsRadar from "./threads.js";
-import * as igRadar from "./instagram.js";
 import * as rivals from "./rivals.js";
 import { radarStats } from "./stats.js";
 import * as market from "./market.js";
@@ -530,39 +527,12 @@ route("POST", /^\/api\/market\/topics\/([\w-]+)\/report$/, async (req, [tid]) =>
 route("GET", /^\/api\/market\/posts$/, async (req) => { const q = new URL(req.url, "http://x").searchParams; return market.listPosts({ topicId: q.get("topicId") || "", days: q.get("days") ?? 1, q: q.get("q") || "", limit: q.get("limit") || 100 }); });
 route("GET", /^\/api\/market\/reports$/, async (req) => { const q = new URL(req.url, "http://x").searchParams; return market.listReports({ topicId: q.get("topicId") || "", kind: q.get("kind") || "" }); });
 route("GET", /^\/api\/market\/stats$/, async (req) => { const q = new URL(req.url, "http://x").searchParams; return market.stats(q.get("topicId") || "", q.get("range") || "7"); });
-// YouTube: nối Google, số liệu, bình luận, đăng video
+// Bắt buộc JSON cho các lệnh nhạy cảm.
 const ytJson = async (req) => {
   // Bắt buộc JSON để trang web lạ không thể lén gửi lệnh qua form.
   if (!/^application\/json/.test(req.headers["content-type"] || "")) throw new Error("cần JSON");
   return readJson(req);
 };
-route("GET", /^\/api\/youtube$/, async () => yt.state());
-route("POST", /^\/api\/youtube\/client$/, async (req) => yt.saveClient(await ytJson(req)));
-route("POST", /^\/api\/youtube\/login$/, async (req) => { await ytJson(req); return yt.startLogin(); });
-route("GET", /^\/api\/youtube\/callback$/, async (_req, _m, url) => {
-  let msg = "Đã nối kênh YouTube. Bạn đóng trang này và quay lại SocialAI.", status = 200;
-  try { const c = await yt.finishLogin(url.searchParams); if (c?.title) msg = `Đã nối kênh "${c.title}". Bạn đóng trang này và quay lại SocialAI.`; } catch (e) { msg = e.message; status = 400; }
-  return { status, body: `<!doctype html><html lang="vi"><meta charset="utf-8"><title>SocialAI</title><body style="font:18px system-ui;max-width:560px;margin:15vh auto;padding:0 20px"><p>${msg.replace(/[&<>"]/g, "")}</p><p><a href="/">Mở SocialAI</a></p>`, headers: { "content-type": "text/html; charset=utf-8", "referrer-policy": "no-referrer" } };
-});
-route("POST", /^\/api\/youtube\/sync$/, async (req) => { await ytJson(req); return yt.sync(); });
-route("POST", /^\/api\/youtube\/disconnect$/, async (req) => { await ytJson(req); return yt.disconnect(); });
-route("POST", /^\/api\/youtube\/active$/, async (req) => yt.setActive(String((await ytJson(req)).id || "")));
-route("POST", /^\/api\/youtube\/forget$/, async (req) => yt.forget(String((await ytJson(req)).id || "")));
-route("POST", /^\/api\/youtube\/ideas$/, async (req) => { await ytJson(req); return yt.makeIdeas(); });
-route("PATCH", /^\/api\/youtube\/ideas\/(\w+)$/, async (req, [iid]) => yt.setIdea(iid, await ytJson(req)));
-route("POST", /^\/api\/youtube\/brain\/learn$/, async (req) => { await ytJson(req); return yt.learn(); });
-route("POST", /^\/api\/youtube\/brain\/rules\/remove$/, async (req) => yt.removeRule((await ytJson(req)).text));
-route("GET", /^\/api\/youtube\/research$/, async (_req, _m, url) => yt.searchVideos(String(url.searchParams.get("q") || "").slice(0, 100), { order: url.searchParams.get("order") || "viewCount", max: Number(url.searchParams.get("max")) || 25, publishedAfter: url.searchParams.get("after") || "", duration: url.searchParams.get("duration") || "" }));
-route("GET", /^\/api\/youtube\/research\/channel\/([\w-]+)$/, async (_req, [cid]) => yt.channelRecent(cid, 15));
-route("POST", /^\/api\/youtube\/precheck$/, async (req) => yt.precheck(await ytJson(req)));
-route("POST", /^\/api\/youtube\/comments\/([\w.-]+)\/suggest$/, async (req, [cid]) => { await ytJson(req); return yt.suggest(cid); });
-route("POST", /^\/api\/youtube\/comments\/([\w.-]+)\/reply$/, async (req, [cid]) => yt.reply(cid, await ytJson(req)));
-route("PATCH", /^\/api\/youtube\/videos\/([\w-]+)$/, async (req, [vid]) => yt.rename(vid, await ytJson(req)));
-route("POST", /^\/api\/youtube\/file$/, async (req) => yt.receiveFile(req));
-route("POST", /^\/api\/youtube\/publish$/, async (req) => yt.publish(await ytJson(req)));
-route("POST", /^\/api\/youtube\/studio$/, async (req) => yt.studioUpload(await ytJson(req)));
-// Extension lấy tệp video cho việc đăng qua Studio (đường dẫn /api/ vì extension chỉ được gọi /api/).
-route("GET", /^\/api\/youtube\/studio-file\/(br_[\w]+)$/, async (_req, [tid]) => { const f = await yt.studioFile(tid); return { status: 200, body: f.buf, headers: { "content-type": f.type } }; });
 
 // Radar bài viết: đọc bài trang khác → AI cover → đưa sang Lịch đăng
 route("GET", /^\/api\/cover$/, async (req) => { const q = new URL(req.url, "http://x").searchParams; return cover.listCover({ sourceId: q.get("sourceId") || "", status: q.get("status") || "" }); });
@@ -576,13 +546,6 @@ route("GET", /^\/api\/cover\/items\/([\w-]+)\/image$/, async (_r, [iid]) => cove
 route("POST", /^\/api\/cover\/items\/([\w-]+)\/card$/, async (req, [iid]) => cover.makeCard(iid, await readJson(req).catch(() => ({}))));
 route("POST", /^\/api\/cover\/items\/([\w-]+)\/schedule$/, async (req, [iid]) => cover.schedulePage(iid, await readJson(req)));
 route("PATCH", /^\/api\/cover\/pages\/(\d+)$/, async (req, [pid]) => { if (!cover.radarPage(pid)) throw new Error("Page không đăng được từ Radar"); const b = await readJson(req); return (await import("./fbgraph.js")).updatePage(pid, { purpose: b.purpose ?? "", purposeAuto: false }); });
-// Radar Threads: đọc bài Threads (hashtag / từ khoá / @trang) → AI viết lại → Lịch đăng (Threads)
-route("GET", /^\/api\/threads$/, async (req) => { const q = new URL(req.url, "http://x").searchParams; return threadsRadar.listRadarWithMongo({ sourceId: q.get("sourceId") || "", status: q.get("status") || "" }); });
-route("GET", /^\/api\/threads\/saved$/, async (req) => { const q = new URL(req.url, "http://x").searchParams; return threadsRadar.listSaved({ sourceId: q.get("sourceId") || "", days: q.get("days") ?? 7, q: q.get("q") || "", limit: q.get("limit") || 100 }); });
-route("GET", /^\/api\/threads\/stats$/, async (req) => threadsRadar.stats(new URL(req.url, "http://x").searchParams.get("sourceId") || ""));
-route("GET", /^\/api\/threads\/reports$/, async (req) => { const q = new URL(req.url, "http://x").searchParams; return threadsRadar.listReports({ sourceId: q.get("sourceId") || "", kind: q.get("kind") || "" }); });
-route("POST", /^\/api\/threads\/reports$/, async (req) => { const b = await readJson(req).catch(() => ({})); return threadsRadar.buildReport(b.sourceId || "", { days: b.days, kind: b.kind || "" }); });
-// Radar Instagram: đọc bài Instagram (hashtag / @trang / từ khoá) → MongoDB → AI viết lại caption, báo cáo, ý tưởng Shorts
 // Theo dõi đối thủ / KOL (chỉ trang công khai): bài, giờ đăng, tương tác → MongoDB → AI phân tích
 route("GET", /^\/api\/stats$/, async () => radarStats());
 route("GET", /^\/api\/rivals$/, async () => rivals.rivalsState());
@@ -593,33 +556,6 @@ route("POST", /^\/api\/rivals\/([\w-]+)\/scan$/, async (req, [rid]) => { const b
 route("GET", /^\/api\/rivals\/([\w-]+)\/stats$/, async (req, [rid]) => rivals.rivalStats(rid, { days: new URL(req.url, "http://x").searchParams.get("days") || 60 }));
 route("GET", /^\/api\/rivals\/([\w-]+)\/reports$/, async (_r, [rid]) => rivals.listRivalReports(rid));
 route("POST", /^\/api\/rivals\/([\w-]+)\/reports$/, async (req, [rid]) => rivals.buildRivalReport(rid, await readJson(req).catch(() => ({}))));
-route("GET", /^\/api\/ig$/, async (req) => { const q = new URL(req.url, "http://x").searchParams; return igRadar.listRadar({ sourceId: q.get("sourceId") || "", status: q.get("status") || "" }); });
-route("POST", /^\/api\/ig\/sources$/, async (req) => igRadar.addSource(await readJson(req)));
-route("PATCH", /^\/api\/ig\/sources\/([\w-]+)$/, async (req, [sid]) => igRadar.updateSource(sid, await readJson(req)));
-route("DELETE", /^\/api\/ig\/sources\/([\w-]+)$/, async (_r, [sid]) => igRadar.removeSource(sid));
-route("POST", /^\/api\/ig\/sources\/([\w-]+)\/scan$/, async (_r, [sid]) => igRadar.scanSource(sid));
-route("POST", /^\/api\/ig\/items\/([\w-]+)\/rewrite$/, async (req, [iid]) => igRadar.coverItem(iid, await readJson(req).catch(() => ({}))));
-route("PATCH", /^\/api\/ig\/items\/([\w-]+)$/, async (req, [iid]) => igRadar.updateItem(iid, await readJson(req)));
-route("GET", /^\/api\/ig\/saved$/, async (req) => { const q = new URL(req.url, "http://x").searchParams; return igRadar.listSaved({ sourceId: q.get("sourceId") || "", days: q.get("days") ?? 7, q: q.get("q") || "", sort: q.get("sort") || "new", limit: q.get("limit") || 100 }); });
-route("GET", /^\/api\/ig\/stats$/, async (req) => igRadar.stats(new URL(req.url, "http://x").searchParams.get("sourceId") || ""));
-route("GET", /^\/api\/ig\/reports$/, async (req) => { const q = new URL(req.url, "http://x").searchParams; return igRadar.listReports({ sourceId: q.get("sourceId") || "", kind: q.get("kind") || "" }); });
-route("POST", /^\/api\/ig\/reports$/, async (req) => { const b = await readJson(req).catch(() => ({})); return igRadar.buildReport(b.sourceId || "", { days: b.days, kind: b.kind || "" }); });
-route("GET", /^\/api\/threads\/shorts-brief$/, async () => ({ shortsBrief: threadsRadar.shortsBrief() }));
-route("PUT", /^\/api\/threads\/shorts-brief$/, async (req) => threadsRadar.setShortsBrief((await readJson(req)).shortsBrief));
-route("POST", /^\/api\/threads\/sources$/, async (req) => threadsRadar.addSource(await readJson(req)));
-route("PATCH", /^\/api\/threads\/sources\/([\w-]+)$/, async (req, [sid]) => threadsRadar.updateSource(sid, await readJson(req)));
-route("DELETE", /^\/api\/threads\/sources\/([\w-]+)$/, async (_r, [sid]) => threadsRadar.removeSource(sid));
-route("POST", /^\/api\/threads\/sources\/([\w-]+)\/scan$/, async (_r, [sid]) => threadsRadar.scanSource(sid));
-route("POST", /^\/api\/threads\/items\/([\w-]+)\/rewrite$/, async (req, [iid]) => threadsRadar.coverItem(iid, await readJson(req).catch(() => ({}))));
-route("PATCH", /^\/api\/threads\/items\/([\w-]+)$/, async (req, [iid]) => threadsRadar.updateItem(iid, await readJson(req)));
-route("POST", /^\/api\/threads\/items\/([\w-]+)\/schedule$/, async (req, [iid]) => { const r = await threadsRadar.scheduleItem(iid, await readJson(req)); setTimeout(publishTick, 500); return r; });
-route("POST", /^\/api\/threads\/dry-run$/, async (req) => threadsRadar.dryRun(await readJson(req).catch(() => ({}))));
-route("GET", /^\/api\/telegram$/, async () => (await import("./telegram.js")).telegramState());
-route("PATCH", /^\/api\/telegram$/, async (req) => (await import("./telegram.js")).setTgGroupMode((await readJson(req)).groupMode));
-route("POST", /^\/api\/telegram\/bot$/, async (req) => { const r = await (await import("./telegram.js")).addBot(await readJson(req)); inbox.refreshAccount(r.id).catch(() => {}); return r; });
-route("POST", /^\/api\/telegram\/login\/start$/, async (req) => (await import("./telegram.js")).loginStart(await readJson(req)));
-route("POST", /^\/api\/telegram\/login\/code$/, async (req) => { const r = await (await import("./telegram.js")).loginCode(await readJson(req)); if (r.account) inbox.refreshAccount(r.account.id).catch(() => {}); return r; });
-route("POST", /^\/api\/telegram\/login\/password$/, async (req) => { const r = await (await import("./telegram.js")).loginPassword(await readJson(req)); if (r.account) inbox.refreshAccount(r.account.id).catch(() => {}); return r; });
 /* ---------------------- Workflow tự động (src/workflows.js) ---------------------- */
 const wfm = () => import("./workflows.js");
 route("GET", /^\/api\/workflows$/, async (req) => { const m = await wfm(); const all = m.listWorkflows(); const pf = new URL(req.url, "http://x").searchParams.get("platform") || ""; return { items: pf ? all.filter((w) => w.platform === pf) : all, total: all.length, meta: m.meta() }; });
@@ -676,22 +612,7 @@ route("POST", /^\/api\/fbgraph\/series$/, async (req) => (await fst()).seriesVie
 route("PATCH", /^\/api\/fbgraph\/series\/([\w-]+)$/, async (req, [sid]) => (await fst()).seriesView((await fst()).updateSeries(sid, await readJson(req))));
 route("DELETE", /^\/api\/fbgraph\/series\/([\w-]+)$/, async (_r, [sid]) => (await fst()).deleteSeries(sid));
 route("POST", /^\/api\/fbgraph\/series\/([\w-]+)\/write$/, async (_r, [sid]) => { const m = await fst(); await m.writeEpisode(sid); return m.getSeries(sid); });
-const sbk = () => import("./storybank.js");
-route("GET", /^\/api\/storybank$/, async () => (await sbk()).state());
-route("PATCH", /^\/api\/storybank\/settings$/, async (req) => (await sbk()).setSettings(await readJson(req)));
-route("POST", /^\/api\/storybank\/batch$/, async (req) => (await sbk()).createBatch(await readJson(req)));
-route("PATCH", /^\/api\/storybank\/stories\/([\w-]+)$/, async (req, [sid]) => (await sbk()).update(sid, await readJson(req)));
-route("DELETE", /^\/api\/storybank\/stories\/([\w-]+)$/, async (_r, [sid]) => (await sbk()).remove(sid));
-route("POST", /^\/api\/storybank\/stories\/([\w-]+)\/choose$/, async (req, [sid]) => (await sbk()).choose(sid, await readJson(req)));
-route("POST", /^\/api\/storybank\/stories\/([\w-]+)\/unchoose$/, async (_r, [sid]) => (await sbk()).unchoose(sid));
-route("POST", /^\/api\/storybank\/stories\/([\w-]+)\/approve$/, async (_r, [sid]) => (await sbk()).approve(sid));
-route("POST", /^\/api\/storybank\/stories\/([\w-]+)\/retry$/, async (_r, [sid]) => (await sbk()).retry(sid));
-route("POST", /^\/api\/storybank\/stories\/([\w-]+)\/manual$/, async (req, [sid]) => { const b = await readJson(req); return (await sbk()).markManual(sid, String(b.key || ""), b.done !== false); });
 // Claude (có khoá): cùng chức năng kho truyện.
-route("GET", /^\/api\/claude\/storybank$/, (req) => cf(req, async () => { const m = await sbk(); const st = m.state(); return { ...st, stories: st.stories.map(({ text, ...x }) => ({ ...x, preview: text.slice(0, 400) })) }; }));
-route("GET", /^\/api\/claude\/storybank\/stories\/([\w-]+)$/, (req, [sid]) => cf(req, async () => (await sbk()).state().stories.find((x) => x.id === sid) || { error: "không tìm thấy truyện" }));
-route("POST", /^\/api\/claude\/storybank\/batch$/, (req) => cf(req, async () => (await sbk()).createBatch(await ytJson(req))));
-route("POST", /^\/api\/claude\/storybank\/stories\/([\w-]+)\/(choose|approve)$/, (req, [sid, act]) => cf(req, async () => { const m = await sbk(); return act === "choose" ? m.choose(sid, await ytJson(req)) : m.approve(sid); }));
 route("GET", /^\/api\/fbgraph\/series-video\/check$/, async () => (await import("./storyvideo.js")).check());
 route("POST", /^\/api\/fbgraph\/series\/([\w-]+)\/eps\/(\d+)\/approve$/, async (_r, [sid, n]) => (await fst()).approveEpisode(sid, n));
 route("POST", /^\/api\/fbgraph\/series\/([\w-]+)\/eps\/(\d+)\/rerender$/, async (_r, [sid, n]) => (await fst()).rerender(sid, n));
@@ -812,19 +733,6 @@ route("PUT", /^\/api\/claude\/workflows\/([\w-]+)$/, (req, [w]) => cw(req, async
 route("POST", /^\/api\/claude\/workflows\/([\w-]+)\/enabled$/, (req, [w]) => cw(req, async (m) => m.setEnabled(w, (await ytJson(req)).enabled)));
 route("POST", /^\/api\/claude\/workflows\/([\w-]+)\/run$/, (req, [w]) => cw(req, (m) => m.runNow(w)));
 route("DELETE", /^\/api\/claude\/workflows\/([\w-]+)$/, (req, [w]) => cw(req, (m) => m.deleteWorkflow(w)));
-// API YouTube + Não cho Claude (MCP socialai-youtube): phải có X-API-KEY.
-const cy = async (req, fn) => { (await import("./claude-api.js")).checkKey(req); return fn(await import("./claude-youtube.js")); };
-route("GET", /^\/api\/claude\/youtube\/brain$/, (req) => cy(req, (c) => c.brain()));
-route("GET", /^\/api\/claude\/youtube\/videos$/, (req) => cy(req, (c) => c.videos({ limit: czq(req).get("limit") || 20 })));
-route("POST", /^\/api\/claude\/youtube\/ideas$/, (req) => cy(req, async () => { await ytJson(req); return yt.makeIdeas(); }));
-route("PATCH", /^\/api\/claude\/youtube\/ideas\/(\w+)$/, (req, [iid]) => cy(req, async () => yt.setIdea(iid, await ytJson(req))));
-route("POST", /^\/api\/claude\/youtube\/learn$/, (req) => cy(req, async () => { await ytJson(req); return yt.learn(); }));
-route("POST", /^\/api\/claude\/youtube\/brief$/, (req) => cy(req, async (c) => c.brief(await ytJson(req))));
-route("POST", /^\/api\/claude\/youtube\/precheck$/, (req) => cy(req, async () => yt.precheck(await ytJson(req))));
-route("GET", /^\/api\/claude\/youtube\/research$/, (req) => cy(req, () => { const q = czq(req); return yt.searchVideos(String(q.get("q") || "").slice(0, 100), { order: q.get("order") || "viewCount", max: Number(q.get("max")) || 15, publishedAfter: q.get("after") || "", duration: q.get("duration") || "" }); }));
-route("POST", /^\/api\/claude\/youtube\/publish$/, (req) => cy(req, async (c) => c.publish(await ytJson(req))));
-route("GET", /^\/api\/claude\/youtube\/uploads$/, (req) => cy(req, (c) => c.uploads()));
-route("GET", /^\/api\/claude\/youtube\/uploads\/([\w-]+)$/, (req, [ref]) => cy(req, (c) => c.uploadStatus(ref)));
 route("PATCH", /^\/api\/claude\/fanpage\/brain$/, (req) => cf(req, async (c) => { const b = await ytJson(req); return c.setBrain(b.page, b); }));
 route("POST", /^\/api\/claude\/fanpage\/brain\/run$/, (req) => cf(req, async (c) => c.runBrain((await ytJson(req)).page)));
 route("GET", /^\/api\/claude\/fanpage\/series$/, (req) => cf(req, (c) => c.seriesList()));
@@ -949,7 +857,6 @@ route("POST", /^\/api\/bridge\/result$/, async (req) => {
   if (task.kind === "dm" && task.dm?.ref) {
     item = outreach.applyDmResult(task.dm.ref, task.result || {});
   }
-  if (task.kind === "ytstudio") yt.studioResult(task, task.result || {});
   if (task.kind === "scan" && task.action === "groups" && task.accountId) mergeScannedGroups(task.accountId, task.result);
   if (task.kind === "scan" && task.action === "mystyle" && task.result?.ok) {
     const learned = commentStyle.addFacebookSamples(task.result);
@@ -1080,7 +987,7 @@ route("POST", /^\/api\/extension\/sync$/, async (req) => {
 
   if (mode === "upsert") {
     // Cùng một phiên đăng nhập → cập nhật, không tạo bản ghi thứ hai.
-    const idKey = { facebook: "c_user", tiktok: "uid_tt", zalo: "zpw_uid", threads: "ds_user_id", instagram: "ds_user_id" }[platform];
+    const idKey = { facebook: "c_user", zalo: "zpw_uid" }[platform];
     const same =
       idKey &&
       jar[idKey] &&
@@ -1211,7 +1118,7 @@ function serveStatic(req, res, pathname) {
 }
 
 export function handleRequest(req, res) {
-  res.setHeader("Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.zadn.vn https://*.zdn.vn https://*.fbcdn.net https://*.cdninstagram.com https://*.ytimg.com https://*.ggpht.com; media-src 'self' data: blob:; connect-src 'self'; font-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'");
+  res.setHeader("Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.zadn.vn https://*.zdn.vn https://*.fbcdn.net; media-src 'self' data: blob:; connect-src 'self'; font-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'");
   const url = new URL(req.url, "http://127.0.0.1");
   cors(req, res);
   if (req.method === "OPTIONS") {

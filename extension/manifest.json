@@ -18,12 +18,8 @@
   "host_permissions": [
     "https://*.facebook.com/*",
     "https://*.fbcdn.net/*",
-    "https://*.tiktok.com/*",
     "https://*.zalo.me/*",
     "https://zalo.me/*",
-    "https://*.threads.com/*",
-    "https://*.instagram.com/*",
-    "https://studio.youtube.com/*",
     "http://127.0.0.1/*"
   ],
   "background": {
@@ -50,7 +46,6 @@
     {
       "matches": [
         "https://*.facebook.com/*",
-        "https://*.tiktok.com/*",
         "https://chat.zalo.me/*"
       ],
       "js": [
@@ -63,7 +58,6 @@
     {
       "matches": [
         "https://*.facebook.com/*",
-        "https://*.tiktok.com/*",
         "https://chat.zalo.me/*"
       ],
       "js": [

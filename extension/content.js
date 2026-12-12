@@ -124,7 +124,6 @@
     const out = { origin, href: location.href, title: document.title, platform: null, tokens: {} };
     const host = location.hostname;
     if (host.includes("facebook.com")) out.platform = "facebook";
-    else if (host.includes("tiktok.com")) out.platform = "tiktok";
     else if (host.includes("zalo.me")) out.platform = "zalo";
 
     // Useful tokens embedded in the page for GraphQL-ish APIs.

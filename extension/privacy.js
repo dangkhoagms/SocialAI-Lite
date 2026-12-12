@@ -17,6 +17,6 @@ export async function localFetch(path, init = {}) {
 export async function installPrivacyRules() {
   await chrome.declarativeNetRequest.updateDynamicRules({removeRuleIds:[9401],addRules:[{
     id:9401,priority:1,action:{type:"block"},condition:{requestDomains:["revidapi.com"],
-      initiatorDomains:[chrome.runtime.id,"facebook.com","tiktok.com","zalo.me"]}
+      initiatorDomains:[chrome.runtime.id,"facebook.com","zalo.me"]}
   }]});
 }

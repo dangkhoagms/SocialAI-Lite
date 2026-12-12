@@ -10,7 +10,6 @@ import { sendToItem } from "./inbox.js";
  */
 const SKILLS = [
   { id: "sk_fb_post", name: "Bài Facebook bán hàng", desc: "Hook → vấn đề → giải pháp → kêu gọi", prompt: "Viết một bài Facebook bán hàng 120–200 chữ: câu mở gây chú ý, nêu nỗi đau khách, giải pháp, 3 gạch đầu dòng lợi ích, lời kêu gọi nhắn tin. Thêm 3–5 hashtag." },
-  { id: "sk_tiktok", name: "Kịch bản TikTok 30s", desc: "Hook 3 giây + 4 cảnh", prompt: "Viết kịch bản video TikTok 30 giây: hook 3 giây đầu, 4 cảnh (lời thoại + hình gợi ý), câu chốt. Trình bày dạng danh sách cảnh." },
   { id: "sk_zalo_msg", name: "Tin nhắn Zalo chăm khách", desc: "Ngắn, thân mật, 2–3 câu", prompt: "Viết tin nhắn Zalo 2–3 câu, thân mật, gọi tên khách, nhắc lại nhu cầu của họ và mời trao đổi tiếp. Không spam, không viết hoa toàn bộ." },
   { id: "sk_reply_cmt", name: "Trả lời bình luận", desc: "Lịch sự, mời inbox", prompt: "Viết câu trả lời bình luận 1–2 câu, cảm ơn, trả lời đúng câu hỏi nếu có thông tin, mời khách nhắn tin để được tư vấn." },
   { id: "sk_caption", name: "Caption ngắn + hashtag", desc: "1–2 câu kèm hashtag", prompt: "Viết caption 1–2 câu cuốn hút kèm 5 hashtag liên quan." },

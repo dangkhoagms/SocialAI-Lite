@@ -109,7 +109,7 @@ export function runStats() {
 /**
  * Run the op inside the user's own browser tab (via the extension bridge).
  * The request keeps the page cookies, TLS fingerprint and IP, which is what
- * Facebook/TikTok anti-automation checks look at.
+ * Facebook anti-automation checks look at.
  */
 export async function executeInBrowser() {
   throw new Error("Gửi HTTP qua extension đã tắt trong SocialAI. Dùng tác vụ Chrome của ứng dụng.");
