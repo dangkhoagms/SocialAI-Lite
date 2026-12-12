@@ -2,6 +2,8 @@
  * Khoá là chữ tiếng Việt đúng như trên giao diện; {} là chỗ chèn số / tên (theo thứ tự, hoặc {0} {1} để đổi thứ tự).
  * Tìm chuỗi chưa dịch: node scripts/i18n-extract.mjs */
 window.__I18N_EN = {
+ "AI cho Zalo": "AI for Zalo",
+ "Chỉ đọc": "Read only",
  "Thêm tài khoản Facebook hoặc Zalo mà tool sẽ dùng. Facebook: một cửa sổ trình duyệt mở ra, bạn đăng nhập như bình thường rồi quay lại đây. Zalo: mã QR hiện ngay dưới đây, quét bằng app Zalo trên điện thoại.": "Add the Facebook or Zalo accounts the tool will use. Facebook: a browser window opens, sign in as usual and come back here. Zalo: a QR code appears right below, scan it with the Zalo app on your phone.",
  "{} Bấm lại để lấy mã mới.": "{} Click again to get a new code.",
  "Bấm lại để lấy mã mới.": "Click again to get a new code.",

@@ -29,6 +29,18 @@ Everything runs on your own computer: your logins, cookies and customer messages
 - **Bilingual UI** — English and Vietnamese; switch with the **VI | EN** toggle at the bottom of the sidebar.
 - **Claude MCP integration** — find leads and build workflows by chatting with Claude Desktop or Claude Code.
 
+## Screenshots
+
+| Approve AI-drafted replies | Zalo + Messenger inbox |
+|---|---|
+| ![Pending approval](docs/screenshots/approve-en.png) | ![Inbox with AI suggestion](docs/screenshots/inbox-en.png) |
+
+**Add a Zalo account by scanning a QR code inside the app**
+
+![Zalo QR sign-in](docs/screenshots/zalo-qr-en.png)
+
+<sub>Demo data with fictional customers.</sub>
+
 ## Set up with Claude (no technical skills needed)
 
 1. Install the [Claude desktop app](https://claude.ai/download) and sign in (the **Code** tab needs a paid plan).

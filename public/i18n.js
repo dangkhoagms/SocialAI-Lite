@@ -63,6 +63,8 @@
   }
   for (const [k, v] of partMap) if (!exact.has(k) && v) exact.set(k, v);
 
+  // Chuỗi tiếng Việt không dấu (vd "AI cho Zalo") vẫn dịch nếu có trong từ điển.
+  const isVi = (s) => VI.test(s) || exact.has(s.trim().replace(/\s+/g, " "));
   const cache = new Map();
   let depth = 0;
   function core(s) {
@@ -128,7 +130,7 @@
   function t(text) {
     if (lang !== "en" || text == null) return text;
     const s = String(text);
-    if (!VI.test(s)) return s;
+    if (!isVi(s)) return s;
     if (cache.has(s)) return cache.get(s);
     const l = s.match(/^\s*/)[0], r = s.match(/\s*$/)[0];
     const hit = translate(s.trim().replace(/\s+/g, " "));
@@ -160,14 +162,14 @@
 
   function doText(node) {
     const v = node.nodeValue;
-    if (!v || !VI.test(v) || skipped(node.parentElement)) return;
+    if (!v || !isVi(v) || skipped(node.parentElement)) return;
     const out = t(v);
     if (out !== v) node.nodeValue = out;
   }
   function doAttrs(el) {
     for (const a of ATTRS) {
       const v = el.getAttribute(a);
-      if (v && VI.test(v)) { const out = t(v); if (out !== v) el.setAttribute(a, out); }
+      if (v && isVi(v)) { const out = t(v); if (out !== v) el.setAttribute(a, out); }
     }
   }
   function walk(root) {

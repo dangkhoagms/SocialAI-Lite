@@ -7,6 +7,18 @@ Tác giả: [dangkhoagms.com](https://dangkhoagms.com)
 Phần mềm chạy trên máy của bạn, gom tin nhắn **Zalo** và **Facebook** (Messenger, bình luận, Fanpage) vào một chỗ,
 AI soạn sẵn câu trả lời, và giúp **tìm khách đang cần mua** trong các nhóm Facebook.
 
+## Ảnh chụp màn hình
+
+| Duyệt câu trả lời AI soạn sẵn | Hộp thư Zalo + Messenger |
+|---|---|
+| ![Chờ duyệt](docs/screenshots/approve-vi.png) | ![Hộp thư có AI gợi ý](docs/screenshots/inbox-vi.png) |
+
+**Thêm tài khoản Zalo bằng quét mã QR ngay trong app**
+
+![Đăng nhập Zalo bằng mã QR](docs/screenshots/zalo-qr-vi.png)
+
+<sub>Dữ liệu mẫu, khách hàng hư cấu.</sub>
+
 ## Cài bằng Claude (không cần biết kỹ thuật)
 
 1. Cài [app Claude](https://claude.ai/download) và đăng nhập (tab **Code** cần gói trả phí).
