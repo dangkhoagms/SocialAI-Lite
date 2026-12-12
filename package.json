@@ -9,8 +9,8 @@
     "dev": "node --env-file-if-exists=.env --watch server.js",
     "test": "node --test tests/*.test.mjs",
     "pack:extension": "python3 scripts/package-extension.py",
-    "pack:sale": "python3 scripts/pack-sale.py",
-    "mcp:setup": "node scripts/mcp-setup.mjs"
+    "mcp:setup": "node scripts/mcp-setup.mjs",
+    "pack:release": "python3 scripts/package-extension.py && python3 scripts/pack-release.py"
   },
   "engines": {
     "node": ">=22"

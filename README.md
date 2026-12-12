@@ -41,10 +41,22 @@ Everything runs on your own computer: your logins, cookies and customer messages
 
 <sub>Demo data with fictional customers.</sub>
 
+## Download and run (no git, no commands)
+
+1. Install [Node.js](https://nodejs.org) LTS (22 or later) and Google Chrome.
+2. Download the latest **`SocialAI-Lite-v….zip`** from [Releases](https://github.com/dangkhoagms/SocialAI-Lite/releases/latest) and unzip it.
+3. Double-click **`Start-SocialAI-Mac.command`** (macOS) or **`Start-SocialAI-Windows.bat`** (Windows).
+   - macOS blocks it the first time: right-click the file → **Open** → **Open**.
+   - Windows says "Windows protected your PC": click **More info** → **Run anyway**.
+4. The first run installs dependencies (a few minutes), then the app opens in your browser.
+
+Keep the terminal window open while you use the app. Closing it stops the app. To update, unzip the new
+version and copy your `data` folder and `.env` file into it.
+
 ## Set up with Claude (no technical skills needed)
 
 1. Install the [Claude desktop app](https://claude.ai/download) and sign in (the **Code** tab needs a paid plan).
-2. On this page click **Code → Download ZIP**, then unzip it, e.g. into `Documents/SocialAI-Lite`.
+2. Download the zip from [Releases](https://github.com/dangkhoagms/SocialAI-Lite/releases/latest) (or **Code → Download ZIP** on this page) and unzip it, e.g. into `Documents/SocialAI-Lite`.
 3. In Claude open the **Code** tab, choose that folder and send:
 
    > Install and run this app for me. I'm not technical — explain each step simply.
@@ -58,7 +70,7 @@ setup walks you through adding your Zalo (scan a QR code) and Facebook accounts 
 - [Node.js](https://nodejs.org) 22 or later (LTS)
 - Google Chrome
 
-## Installation
+## Installation (from source)
 
 ```bash
 npm ci

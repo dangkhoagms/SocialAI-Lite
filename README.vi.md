@@ -19,10 +19,22 @@ AI soạn sẵn câu trả lời, và giúp **tìm khách đang cần mua** tron
 
 <sub>Dữ liệu mẫu, khách hàng hư cấu.</sub>
 
+## Tải về và chạy (không cần git, không gõ lệnh)
+
+1. Cài [Node.js](https://nodejs.org) bản LTS (22 trở lên) và Google Chrome.
+2. Tải file **`SocialAI-Lite-v….zip`** mới nhất ở mục [Releases](https://github.com/dangkhoagms/SocialAI-Lite/releases/latest) rồi giải nén.
+3. Nhấn đúp **`Start-SocialAI-Mac.command`** (macOS) hoặc **`Start-SocialAI-Windows.bat`** (Windows).
+   - macOS chặn lần đầu: bấm chuột phải vào file → **Mở (Open)** → **Mở**.
+   - Windows báo "Windows protected your PC": bấm **More info** → **Run anyway**.
+4. Lần đầu app cài thư viện trong vài phút, rồi tự mở trên trình duyệt.
+
+Giữ cửa sổ đen mở trong lúc dùng. Đóng nó là tắt app. Lên bản mới: giải nén bản mới, rồi chép thư mục
+`data` và file `.env` từ thư mục cũ sang.
+
 ## Cài bằng Claude (không cần biết kỹ thuật)
 
 1. Cài [app Claude](https://claude.ai/download) và đăng nhập (tab **Code** cần gói trả phí).
-2. Trên trang này bấm **Code → Download ZIP**, rồi giải nén, ví dụ vào `Documents/SocialAI-Lite`.
+2. Tải file zip ở mục [Releases](https://github.com/dangkhoagms/SocialAI-Lite/releases/latest) (hoặc bấm **Code → Download ZIP** trên trang này), rồi giải nén, ví dụ vào `Documents/SocialAI-Lite`.
 3. Trong Claude mở tab **Code**, chọn thư mục đó và gửi:
 
    > Cài và chạy app này giúp tôi. Tôi không rành kỹ thuật, giải thích từng bước bằng tiếng Việt.
@@ -31,7 +43,7 @@ Claude làm theo [CLAUDE.md](CLAUDE.md): kiểm tra Node.js và Chrome, cài m�
 trình duyệt. Khi Claude hỏi chạy lệnh, bấm **Cho phép**. Sau đó màn cài đặt từng bước trong app hướng dẫn
 bạn thêm tài khoản Zalo (quét mã QR), Facebook và chọn AI.
 
-## Cài đặt (một lần)
+## Cài từ mã nguồn (dùng lệnh)
 
 1. Cài **Node.js 22** trở lên: https://nodejs.org (chọn bản LTS) và trình duyệt **Google Chrome**.
 2. Giải nén thư mục này, mở Terminal (macOS) hoặc PowerShell (Windows) tại thư mục đó, chạy:

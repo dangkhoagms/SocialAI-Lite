@@ -1,0 +1,39 @@
+# Gắn tag v<version> (trùng "version" trong package.json) rồi push tag:
+#   git tag v1.4.0 && git push origin v1.4.0
+# GitHub tự đóng gói và tạo Release có file zip cho người không dùng git.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check tag matches package.json
+        run: |
+          v="v$(node -p 'require("./package.json").version')"
+          if [ "$v" != "$GITHUB_REF_NAME" ]; then
+            echo "Tag $GITHUB_REF_NAME khác version $v trong package.json"; exit 1
+          fi
+
+      - name: Build packages
+        run: |
+          python3 scripts/package-extension.py
+          python3 scripts/pack-release.py
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            "dist/SocialAI-Lite-$GITHUB_REF_NAME.zip" \
+            dist/socialai-extension.zip \
+            --title "SocialAI Lite $GITHUB_REF_NAME" \
+            --notes-file .github/release-notes.md
