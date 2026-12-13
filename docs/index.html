@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SocialAI Lite: trả lời khách Zalo và Facebook ở một chỗ</title>
+  <meta name="description" content="Hộp thư bán hàng Zalo + Facebook có AI soạn sẵn câu trả lời, thẻ khách, tin mẫu, hẹn giờ, ghi chú và đơn hàng. Chạy trên máy của bạn.">
+  <meta property="og:title" content="SocialAI Lite: trả lời khách Zalo và Facebook ở một chỗ">
+  <meta property="og:description" content="AI soạn sẵn câu trả lời, bạn bấm gửi. Tài khoản và tin nhắn của khách nằm trên máy bạn.">
+  <meta property="og:image" content="screenshots/chat-zalo-vi.png">
+  <meta name="theme-color" content="#0F6B5C">
+  <link rel="icon" href="assets/icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+  <a class="skip" href="#main" data-i18n="skip">Bỏ qua, tới nội dung</a>
+  <header class="top">
+    <div class="wrap top-in">
+      <a class="brand" href="#main"><img src="assets/icon.png" alt="" width="32" height="32"><span>SocialAI Lite</span></a>
+      <nav aria-label="Điều hướng">
+        <a href="#views" data-i18n="nav.views">Xem app</a>
+        <a href="#day" data-i18n="nav.day">Tính năng</a>
+        <a href="#install" data-i18n="nav.install">Cài đặt</a>
+      </nav>
+      <div class="lang" role="group" aria-label="Ngôn ngữ / Language">
+        <button type="button" data-lang="vi" aria-pressed="true">VI</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+      <a class="btn small" href="https://github.com/dangkhoagms/SocialAI-Lite/releases/latest" data-i18n="nav.get">Tải về</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- Phần mở đầu: khung chat chạy thật, kể đúng việc app làm -->
+    <section class="hero wrap">
+      <div class="hero-copy">
+        <h1 data-i18n="hero.title">Trả lời khách Zalo và Facebook ở một chỗ, có AI soạn sẵn.</h1>
+        <p class="lead" data-i18n="hero.lead">Tin nhắn, bình luận và Fanpage về chung một hộp thư. AI viết sẵn câu trả lời, bạn đọc lại rồi bấm gửi. Tài khoản và tin nhắn của khách nằm trên máy bạn, không qua máy chủ nào khác.</p>
+        <div class="actions">
+          <a class="btn" href="https://github.com/dangkhoagms/SocialAI-Lite/releases/latest" data-i18n="hero.get">Tải SocialAI Lite</a>
+          <a class="link" href="https://github.com/dangkhoagms/SocialAI-Lite" data-i18n="hero.gh">Xem mã nguồn trên GitHub</a>
+        </div>
+        <p class="fine" data-i18n="hero.fine">Miễn phí cho cá nhân. Chạy trên macOS và Windows, cần Node.js 22 trở lên.</p>
+      </div>
+
+      <figure class="demo" id="demo" aria-label="Ví dụ một cuộc chat Messenger trong app" data-no-i18n>
+        <div class="demo-head">
+          <span class="av">TB</span>
+          <div><b>Trần Bình</b><small>Messenger, Page Mỹ phẩm Hoa Mai</small></div>
+          <span class="tagslot"><span class="tag t-orange">Chờ báo giá</span><span class="tag t-violet">Đã chốt</span></span>
+        </div>
+        <div class="demo-body">
+          <p class="b in">Page ơi bộ dưỡng da cho da dầu giá bao nhiêu ạ?</p>
+          <p class="b out">Dạ bộ 3 món 450k chị nhé, tặng kèm mặt nạ ạ</p>
+          <p class="b in step1">Có giao Bình Dương không page? Mình lấy 2 bộ</p>
+          <p class="b out step4">Dạ có chị ạ, 2 bộ em giao Bình Dương miễn phí, chị nhận trong 2 ngày.</p>
+        </div>
+        <div class="sug step2">
+          <span class="sug-ic" aria-hidden="true">✦</span>
+          <p><b>AI gợi ý:</b> Dạ có chị ạ, 2 bộ em giao Bình Dương miễn phí, chị nhận trong 2 ngày.</p>
+          <span class="sug-btn">Dùng câu này</span>
+        </div>
+        <div class="order step5"><b>Đơn mới</b> 2 bộ dưỡng da da dầu, 900.000đ</div>
+        <figcaption>
+          <span data-i18n="demo.cap">Dữ liệu mẫu, khách hàng hư cấu.</span>
+          <button type="button" class="replay" id="replay" data-i18n="demo.replay">Xem lại</button>
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- Xem app: danh sách bên trái, ảnh bên phải -->
+    <section id="views" class="block wrap">
+      <h2 data-i18n="views.title">Nhìn qua app trước khi tải</h2>
+      <div class="viewer">
+        <div class="view-list" role="tablist" aria-orientation="vertical" aria-label="Màn hình">
+          <button type="button" role="tab" aria-selected="true" data-tab="chat-zalo"><b data-i18n="v1.t">Chat Zalo</b><span data-i18n="v1.d">Thẻ màu trong danh sách, AI gợi ý câu trả lời, khung thông tin của khách.</span></button>
+          <button type="button" role="tab" aria-selected="false" data-tab="chat-messenger"><b data-i18n="v2.t">Messenger toàn màn hình</b><span data-i18n="v2.d">Gõ / để chèn tin mẫu, ghi chú nội bộ và đơn hàng cho từng khách.</span></button>
+          <button type="button" role="tab" aria-selected="false" data-tab="approve"><b data-i18n="v3.t">Duyệt câu AI soạn</b><span data-i18n="v3.d">Câu trả lời cho tin nhắn và bình luận chờ bạn sửa hoặc bấm gửi.</span></button>
+          <button type="button" role="tab" aria-selected="false" data-tab="zalo-qr"><b data-i18n="v4.t">Thêm Zalo bằng mã QR</b><span data-i18n="v4.d">Quét bằng điện thoại ngay trong app, thêm nhiều tài khoản liên tiếp.</span></button>
+        </div>
+        <figure class="shot" role="tabpanel">
+          <img id="view-img" data-shot="chat-zalo" src="screenshots/chat-zalo-vi.png" alt="" width="1600" height="1000">
+        </figure>
+      </div>
+    </section>
+
+    <!-- Một ngày bán hàng: tính năng xếp theo giờ dùng -->
+    <section id="day" class="block wrap">
+      <h2 data-i18n="day.title">Một ngày bán hàng với SocialAI</h2>
+      <p class="sub" data-i18n="day.sub">Mỗi tính năng đứng đúng chỗ bạn cần nó trong ngày.</p>
+      <ol class="day">
+        <li>
+          <time>8:00</time>
+          <div><h3 data-i18n="d1.t">Đọc bản tin sáng</h3><p data-i18n="d1.d">Workflow gom tin chưa trả lời, khách hẹn gọi lại hôm nay và kết quả quét nhóm đêm qua, gửi cho bạn qua Zalo.</p></div>
+        </li>
+        <li>
+          <time>9:00</time>
+          <div><h3 data-i18n="d2.t">Trả lời khách ở một hộp thư</h3><p data-i18n="d2.d">Zalo 1-1 và nhóm, Messenger, bình luận dưới bài viết, hộp thư Fanpage. AI soạn sẵn, gõ <kbd>/</kbd> để chèn tin mẫu, <code>{{ten}}</code> tự thành tên khách. Gửi ảnh, báo giá PDF bằng cách dán hoặc kéo thả.</p></div>
+        </li>
+        <li>
+          <time>11:30</time>
+          <div><h3 data-i18n="d3.t">Gắn thẻ, ghi chú, lên đơn</h3><p data-i18n="d3.d">Thẻ màu cho từng khách, lọc danh sách theo thẻ, giao thẻ cho nhân viên. Ghi chú nội bộ và đơn hàng nằm ngay cạnh cuộc chat.</p>
+            <p class="chips" data-no-i18n><span class="tag t-orange">Chờ báo giá</span><span class="tag t-blue">Đang giao</span><span class="tag t-green">Khách sỉ</span><span class="tag t-violet">Đã chốt</span></p></div>
+        </li>
+        <li>
+          <time>15:00</time>
+          <div><h3 data-i18n="d4.t">Tìm khách mới</h3><p data-i18n="d4.d">Quét nhóm Facebook tìm người hỏi "cần mua", "xin giá" và tách họ khỏi người bán. Tìm cửa hàng có số điện thoại trên Google Maps theo từng khu vực.</p></div>
+        </li>
+        <li>
+          <time>17:30</time>
+          <div><h3 data-i18n="d5.t">Chăm khách cũ, hẹn tin cho mai</h3><p data-i18n="d5.d">Gửi chiến dịch Zalo cho khách lọc theo thẻ, có tên khách và ảnh mẫu. Hẹn giờ gửi tin, xem ai đã nhắn lại. Từ khoá cấm chặn tin lỡ tay trước khi gửi.</p></div>
+        </li>
+      </ol>
+      <p class="aside" data-i18n="day.ai">AI soạn câu bằng OpenAI, Codex hoặc Claude, tuỳ bạn chọn. Không workflow nào tự nhắn cho khách: mọi tin đến tay khách đều do bạn bấm gửi.</p>
+    </section>
+
+    <!-- Riêng tư: chỉ đúng chỗ dữ liệu nằm -->
+    <section class="block wrap privacy">
+      <div>
+        <h2 data-i18n="pv.title">Dữ liệu nằm trong một thư mục trên máy bạn</h2>
+        <p class="sub" data-i18n="pv.sub">App chạy ở địa chỉ 127.0.0.1, tức là chính máy tính của bạn. Không có tài khoản SocialAI, không có máy chủ trung gian đọc tin của khách.</p>
+        <p class="warn" data-i18n="pv.warn">Đừng gửi thư mục data/ hay file .env cho ai: trong đó có phiên đăng nhập của bạn.</p>
+      </div>
+      <pre class="tree" aria-label="Thư mục data" data-no-i18n><span class="f">SocialAI-Lite/</span>
+├─ <span class="f">data/</span>
+│  ├─ <span data-i18n="pv.t1">phiên đăng nhập Zalo, Facebook</span>
+│  ├─ <span data-i18n="pv.t2">tin nhắn và bình luận của khách</span>
+│  ├─ <span data-i18n="pv.t3">thẻ, ghi chú, đơn hàng</span>
+│  └─ <span data-i18n="pv.t4">thư viện ảnh, tin mẫu</span>
+└─ .env  <span class="c" data-i18n="pv.t5">khoá AI của bạn</span></pre>
+    </section>
+
+    <!-- Cài đặt: đúng là một chuỗi bước nên đánh số -->
+    <section id="install" class="block wrap">
+      <h2 data-i18n="ins.title">Cài trong vài phút, không cần gõ lệnh</h2>
+      <ol class="steps">
+        <li><h3 data-i18n="ins.s1">Cài Node.js</h3><p data-i18n="ins.d1">Tải bản LTS ở <a href="https://nodejs.org">nodejs.org</a>, bấm Next đến hết. Máy cần có thêm Google Chrome.</p></li>
+        <li><h3 data-i18n="ins.s2">Tải và giải nén</h3><p data-i18n="ins.d2">Tải file SocialAI-Lite-v….zip ở trang Releases rồi giải nén.</p></li>
+        <li><h3 data-i18n="ins.s3">Nhấn đúp để chạy</h3><p data-i18n="ins.d3">Mở Start-SocialAI-Mac.command hoặc Start-SocialAI-Windows.bat. App tự mở trên trình duyệt và dẫn bạn thêm tài khoản từng bước.</p></li>
+      </ol>
+      <div class="ask">
+        <p data-i18n="ins.claude">Ngại tự cài? Mở thư mục app trong tab Code của app Claude rồi gửi câu này:</p>
+        <p class="b big" data-i18n="ins.prompt">Cài và chạy app này giúp tôi. Tôi không rành kỹ thuật, giải thích từng bước bằng tiếng Việt.</p>
+      </div>
+      <div class="actions">
+        <a class="btn" href="https://github.com/dangkhoagms/SocialAI-Lite/releases/latest" data-i18n="hero.get">Tải SocialAI Lite</a>
+        <a class="link" href="https://github.com/dangkhoagms/SocialAI-Lite#readme" data-i18n="ins.readme">Đọc hướng dẫn đầy đủ</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot wrap">
+    <span><img src="assets/icon.png" alt="" width="22" height="22"> SocialAI Lite, <span data-i18n="foot.by">làm bởi</span> <a href="https://dangkhoagms.com">dangkhoagms.com</a></span>
+    <span data-i18n="foot.license">Miễn phí cho cá nhân và phi thương mại (giấy phép PolyForm Noncommercial 1.0.0)</span>
+  </footer>
+
+  <script src="site.js"></script>
+</body>
+</html>
