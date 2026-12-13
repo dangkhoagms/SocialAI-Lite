@@ -1,3 +1,11 @@
+## What's new in v1.5.0 / Có gì mới
+
+- **Messenger** now has the Zalo chat tools: tags and tag filter, templates (type `/`), library images (Fanpage), scheduled messages, find in chat, notes and orders.
+  **Messenger** có đủ công cụ chat như Zalo: thẻ và lọc thẻ, tin mẫu (gõ `/`), ảnh thư viện (Fanpage), hẹn giờ gửi, tìm tin, ghi chú và đơn hàng.
+- **Full screen** for Zalo and Messenger chat (Esc to exit). / **Toàn màn hình** cho chat Zalo và Messenger (Esc để thoát).
+- **Zalo CRM:** contacts, campaigns, tags, staff, templates, image library and banned keywords.
+  **Quản lý Zalo:** danh bạ, chiến dịch, thẻ, nhân viên, tin mẫu, thư viện ảnh và từ khoá cấm.
+
 ## Download / Tải về
 
 **Get `SocialAI-Lite-v….zip` below.** You don't need git.

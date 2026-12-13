@@ -24,6 +24,14 @@ AI soạn sẵn câu trả lời, và giúp **tìm khách đang cần mua** tron
 |---|---|
 | ![Chờ duyệt](docs/screenshots/approve-vi.png) | ![Hộp thư có AI gợi ý](docs/screenshots/inbox-vi.png) |
 
+**Chat Zalo có thẻ, AI gợi ý và khung Thông tin hội thoại**
+
+![Chat Zalo có thẻ và khung thông tin](docs/screenshots/chat-zalo-vi.png)
+
+**Messenger toàn màn hình: gõ `/` để chèn tin mẫu, ghi chú và đơn hàng cho từng khách**
+
+![Messenger toàn màn hình với tin mẫu và ghi chú](docs/screenshots/chat-messenger-vi.png)
+
 **Thêm tài khoản Zalo bằng quét mã QR ngay trong app**
 
 ![Đăng nhập Zalo bằng mã QR](docs/screenshots/zalo-qr-vi.png)

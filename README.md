@@ -42,6 +42,14 @@ Everything runs on your own computer: your logins, cookies and customer messages
 |---|---|
 | ![Pending approval](docs/screenshots/approve-en.png) | ![Inbox with AI suggestion](docs/screenshots/inbox-en.png) |
 
+**Zalo chat with tags, AI suggestion and the conversation panel**
+
+![Zalo chat with tags and conversation info](docs/screenshots/chat-zalo-en.png)
+
+**Messenger in full screen: type `/` for templates, notes and orders per customer**
+
+![Messenger full screen with templates and notes](docs/screenshots/chat-messenger-en.png)
+
 **Add a Zalo account by scanning a QR code inside the app**
 
 ![Zalo QR sign-in](docs/screenshots/zalo-qr-en.png)
