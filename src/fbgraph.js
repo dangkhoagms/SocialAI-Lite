@@ -751,6 +751,19 @@ export async function sendReply(it, text) {
   return { fbId: r.message_id };
 }
 
+/** Gửi một ảnh (tệp trên máy) cho khách Messenger của Page — cùng giới hạn 24 giờ như tin chữ. */
+export async function sendReplyImage(it, { buf, name = "anh.jpg", mime = "image/jpeg" }) {
+  const p = page(it.pageId || pageIdOf(it.accountId));
+  if (!p) throw new Error("Page đã bị gỡ khỏi app");
+  if (it.kind !== "message" || !it.recipientId) throw new Error("không biết người nhận tin nhắn");
+  const lastIn = getDb().inbox.filter((x) => x.threadId === it.threadId && !x.fromMe).map((x) => Date.parse(x.at)).sort((a, b) => b - a)[0] || 0;
+  if (Date.now() - lastIn > 24 * 3600_000) throw new Error("khách nhắn đã quá 24 giờ — Facebook chỉ cho Page trả lời trong 24 giờ kể từ tin cuối của khách");
+  const form = new FormData();
+  form.append("filedata", new Blob([buf], { type: mime }), name);
+  const r = await graph("POST", `${p.id}/messages`, { token: p.token, form, params: { recipient: { id: it.recipientId }, messaging_type: "RESPONSE", message: { attachment: { type: "image", payload: { is_reusable: false } } } } });
+  return { fbId: r.message_id };
+}
+
 /** Danh sách Page dạng "tài khoản" cho Hộp thư (nhãn + trạng thái quét). */
 export function inboxAccounts() {
   return store().pages.filter((p) => p.enabled !== false).map((p) => ({ id: accountIdOf(p.id), platform: "facebook", via: "graph", label: `${p.name} (Page)`, lastPollAt: p.pollAt || null, nextAt: p.nextPollAt || null, error: p.pollError || p.error || "", live: "" }));

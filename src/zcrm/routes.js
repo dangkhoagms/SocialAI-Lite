@@ -57,6 +57,7 @@ export function registerZcrmRoutes(route, readJson) {
   route("POST", /^\/api\/zcrm\/qr-send$/, async (req) => { const b = await readJson(req); return (await zc()).sendMyQr(b.key, !!b.group); });
   route("GET", /^\/api\/zcrm\/scheduled$/, async (req) => (await zc()).listScheduled(zq(req).get("key") || ""));
   route("POST", /^\/api\/zcrm\/scheduled$/, async (req) => (await zc()).scheduleMessage(await readJson(req)));
+  route("POST", /^\/api\/zcrm\/messenger\/images$/, async (req) => (await zc()).sendMessengerImages(await readJson(req)));
   route("DELETE", /^\/api\/zcrm\/scheduled\/([\w-]+)$/, async (_r, [sid]) => (await zc()).cancelScheduled(sid));
   route("GET", /^\/api\/zcrm\/sync$/, async () => (await zc()).syncOverview());
   route("POST", /^\/api\/zcrm\/sync\/([\w-]+)$/, async (req, [aid]) => (await zc()).syncAccount(aid, (await readJson(req).catch(() => ({}))).what || "all"));

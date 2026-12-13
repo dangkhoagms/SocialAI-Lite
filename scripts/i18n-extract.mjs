@@ -65,8 +65,8 @@ function decode(s) {
   return s.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&nbsp;/g, " ").replace(/&#10;/g, "\n");
 }
 // Tệp server có chữ hiện thẳng lên giao diện (danh mục, mẫu workflow, chế độ, lỗi trả về).
-const SUB_DIRS = ["zchat", "zcrm"];
-const SERVER_FILES = ["src/workflows.js", "src/cham-soc.js", "src/boot.js", "src/leadcrm.js", "src/app.js", "src/zalo-qr.js", "src/zcrm/core.js", "src/zcrm/tags.js", "src/zcrm/content.js", "src/zcrm/people.js", "src/zcrm/friends.js", "src/zcrm/messaging.js", "src/zcrm/sync.js", "src/zcrm/campaigns.js"];
+const SUB_DIRS = ["zchat", "zcrm", "fbchat"];
+const SERVER_FILES = ["src/workflows.js", "src/cham-soc.js", "src/boot.js", "src/leadcrm.js", "src/app.js", "src/zalo-qr.js", "src/zcrm/core.js", "src/zcrm/tags.js", "src/zcrm/content.js", "src/zcrm/people.js", "src/zcrm/friends.js", "src/zcrm/messaging.js", "src/zcrm/sync.js", "src/zcrm/campaigns.js", "src/zcrm/messenger.js"];
 export const LEAD = /^[\s·•|:,;()\-–—→←↗✓✕×+*#/]+/;
 export const TRAIL = /[\s·•|,;(\-–—→←↗✓✕×+*#/]+$/;
 const norm = (s) => s.replace(/\s+/g, " ").trim();

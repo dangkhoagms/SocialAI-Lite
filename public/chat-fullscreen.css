@@ -1,0 +1,13 @@
+/* Khung chat toàn màn hình (public/chat-fullscreen.js): Zalo (.zc) và Facebook Messenger (.fbc).
+   Khung chat phủ kín cửa sổ, nằm trên thanh bên (30) nhưng dưới hộp thoại (50) và thông báo (80). */
+body.zc-full, body.fbc-full { overflow: hidden; }
+body.zc-full .zc, body.fbc-full .fbc { position: fixed; inset: 0; z-index: 45; height: 100vh; height: 100dvh; min-height: 0; border: 0; border-radius: 0; box-shadow: none; }
+
+/* Zalo */
+body.zc-full .zc-side-head .zc-sq[data-zc="full"] { color: #005AE0; background: #E5EFFF; }
+@media (min-width: 1400px) { body.zc-full .zc:not(.has-panel) { grid-template-columns: 380px 1fr; } body.zc-full .zc.has-panel { grid-template-columns: 380px 1fr 340px; } }
+
+/* Facebook Messenger */
+.fbc-side-head h2 { flex: 1; }
+.fbc-ib[data-fb="full"].on { background: var(--fb-sel); }
+@media (min-width: 1400px) { body.fbc-full .fbc:not(.has-panel) { grid-template-columns: 400px 1fr; } body.fbc-full .fbc.has-panel { grid-template-columns: 400px 1fr 340px; } }

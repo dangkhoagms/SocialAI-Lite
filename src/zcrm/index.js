@@ -5,7 +5,8 @@
  *   content.js    tin nhắn mẫu, thư viện ảnh, từ khoá cấm
  *   people.js     nhân viên, ghi chú, đơn hàng, danh bạ app, nhật ký liên hệ
  *   friends.js    kết bạn theo SĐT, biệt danh, ghim, tắt thông báo, tạo nhóm, chặn
- *   messaging.js  sticker, danh thiếp, mã QR, hẹn giờ gửi
+ *   messaging.js  sticker, danh thiếp, mã QR, hẹn giờ gửi (Zalo + Messenger)
+ *   messenger.js  Messenger: gửi ảnh thư viện / từ máy, gửi tin đã hẹn
  *   sync.js       đồng bộ dữ liệu + bảng tài khoản
  *   campaigns.js  chiến dịch remarketing có giới hạn an toàn
  * Khoá một cuộc trò chuyện: "<accountId>|<threadId>" (giống khung chat). Dữ liệu ở db.zcrm.
@@ -23,6 +24,7 @@ export * from "./content.js";
 export * from "./people.js";
 export * from "./friends.js";
 export * from "./messaging.js";
+export * from "./messenger.js";
 export * from "./sync.js";
 export * from "./campaigns.js";
 export { TAG_COLORS, ORDER_STATUS };
@@ -41,7 +43,7 @@ export function chatState() {
 }
 
 export function startZcrm() {
-  tasks.registerTicker("zcrm-scheduled", 20_000, () => runScheduled().catch((e) => log("error", `Hẹn giờ gửi Zalo: ${e.message}`)));
+  tasks.registerTicker("zcrm-scheduled", 20_000, () => runScheduled().catch((e) => log("error", `Hẹn giờ gửi tin: ${e.message}`)));
   tasks.registerTicker("zcrm-campaigns", 20_000, () => runCampaigns().catch((e) => log("error", `Chiến dịch Zalo: ${e.message}`)));
   tasks.registerTicker("zcrm-autosync", 3600_000, () => autoSync().catch(() => {}));
 }

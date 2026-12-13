@@ -8,7 +8,7 @@ import { paint, keepDraft, loadContacts, loadExtra } from "./render.js";
 import { clearFiles, addFiles, addLibraryImages, send, applyTemplate, wrapSelection } from "./compose.js";
 import { watchSync } from "./events.js";
 import { ZALO_COMMANDS } from "./actions-zalo.js";
-import { toggleFull } from "./fullscreen.js";
+import { zaloFullscreen } from "./fullscreen.js";
 
 
 const Z = () => window.__zcrm;
@@ -31,7 +31,7 @@ const GLOBAL = {
   tagbar: () => { S.tagBarHidden = !S.tagBarHidden; localStorage.setItem("zc.tagbar", S.tagBarHidden ? "0" : "1"); keepDraft(() => {}); },
   panel: () => { S.panel = !S.panel; localStorage.setItem("zc.panel", S.panel ? "1" : "0"); const c = current(); if (S.panel && c) loadExtra(c.key); keepDraft(() => {}); },
   "panel-sched": () => { S.panel = true; S.panelTab = "info"; localStorage.setItem("zc.panel", "1"); keepDraft(() => {}); $("#zp-sched")?.scrollIntoView({ block: "start" }); },
-  full: () => toggleFull(),
+  full: () => zaloFullscreen.toggle(),
   find: () => { S.findOn = !S.findOn; if (!S.findOn) S.find = ""; keepDraft(() => {}); $("#zc-find")?.focus(); },
   "find-x": () => { S.findOn = false; S.find = ""; keepDraft(() => {}); },
   tpl: () => { S.pop = S.pop?.type === "tpl" ? null : { type: "tpl", q: "" }; keepDraft(() => {}); },

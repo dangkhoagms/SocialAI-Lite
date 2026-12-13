@@ -4,6 +4,7 @@ import { id, nowIso } from "../util.js";
 import { addActivity } from "../activity.js";
 import * as inbox from "../inbox.js";
 import { z, clean, needKey, splitKey, api, needUid, tType } from "./core.js";
+import { sendMessengerText } from "./messenger.js";
 
 /* ============================ Sticker / danh thiếp / QR ============================ */
 
@@ -66,7 +67,8 @@ export function scheduleMessage(b = {}) {
   if (!at || at < Date.now() + 30_000) throw new Error("chọn thời điểm sau ít nhất 1 phút");
   if (at > Date.now() + 60 * 864e5) throw new Error("chỉ hẹn trong vòng 60 ngày");
   const c = z();
-  const s = { id: id("hg"), key, group: !!b.group, name: clean(b.name, 80), text, at: new Date(at).toISOString(), status: "cho", createdAt: nowIso() };
+  const platform = b.platform === "facebook" ? "facebook" : "zalo";
+  const s = { id: id("hg"), key, platform, group: !!b.group, name: clean(b.name, 80), text, at: new Date(at).toISOString(), status: "cho", createdAt: nowIso() };
   c.scheduled.push(s);
   saveDb();
   return s;
@@ -76,6 +78,11 @@ export async function runScheduled() {
   const c = z();
   const due = c.scheduled.filter((x) => x.status === "cho" && Date.parse(x.at) <= Date.now());
   for (const s of due) {
+    if (s.platform === "facebook") {
+      try { await sendMessengerText(s.key, s.text); s.status = "da-gui"; s.sentAt = nowIso(); }
+      catch (e) { s.status = "loi"; s.error = e.message; }
+      continue;
+    }
     const { accountId, threadId } = splitKey(s.key);
     if (!inbox.zaloApi(accountId)) { if (Date.now() - Date.parse(s.at) > 6 * 3600_000) { s.status = "loi"; s.error = "Zalo không trực tuyến lúc hẹn"; } continue; }
     try { await inbox.sendZaloTo(accountId, threadId, s.group, s.text); s.status = "da-gui"; s.sentAt = nowIso(); }

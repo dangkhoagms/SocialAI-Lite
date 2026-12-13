@@ -93,7 +93,7 @@ export const bannedSection = {
   async render(el) {
     const list = await api("GET", "/api/zcrm/banned");
     el.innerHTML = `<div class="zs-bar"><h2>Lọc từ khoá cấm</h2></div>
-      <p class="muted">Mọi tin Zalo gửi đi (bạn gõ, AI soạn, hẹn giờ, chiến dịch) có chứa từ khoá dưới đây sẽ bị chặn lại. Không phân biệt hoa thường.</p>
+      <p class="muted">Mọi tin gửi đi qua Zalo và Messenger (bạn gõ, AI soạn, hẹn giờ, chiến dịch) có chứa từ khoá dưới đây sẽ bị chặn lại. Không phân biệt hoa thường.</p>
       <form class="zs-bar" id="bw"><input name="w" placeholder="Nhập từ khoá, nhiều từ cách nhau bằng dấu phẩy" required><button class="primary" type="submit">${ico("plus")} Thêm</button></form>
       <div class="zs-words">${list.map((b) => `<span class="zd-chip">${esc(b.word)} <button type="button" data-del="${esc(b.id)}" aria-label="Bỏ ${esc(b.word)}">×</button></span>`).join("") || `<span class="muted">Chưa có từ khoá nào.</span>`}</div>`;
     const again = () => { window.__zchat?.reloadCrm(); this.render(el); };

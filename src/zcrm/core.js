@@ -16,7 +16,7 @@ export function z() {
   return c;
 }
 export const clean = (s, n = 200) => String(s ?? "").replace(/\s+/g, " ").trim().slice(0, n);
-export const needKey = (key) => { if (!/^[\w-]+\|\d{1,30}$/.test(String(key || ""))) throw new Error("mã cuộc trò chuyện không hợp lệ"); return String(key); };
+export const needKey = (key) => { if (!/^[\w-]+\|[\w.:-]{1,80}$/.test(String(key || ""))) throw new Error("mã cuộc trò chuyện không hợp lệ"); return String(key); };
 export const splitKey = (key) => { const [accountId, threadId] = needKey(key).split("|"); return { accountId, threadId }; };
 export const accLabel = (accId) => getDb().accounts.find((a) => a.id === accId)?.label || accId;
 export function api(accId) {

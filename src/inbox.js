@@ -978,6 +978,7 @@ export async function suggestReply(itemId) {
 
 /** Gửi 1 tin tới khách của item (dùng chung cho trả lời + remarketing). */
 export async function sendToItem(it, text) {
+  if (it.platform === "zalo" || it.kind === "message") checkBanned(text);
   if (it.via === "graph") {
     try { await fbgraph.sendReply(it, text); }
     catch (err) { addActivity({ type: "reply", status: "failed", accountId: it.accountId, platform: it.platform, url: it.url, target: it.author, text, note: `Page · khách viết: ${String(it.text || "").slice(0, 150)}`, error: err.message }); throw err; }
@@ -994,7 +995,6 @@ export async function sendToItem(it, text) {
     if (it.platform === "zalo") {
       const z = zalo.get(acc.id);
       if (!z) throw new Error("Zalo chưa kết nối — bấm Làm mới trước");
-      checkBanned(text);
       await z.api.sendMessage(zaloStyled(text), it.threadId, it.threadType);
     } else if (it.kind === "message") {
       await replyMessenger(acc, it, text);

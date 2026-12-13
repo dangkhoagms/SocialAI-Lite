@@ -1,5 +1,11 @@
-/* Hộp thư Facebook kiểu Messenger: danh sách đoạn chat bên trái, khung chat bong bóng xanh/xám bên phải. */
+/* Hộp thư Facebook kiểu Messenger: danh sách đoạn chat bên trái, khung chat bong bóng xanh/xám bên phải.
+   Công cụ quản lý chat dùng chung với Zalo (thẻ, tin mẫu, ảnh thư viện, hẹn giờ, ghi chú, đơn hàng)
+   nằm trong public/fbchat/: crm.js (trạng thái), views.js (HTML), actions.js (nút bấm, gửi ảnh). */
 const { $, api, esc, toast } = window.__app;
+import { createChatFullscreen } from "./chat-fullscreen.js";
+import { C, ctx, canCrm, loadCrm, loadExtra } from "./fbchat/crm.js";
+import { listTags, listFilters, tagMatch, headButtons, findBar, highlight, schedBar, tagBar, tools, popHtml, filesHtml, panelHtml } from "./fbchat/views.js";
+import { onCrmClick, onCrmChange, onCrmSubmit, onCrmInput, onCrmKey, sendWithCrm, clearFiles } from "./fbchat/actions.js";
 
 const S = { filter: "all", sel: "", q: "", drafts: {}, data: null, accId: "", root: null };
 const COLORS = ["#F35369", "#FF7E29", "#FFBA00", "#36C565", "#0BC2C2", "#1877F2", "#8B5CF6", "#E040A0"];
@@ -15,8 +21,20 @@ const I = {
   info: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M12 11v6M12 7.2v.1" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>`,
   refresh: `<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 4v4h-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`,
   ext: `<svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`,
+  expand: `<svg viewBox="0 0 24 24"><path d="M4.5 9V4.5H9M15 4.5h4.5V9M19.5 15v4.5H15M9 19.5H4.5V15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`,
+  shrink: `<svg viewBox="0 0 24 24"><path d="M9 4.5V9H4.5M19.5 9H15V4.5M15 19.5V15h4.5M4.5 15H9v4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`,
   check: `<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.4" fill="none"/><path d="m5 8.2 2 2 4-4.4" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
 };
+
+/** Toàn màn hình: khung chat phủ kín cửa sổ (public/chat-fullscreen.js). */
+const full = createChatFullscreen({
+  bodyClass: "fbc-full",
+  storageKey: "fbc.full",
+  attr: 'data-fb="full"',
+  cls: "fbc-ib",
+  icon: (on) => (on ? I.shrink : I.expand),
+  route: /^#\/facebook\/inbox\b/,
+});
 
 function avatar(name, size = 56, pic = "") {
   if (pic) return `<img class="fbc-av" src="${esc(pic)}" alt="" referrerpolicy="no-referrer" style="width:${size}px;height:${size}px">`;
@@ -101,7 +119,7 @@ const accName = (id) => String(accOf(id)?.label || "").replace(/\s*\(Page\)$/, "
 
 function listHtml(list) {
   const f = S.q.toLowerCase();
-  const shown = list.filter((t) => (S.filter !== "unread" || t.unread) && (!f || `${t.name} ${t.preview}`.toLowerCase().includes(f)));
+  const shown = list.filter((t) => (S.filter !== "unread" || t.unread) && tagMatch(t.key) && (!f || `${t.name} ${t.preview}`.toLowerCase().includes(f)));
   if (!shown.length) return `<div class="fbc-empty-list">${list.length ? (f ? "Không tìm thấy kết quả" : "Không có đoạn chat chưa đọc") : "Chưa có tin nhắn nào."}</div>`;
   const many = new Set(list.map((t) => t.accountId)).size > 1;
   return shown.map((t) => `<button type="button" class="fbc-th ${t.key === S.sel ? "on" : ""} ${t.unread ? "unread" : ""}" data-th="${esc(t.key)}">
@@ -110,6 +128,7 @@ function listHtml(list) {
         <b>${esc(t.name)}</b>
         <span class="fbc-th-sub"><span class="fbc-prev">${t.lastOut ? "Bạn: " : ""}${esc(String(t.preview || "").replace(/\s+/g, " "))}</span><span class="fbc-dot-sep">·</span><time>${ago(t.lastAt)}</time></span>
         ${many ? `<span class="fbc-th-acc">${esc(accName(t.accountId))}</span>` : ""}
+        ${listTags(t.key)}
       </span>
       ${t.unread ? `<span class="fbc-unread" aria-label="${t.unread} tin chưa đọc"></span>` : ""}
     </button>`).join("");
@@ -118,7 +137,7 @@ function listHtml(list) {
 function chatHtml(t) {
   if (!t) return `<div class="fbc-blank"><div>${I.send}</div><b>Chọn một đoạn chat</b><span>Tin nhắn của khách trên Messenger sẽ hiện ở đây.</span></div>`;
   const acc = accOf(t.accountId);
-  const msgs = [];
+  let msgs = [];
   const mine = t.items.filter((x) => x.fromMe);
   for (const it of t.items) {
     if (it.fromMe) { msgs.push({ out: true, at: it.at, text: it.text, media: it.media }); continue; }
@@ -126,6 +145,8 @@ function chatHtml(t) {
     if (it.reply && !mine.some((x) => x.text === it.reply.text && Math.abs(Date.parse(x.at) - Date.parse(it.reply.at)) < 5 * 60_000)) msgs.push({ out: true, at: it.reply.at, text: it.reply.text, sent: true });
   }
   msgs.sort((a, b) => (a.at < b.at ? -1 : 1));
+  const total = msgs.length;
+  if (C.find) msgs = msgs.filter((m) => String(m.text || "").toLowerCase().includes(C.find.toLowerCase()));
   let html = "";
   const near = (a, b) => a && b && (a.sender || "") === (b.sender || "") && Math.abs(Date.parse(a.at) - Date.parse(b.at)) < 10 * 60_000;
   for (let i = 0; i < msgs.length; i++) {
@@ -137,12 +158,13 @@ function chatHtml(t) {
     const tip = `${hm(m.at)}${m.it?.status === "ignored" ? " · đã bỏ qua" : ""}`;
     const txt = m.text && !(m.media && /^\[(ảnh|video|tệp)\]$/.test(m.text)) ? m.text : "";
     const showSender = m.sender && (first || m.sender !== prev?.sender);
-    const body = `${m.media ? mediaHtml(m.media, t.url) : ""}${txt ? `<div class="fbc-bub" title="${tip}">${linkify(txt)}</div>` : ""}`;
+    const body = `${m.media ? mediaHtml(m.media, t.url) : ""}${txt ? `<div class="fbc-bub" title="${tip}">${highlight(linkify(txt))}</div>` : ""}`;
     if (m.out) html += `<div class="fbc-row out ${pos}"><div class="fbc-stack">${body}</div></div>`;
     else html += `${showSender ? `<div class="fbc-sender">${esc(m.sender)}</div>` : ""}<div class="fbc-row in ${pos}"><span class="fbc-row-av">${last ? avatar(m.sender || t.name, 28) : ""}</span><div class="fbc-stack">${body}</div></div>`;
   }
   const lastMsg = msgs[msgs.length - 1];
-  if (lastMsg?.out) html += `<div class="fbc-seen">${lastMsg.sent ? `${I.check} Đã gửi từ app` : "Đã gửi"}</div>`;
+  if (C.find && !msgs.length) html = `<div class="fbc-time">Không có tin nào chứa "${esc(C.find)}".</div>`;
+  if (lastMsg?.out && !C.find) html += `<div class="fbc-seen">${lastMsg.sent ? `${I.check} Đã gửi từ app` : "Đã gửi"}</div>`;
   const theirs = t.items.filter((x) => !x.fromMe);
   const target = [...theirs].reverse().find((x) => !x.reply && x.status !== "ignored") || theirs[theirs.length - 1];
   const sug = target && !target.reply && target.suggestion ? target.suggestion : "";
@@ -156,17 +178,24 @@ function chatHtml(t) {
       ${target && !target.reply && target.status !== "ignored" ? `<button type="button" class="fbc-ib txt" data-fb="ignore" title="Không cần trả lời">Bỏ qua</button>` : ""}
       ${t.url ? `<a class="fbc-ib" href="${esc(t.url)}" target="_blank" rel="noopener" title="Mở trên Facebook" aria-label="Mở trên Facebook">${I.ext}</a>` : ""}
       <button type="button" class="fbc-ib" data-fb="refresh" title="Quét tin mới" aria-label="Quét tin mới">${I.refresh}</button>
+      ${headButtons(t)}
     </header>
+    ${findBar(total, msgs.length)}
     <div class="fbc-msgs" id="fbc-msgs">
       <div class="fbc-intro">${avatar(t.name, 60)}<b>${esc(t.name)}</b><span>${acc?.via === "graph" ? "Khách nhắn tới Page qua Messenger" : "Messenger"}</span></div>
       ${html}
     </div>
+    ${schedBar(t.key)}
     <footer class="fbc-foot">
+      ${popHtml(t.name)}
+      ${tagBar(t.key)}
       ${sug ? `<div class="fbc-sug"><span class="fbc-sug-ic">${I.spark}</span><span class="fbc-sug-txt">${esc(sug)}</span><button type="button" data-fb="use">Dùng</button></div>` : ""}
+      ${filesHtml()}
+      ${tools(t)}
       <div class="fbc-comp">
         <button type="button" class="fbc-ib blue" data-fb="suggest" title="AI gợi ý câu trả lời" aria-label="AI gợi ý">${I.spark}</button>
         <div class="fbc-input"><textarea id="fbc-input" rows="1" placeholder="Aa" data-target="${esc(target?.id || "")}" ${target ? "" : "disabled"}>${esc(draft)}</textarea></div>
-        <button type="button" class="fbc-ib blue fbc-send" data-fb="send" aria-label="${draft.trim() ? "Gửi" : "Gửi 👍"}">${draft.trim() ? I.send : I.like}</button>
+        <button type="button" class="fbc-ib blue fbc-send" data-fb="send" aria-label="${draft.trim() || C.files.length ? "Gửi" : "Gửi 👍"}">${draft.trim() || C.files.length ? I.send : I.like}</button>
       </div>
     </footer>`;
 }
@@ -183,55 +212,66 @@ function paint(root, { keepScroll = false } = {}) {
   const focused = document.activeElement?.id;
   const unread = list.filter((x) => x.unread).length;
   const accs = S.data.accounts;
-  root.innerHTML = `<div class="fbc ${t ? "has-sel" : ""}">
+  root.innerHTML = `<div class="fbc ${t ? "has-sel" : ""} ${C.panel && t && canCrm(t.key) ? "has-panel" : ""}">
     <aside class="fbc-side">
       <div class="fbc-side-head"><h2>Đoạn chat</h2>
-        <button type="button" class="fbc-ib" data-fb="refresh" title="Quét tin mới" aria-label="Quét tin mới">${I.refresh}</button></div>
+        <button type="button" class="fbc-ib" data-fb="refresh" title="Quét tin mới" aria-label="Quét tin mới">${I.refresh}</button>${full.button()}</div>
       <label class="fbc-search">${I.search}<input id="fbc-q" type="search" placeholder="Tìm kiếm trên Messenger" value="${esc(S.q)}" autocomplete="off"></label>
       <nav class="fbc-chips">${[["all", "Tất cả"], ["unread", `Chưa đọc${unread ? ` (${unread})` : ""}`]].map(([k, n]) => `<button type="button" class="${S.filter === k ? "on" : ""}" data-filter="${k}">${n}</button>`).join("")}</nav>
+      ${listFilters()}
       ${accs.some((a) => a.error) ? `<div class="fbc-warn">${accs.filter((a) => a.error).map((a) => `${esc(a.label)}: ${esc(a.error)}`).join("<br>")}</div>` : ""}
       <div class="fbc-list">${listHtml(list)}</div>
       <div class="fbc-side-foot muted">${accs.length ? `Quét tối đa 10 phút/lần${accs[0]?.lastPollAt ? ` · lần cuối ${hm(accs[0].lastPollAt)}` : ""}. Trả lời chỉ gửi khi bạn bấm.` : "Chưa có tài khoản Facebook / Page nào."}</div>
     </aside>
     <section class="fbc-chat">${chatHtml(t)}</section>
+    ${panelHtml(t, t ? avatar(t.name, 72) : "")}
   </div>`;
   const msgs = $("#fbc-msgs");
   if (msgs) msgs.scrollTop = keepScroll && !nearBottom ? prevTop : msgs.scrollHeight;
   const nl = $(".fbc-list"); if (nl) nl.scrollTop = listTop;
   const ta = $("#fbc-input");
   if (ta) { grow(ta); if (focused === "fbc-input") { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } }
-  if (focused === "fbc-q") { const q = $("#fbc-q"); q.focus(); q.setSelectionRange(q.value.length, q.value.length); }
+  for (const id of ["fbc-q", "fbx-find"]) if (focused === id) { const q = $(`#${id}`); q?.focus(); q?.setSelectionRange(q.value.length, q.value.length); }
 }
 
 async function send() {
   const ta = $("#fbc-input");
-  const text = ta?.value.trim() || "👍";
+  const raw = ta?.value.trim() || "";
+  const text = raw || (C.files.length ? "" : "👍");
   const iid = ta?.dataset.target;
   if (!iid) return toast("Không có tin của khách để trả lời", "bad");
   const btn = $(".fbc-send", S.root);
   btn.disabled = true; ta.disabled = true;
   try {
-    await api("POST", `/api/inbox/${iid}/reply`, { text });
+    if (!(await sendWithCrm(text))) await api("POST", `/api/inbox/${iid}/reply`, { text });
     const t = threads().find((x) => x.key === S.sel);
     if (t?.threadId) await api("POST", "/api/inbox/thread-read", { accountId: t.accountId, threadId: t.threadId }).catch(() => {});
     delete S.drafts[S.sel];
     toast("Đã gửi", "ok");
     await window.__fbchat.reload();
-  } catch (err) { toast(err.message, "bad"); btn.disabled = false; ta.disabled = false; ta.focus(); }
+  } catch (err) { if (err.message !== "banned") toast(err.message, "bad"); btn.disabled = false; ta.disabled = false; ta.focus(); }
 }
 
 function setSendIcon() {
   const ta = $("#fbc-input"), b = $(".fbc-send", S.root);
-  if (ta && b) b.innerHTML = ta.value.trim() ? I.send : I.like;
+  if (ta && b) b.innerHTML = ta.value.trim() || C.files.length ? I.send : I.like;
+}
+
+/** Đổi cuộc trò chuyện: bỏ ảnh chờ gửi, tìm kiếm, danh sách mẫu của cuộc cũ. */
+function select(key) {
+  if (key !== S.sel) { clearFiles(); C.pop = null; C.find = ""; C.findOn = false; }
+  S.sel = key;
+  if (key) loadExtra(key);
 }
 
 async function onClick(e) {
   const root = S.root;
+  if (await onCrmClick(e)) return;
   const fl = e.target.closest("[data-filter]");
   if (fl) { S.filter = fl.dataset.filter; return paint(root); }
   const th = e.target.closest("[data-th]");
   if (th) {
-    S.sel = th.dataset.th;
+    select(th.dataset.th);
     paint(root);
     $("#fbc-input")?.focus();
     const t = threads().find((x) => x.key === S.sel);
@@ -242,10 +282,11 @@ async function onClick(e) {
   if (!b) return;
   const act = b.dataset.fb;
   const t = threads().find((x) => x.key === S.sel);
-  if (act === "back") { S.sel = ""; return paint(root); }
+  if (act === "back") { select(""); return paint(root); }
+  if (act === "full") return full.toggle();
   if (act === "send") {
     const ta = $("#fbc-input");
-    if (!ta?.value.trim() && !confirm("Gửi biểu tượng 👍 cho khách?")) return;
+    if (!ta?.value.trim() && !C.files.length && !confirm("Gửi biểu tượng 👍 cho khách?")) return;
     return send();
   }
   if (act === "use") { const ta = $("#fbc-input"); ta.value = $(".fbc-sug-txt", root).textContent; S.drafts[S.sel] = ta.value; grow(ta); setSendIcon(); ta.focus(); return; }
@@ -278,22 +319,27 @@ async function onClick(e) {
 function onInput(e) {
   if (e.target.id === "fbc-input") { S.drafts[S.sel] = e.target.value; grow(e.target); setSendIcon(); }
   if (e.target.id === "fbc-q") { S.q = e.target.value; $(".fbc-list", S.root).innerHTML = listHtml(threads()); }
+  onCrmInput(e);
 }
 function onKey(e) {
+  if (onCrmKey(e)) return;
   if (e.target.id === "fbc-input" && e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (e.target.value.trim()) send(); }
-  if (e.key === "Escape" && S.sel) { S.sel = ""; paint(S.root); }
+  if (e.key === "Escape" && S.sel) { e.stopPropagation(); select(""); paint(S.root); }
 }
 
 window.__fbchat = {
   async render(root) {
     S.root = root;
+    full.install();
     if (S.accId !== (window.__acc || "")) { S.accId = window.__acc || ""; S.sel = ""; }
-    root.onclick = onClick; root.oninput = onInput; root.onkeydown = onKey; root.onchange = null;
+    root.onclick = onClick; root.oninput = onInput; root.onkeydown = onKey; root.onchange = onCrmChange; root.onsubmit = onCrmSubmit;
+    Object.assign(ctx, { S, threads, repaint: () => paint(root, { keepScroll: true }), reload: () => window.__fbchat.reload() });
     const q = new URLSearchParams({ platform: "facebook", limit: "2000", ...(S.accId ? { accountId: S.accId } : {}) });
-    S.data = await api("GET", `/api/inbox?${q}`);
+    [S.data] = await Promise.all([api("GET", `/api/inbox?${q}`), loadCrm()]);
     S.data.items = S.data.items.filter((it) => it.platform === "facebook");
     S.data.accounts = S.data.accounts.filter((a) => a.platform === "facebook" && (!S.accId || a.id === S.accId));
     paint(root, { keepScroll: true });
+    if (S.sel && !C.extra[S.sel]) loadExtra(S.sel);
     return S.data;
   },
   async reload() { if (S.root?.isConnected) return this.render(S.root); },

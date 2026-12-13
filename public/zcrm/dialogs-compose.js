@@ -113,12 +113,12 @@ export function pickSticker({ accountId, onPick }) {
 
 /* ----------------------------- Hẹn giờ gửi ----------------------------- */
 const localInput = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
-export function schedule({ key, group, name, text = "", onDone }) {
+export function schedule({ key, group, name, text = "", platform = "zalo", onDone }) {
   const tomorrow8 = new Date(); tomorrow8.setDate(tomorrow8.getDate() + 1); tomorrow8.setHours(8, 0, 0, 0);
   const m = dialog(`Hẹn giờ gửi tới ${esc(name || "")}`, `<textarea id="sc-t" rows="4" placeholder="Nội dung tin nhắn">${esc(text)}</textarea>
     <div class="zd-row"><input id="sc-at" type="datetime-local" value="${localInput(new Date(Date.now() + 3600_000))}">
     <button type="button" class="sm ghost" data-add="30">+30 phút</button><button type="button" class="sm ghost" data-add="120">+2 giờ</button><button type="button" class="sm ghost" data-at="${tomorrow8.toISOString()}">8h sáng mai</button></div>
-    <p class="muted">App phải đang mở và Zalo đang kết nối vào giờ hẹn. Xem / huỷ ở khung Thông tin hội thoại.</p>`, { foot: `<button type="button" data-close>Huỷ</button><button type="button" class="primary" id="sc-ok">${ico("clock")} Hẹn giờ</button>` });
+    <p class="muted">${platform === "facebook" ? "App phải đang mở vào giờ hẹn. Page chỉ gửi được trong 24 giờ kể từ tin cuối của khách (quy định của Facebook)." : "App phải đang mở và Zalo đang kết nối vào giờ hẹn."} Xem / huỷ ở khung Thông tin hội thoại.</p>`, { foot: `<button type="button" data-close>Huỷ</button><button type="button" class="primary" id="sc-ok">${ico("clock")} Hẹn giờ</button>` });
   m.onclick = (e) => {
     const a = e.target.closest("[data-add]"), b = e.target.closest("[data-at]");
     if (a) m.querySelector("#sc-at").value = localInput(new Date(Date.now() + Number(a.dataset.add) * 60000));
@@ -128,7 +128,7 @@ export function schedule({ key, group, name, text = "", onDone }) {
     e.target.disabled = true;
     try {
       const at = new Date(m.querySelector("#sc-at").value).toISOString();
-      await api("POST", "/api/zcrm/scheduled", { key, group, name, text: m.querySelector("#sc-t").value, at });
+      await api("POST", "/api/zcrm/scheduled", { key, group, name, platform, text: m.querySelector("#sc-t").value, at });
       toast(`Đã hẹn gửi lúc ${new Date(at).toLocaleString("vi-VN")}`, "ok");
       closeModal(); onDone?.();
     } catch (err) { toast(err.message, "bad"); e.target.disabled = false; }
@@ -160,7 +160,7 @@ export function mediaAll(photos, name) {
 export async function assignTags({ key, name, onDone }) {
   const [tags, extra] = await Promise.all([store.tags({ fresh: true }), api("GET", `/api/zcrm/thread?key=${encodeURIComponent(key)}`)]);
   const on = new Set(extra.tags || []);
-  const m = dialog(`Gắn thẻ · ${esc(name || "")}`, tags.length ? `<div class="zd-tagpick">${tags.map((t) => `<button type="button" class="zc-tbt ${on.has(t.id) ? "on" : ""}" style="--tg:${esc(t.color)}" data-t="${esc(t.id)}">${t.kind === "chi-dinh" ? "* " : ""}${esc(t.name)}</button>`).join("")}</div>` : `<p class="muted">Chưa có thẻ — tạo ở Quản lý Zalo → Quản lý thẻ.</p>`, { foot: `<button type="button" class="primary" data-close>Xong</button>` });
+  const m = dialog(`Gắn thẻ · ${esc(name || "")}`, tags.length ? `<div class="zd-tagpick">${tags.map((t) => `<button type="button" data-no-i18n class="zc-tbt ${on.has(t.id) ? "on" : ""}" style="--tg:${esc(t.color)}" data-t="${esc(t.id)}">${t.kind === "chi-dinh" ? "* " : ""}${esc(t.name)}</button>`).join("")}</div>` : `<p class="muted">Chưa có thẻ — tạo ở Quản lý Zalo → Quản lý thẻ.</p>`, { foot: `<button type="button" class="primary" data-close>Xong</button>` });
   m.onclick = async (e) => {
     const b = e.target.closest("[data-t]");
     if (!b) return;

@@ -210,9 +210,20 @@
 .zm-aud { display: flex; align-items: center; gap: 10px; }
 @media (max-width: 900px) { .zs, .zs-split, .zk-body, .zm-steps { grid-template-columns: 1fr; } .zd-split { grid-template-columns: 1fr; } }
 
-/* ------------------------------ Chat toàn màn hình ------------------------------ */
-/* Khung chat phủ kín cửa sổ, nằm trên thanh bên (30) nhưng dưới hộp thoại (50) và thông báo (80). */
-body.zc-full { overflow: hidden; }
-body.zc-full .zc { position: fixed; inset: 0; z-index: 45; height: 100vh; height: 100dvh; min-height: 0; border: 0; border-radius: 0; box-shadow: none; }
-body.zc-full .zc-side-head .zc-sq[data-zc="full"] { color: #005AE0; background: #E5EFFF; }
-@media (min-width: 1400px) { body.zc-full .zc:not(.has-panel) { grid-template-columns: 380px 1fr; } body.zc-full .zc.has-panel { grid-template-columns: 380px 1fr 340px; } }
+/* ------------------------------ Messenger: công cụ chat dùng chung ------------------------------ */
+.fbc.has-panel { grid-template-columns: 360px 1fr 320px; }
+.fbc .zc-panel svg.ico, .fbc .zc-tagbar svg.ico, .fbc .zc-tools svg.ico, .fbc .zc-schedbar svg.ico { width: 18px; height: 18px; }
+.fbc-ib.on { background: var(--fb-sel); }
+.fbc-ib svg.ico { width: 20px; height: 20px; }
+.fbx-filters { display: flex; gap: 6px; padding: 0 16px 8px; }
+.fbx-filters select { flex: 1; min-width: 0; padding: 4px 8px; font-size: 13px; border-radius: 16px; }
+.fbc-th-main .zc-tags { margin-top: 3px; }
+.fbc-foot { position: relative; }
+.fbc-foot .zc-tagbar { padding: 6px 0; }
+.fbx-tools { padding: 2px 0 4px; }
+.zc-tool:disabled { opacity: .4; cursor: not-allowed; }
+.fbx-find { border-bottom: 1px solid var(--fb-line); }
+.fbc .zc-schedbar { margin: 0 12px 6px; }
+.fbc-bub mark { background: #FFE58F; color: inherit; padding: 0 1px; border-radius: 2px; }
+@media (max-width: 1280px) { .fbc.has-panel { grid-template-columns: 300px 1fr 300px; } }
+@media (max-width: 1100px) { .fbc.has-panel { grid-template-columns: 1fr 320px; } .fbc.has-panel .fbc-side { display: none; } }

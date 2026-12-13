@@ -20,7 +20,7 @@ export function tagsOf(key) {
   return visibleTags().filter((t) => ids.includes(t.id));
 }
 
-export const chip = (t, cls = "") => `<span class="zc-tag ${cls}" style="--tg:${esc(t.color)}">${t.kind === "chi-dinh" ? "* " : ""}${esc(t.name)}</span>`;
+export const chip = (t, cls = "") => `<span data-no-i18n class="zc-tag ${cls}" style="--tg:${esc(t.color)}">${t.kind === "chi-dinh" ? "* " : ""}${esc(t.name)}</span>`;
 
 export const pinned = (key) => !!S.crm?.pins?.[key];
 

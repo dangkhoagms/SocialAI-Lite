@@ -48,4 +48,4 @@ export { closeModal };
 export const readB64 = (f) => new Promise((ok, bad) => { const r = new FileReader(); r.onload = () => ok(String(r.result)); r.onerror = () => bad(new Error(`không đọc được ${f.name}`)); r.readAsDataURL(f); });
 
 export const fmtDate = (iso) => (iso ? new Date(iso).toLocaleString("vi-VN", { year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }) : "--");
-export const tagChip = (t) => `<span class="zc-tag" style="--tg:${esc(t.color)}">${t.kind === "chi-dinh" ? "* " : ""}${esc(t.name)}</span>`;
+export const tagChip = (t) => `<span data-no-i18n class="zc-tag" style="--tg:${esc(t.color)}">${t.kind === "chi-dinh" ? "* " : ""}${esc(t.name)}</span>`;

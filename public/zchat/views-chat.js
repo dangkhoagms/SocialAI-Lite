@@ -19,7 +19,7 @@ export function tagBarHtml(key) {
   return `<div class="zc-tagbar ${S.tagBarHidden ? "min" : ""}">
     <button type="button" class="zc-tb-btn" data-zc="tagbar" title="${S.tagBarHidden ? "Hiện thanh thẻ" : "Thu gọn thanh thẻ"}" aria-label="Thu gọn / hiện thanh thẻ">${ico("chevron")}</button>
     <button type="button" class="zc-tb-btn" data-zc="newtag" title="Tạo thẻ mới" aria-label="Tạo thẻ mới">${ico("plus")}</button>
-    <div class="zc-tb-list">${tags.length ? tags.map((t) => `<button type="button" class="zc-tbt ${on.has(t.id) ? "on" : ""}" style="--tg:${esc(t.color)}" data-tag="${esc(t.id)}" title="${on.has(t.id) ? "Bấm để gỡ thẻ" : "Bấm để gắn thẻ"}">${t.kind === "chi-dinh" ? "* " : ""}${esc(t.name)}</button>`).join("") : `<span class="muted zc-hint">Chưa có thẻ — bấm + để tạo (ví dụ: Chờ báo giá, Đang sản xuất, Đã chốt).</span>`}</div>
+    <div class="zc-tb-list">${tags.length ? tags.map((t) => `<button type="button" data-no-i18n class="zc-tbt ${on.has(t.id) ? "on" : ""}" style="--tg:${esc(t.color)}" data-tag="${esc(t.id)}" title="${on.has(t.id) ? "Bấm để gỡ thẻ" : "Bấm để gắn thẻ"}">${t.kind === "chi-dinh" ? "* " : ""}${esc(t.name)}</button>`).join("") : `<span class="muted zc-hint">Chưa có thẻ — bấm + để tạo (ví dụ: Chờ báo giá, Đang sản xuất, Đã chốt).</span>`}</div>
   </div>`;
 }
 
@@ -44,7 +44,7 @@ export function popHtml() {
   if (S.pop.type === "tpl") {
     const q = S.pop.q.toLowerCase();
     const list = (S.crm?.templates || []).filter((t) => !q || `${t.key} ${t.title} ${t.text}`.toLowerCase().includes(q)).slice(0, 8);
-    return `<div class="zc-pop" role="listbox" aria-label="Tin nhắn mẫu">${list.length ? list.map((t, i) => `<button type="button" class="zc-pop-it ${i === 0 ? "on" : ""}" data-tpl="${esc(t.id)}"><b>${t.key ? `/${esc(t.key)} · ` : ""}${esc(t.title)}</b><span class="muted">${esc(t.text.slice(0, 90))}${t.imageIds?.length ? ` · ${t.imageIds.length} ảnh` : ""}</span></button>`).join("") : `<div class="zc-pop-empty muted">Chưa có mẫu khớp. <a href="#" data-zc="tpl-manage">Tạo tin nhắn mẫu</a></div>`}</div>`;
+    return `<div class="zc-pop" role="listbox" aria-label="Tin nhắn mẫu">${list.length ? list.map((t, i) => `<button type="button" data-no-i18n class="zc-pop-it ${i === 0 ? "on" : ""}" data-tpl="${esc(t.id)}"><b>${t.key ? `/${esc(t.key)} · ` : ""}${esc(t.title)}</b><span class="muted">${esc(t.text.slice(0, 90))}${t.imageIds?.length ? ` · ${t.imageIds.length} ảnh` : ""}</span></button>`).join("") : `<div class="zc-pop-empty muted">Chưa có mẫu khớp. <a href="#" data-zc="tpl-manage">Tạo tin nhắn mẫu</a></div>`}</div>`;
   }
   if (S.pop.type === "fmt") return `<div class="zc-pop zc-pop-fmt"><button type="button" data-fmt="**"><b>B</b> Đậm</button><button type="button" data-fmt="__"><i>I</i> Nghiêng</button><button type="button" data-fmt="~~"><s>S</s> Gạch ngang</button><button type="button" data-fmt="++"><u>U</u> Gạch chân</button><span class="muted">Bôi đen chữ rồi bấm</span></div>`;
   return "";
