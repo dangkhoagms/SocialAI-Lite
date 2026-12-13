@@ -5,6 +5,7 @@ import { S, visibleTags, threads, contactAccs, current, autoSyncText } from "./s
 import { listHtml, contactsHtml, staffPick } from "./views-list.js";
 import { newChatHtml, chatHtml } from "./views-chat.js";
 import { panelHtml } from "./views-panel.js";
+import { fullButton } from "./fullscreen.js";
 
 export function paint(root, { keepScroll = false } = {}) {
   const list = threads();
@@ -27,6 +28,7 @@ export function paint(root, { keepScroll = false } = {}) {
         <button type="button" class="sm ghost zc-sq" data-zc="addfriend" title="Thêm bạn bằng số điện thoại" aria-label="Thêm bạn">${ico("user-plus")}</button>
         <button type="button" class="sm ghost zc-sq" data-zc="mkgroup-new" title="Tạo nhóm mới" aria-label="Tạo nhóm">${ico("users")}</button>
         <button type="button" class="sm ghost zc-sq" data-zc="refresh" title="Kết nối lại / quét tin" aria-label="Làm mới">${ico("refresh")}</button>
+        ${fullButton(ico)}
       </div>
       <div class="zc-tabs">
         <button type="button" class="${S.view === "chats" && !S.unreadOnly ? "on" : ""}" data-zc="all">Tất cả</button>

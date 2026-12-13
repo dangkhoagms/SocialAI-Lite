@@ -209,3 +209,10 @@
 .zm-tag input { width: auto; }
 .zm-aud { display: flex; align-items: center; gap: 10px; }
 @media (max-width: 900px) { .zs, .zs-split, .zk-body, .zm-steps { grid-template-columns: 1fr; } .zd-split { grid-template-columns: 1fr; } }
+
+/* ------------------------------ Chat toàn màn hình ------------------------------ */
+/* Khung chat phủ kín cửa sổ, nằm trên thanh bên (30) nhưng dưới hộp thoại (50) và thông báo (80). */
+body.zc-full { overflow: hidden; }
+body.zc-full .zc { position: fixed; inset: 0; z-index: 45; height: 100vh; height: 100dvh; min-height: 0; border: 0; border-radius: 0; box-shadow: none; }
+body.zc-full .zc-side-head .zc-sq[data-zc="full"] { color: #005AE0; background: #E5EFFF; }
+@media (min-width: 1400px) { body.zc-full .zc:not(.has-panel) { grid-template-columns: 380px 1fr; } body.zc-full .zc.has-panel { grid-template-columns: 380px 1fr 340px; } }

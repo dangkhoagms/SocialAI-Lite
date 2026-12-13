@@ -13,10 +13,12 @@ import { paint, loadContacts, loadFriend, loadExtra } from "./zchat/render.js";
 import { clearFiles, addFiles } from "./zchat/compose.js";
 import { onClick } from "./zchat/actions.js";
 import { onInput, onKey, onChange, onSubmit } from "./zchat/events.js";
+import { installFullscreen } from "./zchat/fullscreen.js";
 
 const EMPTY_CRM = { tags: [], threadTags: {}, pins: {}, mutes: {}, staff: [], templates: [], banned: [] };
 
 function bindRoot(root) {
+  installFullscreen();
   root.onclick = onClick; root.oninput = onInput; root.onkeydown = onKey; root.onchange = onChange; root.onsubmit = onSubmit;
   root.onpaste = (e) => { if (e.target.id !== "zc-input") return; const fs = [...(e.clipboardData?.files || [])]; if (fs.length) { e.preventDefault(); addFiles(fs); } };
   root.ondragover = (e) => { if (e.target.closest(".zc-comp") && e.dataTransfer?.types?.includes("Files")) e.preventDefault(); };

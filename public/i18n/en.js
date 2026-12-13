@@ -3218,5 +3218,7 @@ window.__I18N_EN = {
  "Đủ {} tin/giờ — tự gửi tiếp sau": "Reached {} messages/hour — will continue later",
  "Đủ {} tin/ngày — tự gửi tiếp ngày mai": "Reached {} messages/day — will continue tomorrow",
  "Lỗi 3 lần liên tiếp nên tự dừng: {}": "Stopped after 3 failures in a row: {}",
- "Zalo: chiến dịch \"{}\" tự dừng: {}": "Zalo: campaign \"{}\" stopped automatically: {}"
+ "Zalo: chiến dịch \"{}\" tự dừng: {}": "Zalo: campaign \"{}\" stopped automatically: {}",
+ "Toàn màn hình": "Full screen",
+ "Thoát toàn màn hình (Esc)": "Exit full screen (Esc)"
 };

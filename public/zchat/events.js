@@ -34,7 +34,7 @@ export function onKey(e) {
     const first = $(".zc-pop [data-tpl]", S.root);
     if (first) { e.preventDefault(); applyTemplate(first.dataset.tpl); return; }
   }
-  if (e.key === "Escape" && S.pop) { S.pop = null; keepDraft(() => {}); return; }
+  if (e.key === "Escape" && S.pop) { e.stopPropagation(); S.pop = null; keepDraft(() => {}); return; }
   if (e.target.id === "zc-input" && e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(S.root); }
 }
 
