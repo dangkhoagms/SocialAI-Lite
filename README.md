@@ -14,6 +14,13 @@ Everything runs on your own computer: your logins, cookies and customer messages
 
 - **Unified inbox** — Zalo (1-on-1 and groups), Facebook Messenger, post comments and Fanpage inbox in one place.
   Send images, PDF quotes and files (paste, drag and drop, or the **Image/File** button).
+- **Chat tools for Zalo and Messenger** — color tags with a tag bar and tag filter (tags can be assigned to a
+  staff member), message templates (type `/` to insert, `{{ten}}` becomes the customer's name), an image library,
+  scheduled messages, search inside a chat, a banned-keyword filter, and a conversation panel with internal notes
+  and orders. A **full-screen** button hides the rest of the app while you chat.
+  Messenger images are sent through a connected Fanpage only.
+- **Zalo contacts and campaigns** — friends, groups and your own contact book; filter by tag and send a campaign
+  with the customer's name, random wording and template images, then follow who replied.
 - **AI-drafted replies with approval** — AI writes the reply, you approve before anything is sent.
   Choose OpenAI (API key), Codex or Claude.
 - **Lead finder in Facebook groups** — scan groups for buying-intent keywords ("need to buy", "price please"…),
@@ -94,7 +101,7 @@ Next time, just run `npm start` and open the same address. Stop the app with Ctr
 
 | Section | What it is for |
 |---|---|
-| Messages | Zalo / Messenger chat; send images, PDF quotes and files |
+| Messages | Zalo / Messenger chat; send images, PDF quotes and files; tags, templates, scheduled messages, notes and orders; full screen |
 | Comments | Reply to customers asking for prices under your posts |
 | Page inbox | Messages and comments sent to your Fanpage |
 | Pending approval | AI-drafted replies waiting for you to approve |
@@ -102,6 +109,9 @@ Next time, just run `npm start` and open the same address. Stop the app with Ctr
 | Automated workflows | Scheduled or event-triggered jobs for Facebook and Zalo; never message customers automatically |
 | Group lead hunting | Scan Facebook groups by keyword → list of buyers |
 | Zalo groups / Zalo AI | Read Zalo groups; choose AI read-only / draft / auto-reply |
+| Zalo contacts | Friends, groups and the app's own contact book; find a Zalo by phone number |
+| Campaign | Send to customers filtered by tag, with name, random wording and images; track sent, failed and replies |
+| Zalo management | Tags, staff, templates, image library, banned keywords, linked accounts and data sync (used by Messenger too) |
 | Activity history | Everything the app has done |
 
 ## Lead hunting and workflows with Claude (optional)

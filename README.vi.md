@@ -7,6 +7,17 @@ Tác giả: [dangkhoagms.com](https://dangkhoagms.com)
 Phần mềm chạy trên máy của bạn, gom tin nhắn **Zalo** và **Facebook** (Messenger, bình luận, Fanpage) vào một chỗ,
 AI soạn sẵn câu trả lời, và giúp **tìm khách đang cần mua** trong các nhóm Facebook.
 
+## Công cụ chat Zalo và Messenger
+
+- **Thẻ màu**: gắn thẻ ngay dưới ô soạn tin, lọc danh sách chat theo thẻ, giao thẻ cho từng nhân viên.
+- **Tin nhắn mẫu**: gõ `/` để chèn, `{{ten}}` tự đổi thành tên khách. Mẫu có thể kèm ảnh.
+- **Thư viện ảnh**, **hẹn giờ gửi**, **tìm tin trong cuộc trò chuyện**, **lọc từ khoá cấm**.
+- **Khung Thông tin hội thoại**: thẻ, ảnh, liên kết, **ghi chú nội bộ** và **đơn hàng** của từng khách.
+- **Toàn màn hình**: ẩn phần còn lại của app để tập trung chat (Esc để thoát).
+- Messenger chỉ gửi được ảnh khi trả lời bằng Fanpage đã kết nối. Page chỉ trả lời được trong 24 giờ kể từ tin cuối của khách.
+- Riêng Zalo: **Danh bạ Zalo** (bạn bè, nhóm, sổ liên hệ riêng) và **Chiến dịch** gửi tin theo thẻ, chèn tên khách,
+  đổi câu ngẫu nhiên, kèm ảnh, theo dõi ai đã nhắn lại.
+
 ## Ảnh chụp màn hình
 
 | Duyệt câu trả lời AI soạn sẵn | Hộp thư Zalo + Messenger |
@@ -71,7 +82,7 @@ Lần sau chỉ cần `npm start` rồi mở lại địa chỉ trên. Tắt app
 
 | Mục | Dùng để |
 |---|---|
-| Tin nhắn | Chat Zalo / Messenger; gửi được ảnh, báo giá PDF, file (nút **Ảnh/Tệp**, dán hoặc kéo thả) |
+| Tin nhắn | Chat Zalo / Messenger; gửi được ảnh, báo giá PDF, file (nút **Ảnh/Tệp**, dán hoặc kéo thả); thẻ, tin mẫu, hẹn giờ, ghi chú, đơn hàng; toàn màn hình |
 | Bình luận | Trả lời khách hỏi giá dưới bài viết |
 | Hộp thư Page | Tin nhắn và bình luận vào Fanpage |
 | Chờ duyệt | Câu AI soạn sẵn, bạn bấm duyệt mới gửi |
@@ -79,6 +90,9 @@ Lần sau chỉ cần `npm start` rồi mở lại địa chỉ trên. Tắt app
 | Workflow tự động | Tự chạy theo giờ hoặc khi có tin mới (Facebook, Zalo): quét nhóm tìm khách 9h/15h, nhắc tin chưa trả lời, bản tin sáng, báo cáo cuối ngày, nhắn team. Không bước nào tự gửi tin cho khách |
 | Săn khách trong nhóm | Quét nhóm Facebook theo từ khoá "cần mua", "xin giá"… → danh sách khách |
 | Nhóm Zalo / AI cho Zalo | Đọc tin nhóm Zalo, chọn AI chỉ đọc / soạn / tự trả lời |
+| Danh bạ Zalo | Bạn bè, nhóm và sổ liên hệ riêng của app; tìm Zalo theo số điện thoại |
+| Chiến dịch | Gửi tin cho khách lọc theo thẻ, chèn tên, đổi câu ngẫu nhiên, kèm ảnh; theo dõi đã gửi, lỗi, khách nhắn lại |
+| Quản lý Zalo | Thẻ, nhân viên, tin nhắn mẫu, thư viện ảnh, từ khoá cấm, liên kết tài khoản, đồng bộ dữ liệu (Messenger dùng chung) |
 | Lịch sử hoạt động | Mọi việc app đã làm |
 
 ## Săn khách và dựng Workflow bằng Claude (tuỳ chọn)
