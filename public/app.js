@@ -16,9 +16,15 @@ let routing = false;
 function routeOf(tab, extra) {
   return `#/${[window.__pf || "", tab, extra || ""].filter(Boolean).map(encodeURIComponent).join("/")}`;
 }
+/** Phần thứ ba của URL: loại tin (Hộp thư), mục con Fanpage hoặc mục con Quản lý Zalo. */
+function routeExtra(tab) {
+  if (tab === "inbox") return window.__inboxKind;
+  if (tab === "fbgraph") return window.__fbgraph?.sub?.();
+  return window.__zcrm?.sub?.(tab) || "";
+}
 function writeRoute(tab) {
   if (routing) return;
-  const extra = tab === "inbox" ? window.__inboxKind : tab === "fbgraph" ? window.__fbgraph?.sub?.() : "";
+  const extra = routeExtra(tab);
   const h = routeOf(tab, extra);
   if (location.hash === h) return;
   // Lần đầu (chưa có mục trong URL) thì thay, sau đó mỗi lần đổi mục là một bước để nút Back dùng được.
@@ -30,10 +36,10 @@ function openRoute() {
   routing = true;
   try {
     if (r.pf && window.__pf !== r.pf) document.querySelector(`[data-pf-pick="${r.pf}"]`)?.click();
-    goto(r.tab, r.tab === "inbox" ? r.extra : undefined, r.tab === "fbgraph" ? r.extra : undefined); } finally { routing = false; }
+    goto(r.tab, r.tab === "inbox" ? r.extra : undefined, r.tab === "fbgraph" || r.tab.startsWith("zl-") ? r.extra : undefined); } finally { routing = false; }
   // Mục trong link không còn (vd. mục đã bỏ): sửa URL về đúng màn hình đang mở.
   const t = document.querySelector(".tab.active")?.dataset.tab || r.tab;
-  const fixed = routeOf(t, t === "inbox" ? window.__inboxKind : t === "fbgraph" ? window.__fbgraph?.sub?.() : "");
+  const fixed = routeOf(t, routeExtra(t));
   if (location.hash !== fixed) history.replaceState(null, "", fixed);
   return true;
 }
@@ -41,7 +47,7 @@ window.addEventListener("popstate", openRoute);
 // Mở trang: chờ các module khác nạp xong (inbox, fbgraph… đăng ký sau app.js) rồi mới mở mục trong URL.
 document.addEventListener("DOMContentLoaded", () => { if (!openRoute()) writeRoute(document.querySelector(".tab.active")?.dataset.tab || "overview"); });
 // Đổi nền tảng mà vẫn ở mục cũ: cập nhật phần nền tảng trong URL.
-window.addEventListener("pfchange", () => { if (routing) return; const t = document.querySelector(".tab.active")?.dataset.tab; if (t) history.replaceState(null, "", routeOf(t, t === "inbox" ? window.__inboxKind : t === "fbgraph" ? window.__fbgraph?.sub?.() : "")); });
+window.addEventListener("pfchange", () => { if (routing) return; const t = document.querySelector(".tab.active")?.dataset.tab; if (t) history.replaceState(null, "", routeOf(t, routeExtra(t))); });
 
 const state = {
   platforms: [],
@@ -112,6 +118,9 @@ const TITLES = {
   accounts: "Tài khoản",
   settings: "Cài đặt",
   "zalo-ai": "AI cho Zalo",
+  "zl-contacts": "Danh bạ Zalo",
+  "zl-campaigns": "Chiến dịch Remarketing",
+  "zl-settings": "Quản lý Zalo",
   fbgraph: "Fanpage",
   cover: "Radar bài viết",
   rivals: "Đối thủ & KOL",
@@ -121,7 +130,7 @@ const TITLES = {
 
 // Bản sale: chỉ mở được mục chat với khách và tìm khách; mục khác (link cũ, thẻ ở Tổng quan) về Tổng quan.
 const SALE = document.body.dataset.edition === "sale";
-const SALE_TABS = new Set(["duyet", "overview", "inbox", "fbgraph", "mk-groups", "lead", "workflows", "activity", "accounts", "settings", "logs"]);
+const SALE_TABS = new Set(["duyet", "overview", "inbox", "fbgraph", "mk-groups", "lead", "workflows", "activity", "accounts", "settings", "logs", "zl-contacts", "zl-campaigns", "zl-settings"]);
 function goto(tab, kind, sub) {
   if (SALE && (!SALE_TABS.has(tab) || (tab === "fbgraph" && sub && !["connect", "inbox"].includes(sub)))) { tab = "overview"; kind = sub = undefined; }
   if (tab === "inbox") window.__inboxKind = kind || window.__inboxKind || "message";
@@ -148,6 +157,7 @@ function goto(tab, kind, sub) {
   window.__stats?.onTab(tab);
   window.__market?.onTab(tab);
   window.__zaloAi?.onTab(tab);
+  window.__zcrm?.onTab(tab, sub);
   window.__fbgraph?.onTab?.(tab);
   writeRoute(tab);
 }
@@ -884,4 +894,6 @@ setInterval(async () => {
 window.addEventListener("pfchange", () => { renderChannels(); renderAccounts(); });
 window.addEventListener("accchange", (e) => { if (e.detail?.via !== "pf") { renderChannels(); renderAccounts(); } });
 
-window.__app = { state, $, $$, api, esc, toast, modal, closeModal, loadAll, avatar, shortPlatform, openAddAccount, goto, STATUS_TEXT };
+/** Ghi lại URL theo mục đang mở (khi mục con đổi mà không qua goto). */
+function syncRoute() { const t = document.querySelector(".tab.active")?.dataset.tab; if (t) history.replaceState(null, "", routeOf(t, routeExtra(t))); }
+window.__app = { syncRoute, state, $, $$, api, esc, toast, modal, closeModal, loadAll, avatar, shortPlatform, openAddAccount, goto, STATUS_TEXT };

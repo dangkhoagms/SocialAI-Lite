@@ -65,7 +65,8 @@ function decode(s) {
   return s.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&nbsp;/g, " ").replace(/&#10;/g, "\n");
 }
 // Tệp server có chữ hiện thẳng lên giao diện (danh mục, mẫu workflow, chế độ, lỗi trả về).
-const SERVER_FILES = ["src/workflows.js", "src/cham-soc.js", "src/boot.js", "src/leadcrm.js", "src/app.js", "src/zalo-qr.js"];
+const SUB_DIRS = ["zchat", "zcrm"];
+const SERVER_FILES = ["src/workflows.js", "src/cham-soc.js", "src/boot.js", "src/leadcrm.js", "src/app.js", "src/zalo-qr.js", "src/zcrm/core.js", "src/zcrm/tags.js", "src/zcrm/content.js", "src/zcrm/people.js", "src/zcrm/friends.js", "src/zcrm/messaging.js", "src/zcrm/sync.js", "src/zcrm/campaigns.js"];
 export const LEAD = /^[\s·•|:,;()\-–—→←↗✓✕×+*#/]+/;
 export const TRAIL = /[\s·•|,;(\-–—→←↗✓✕×+*#/]+$/;
 const norm = (s) => s.replace(/\s+/g, " ").trim();
@@ -93,6 +94,11 @@ function clean(p) {
 export function extract() {
   const found = new Map(); // chuỗi → file đầu tiên
   const files = fs.readdirSync(PUB).filter((f) => (f.endsWith(".js") || f.endsWith(".html")) && f !== "i18n.js").map((f) => path.join(PUB, f));
+  // Mô-đun giao diện chia trong thư mục con (vd. public/zchat/, public/zcrm/).
+  for (const dir of SUB_DIRS) {
+    const d = path.join(PUB, dir);
+    if (fs.existsSync(d)) for (const f of fs.readdirSync(d)) if (f.endsWith(".js")) files.push(path.join(d, f));
+  }
   for (const f of SERVER_FILES) files.push(path.join(ROOT, f));
   for (const full of files) {
     const f = path.relative(ROOT, full);

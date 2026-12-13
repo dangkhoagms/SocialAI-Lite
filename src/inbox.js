@@ -35,6 +35,39 @@ function db() {
 }
 const st = (accId) => (db().inboxState[accId] ||= {});
 
+/* ------------- Dùng chung với src/zcrm.js (thẻ, kết bạn, chiến dịch…) ------------- */
+/** Kết nối zca-js đang mở của một tài khoản Zalo (null nếu chưa trực tuyến). */
+export function zaloApi(accId) { return zalo.get(accId)?.api || null; }
+export function zaloOwnId(accId) { return zalo.get(accId)?.ownId || ""; }
+/** Từ khoá cấm (Cài đặt Zalo → Lọc từ khoá cấm): chặn mọi tin Zalo gửi đi có chứa từ đó. */
+export function checkBanned(text) {
+  const words = (getDb().zcrm?.banned || []).map((w) => String(w.word || "").trim()).filter(Boolean);
+  const low = String(text || "").toLowerCase();
+  const hit = words.find((w) => low.includes(w.toLowerCase()));
+  if (hit) throw new Error(`Tin có từ khoá cấm "${hit}" — sửa lại rồi gửi (Cài đặt Zalo → Lọc từ khoá cấm)`);
+}
+/**
+ * Định dạng chữ kiểu Zalo: **đậm**, __nghiêng__, ~~gạch~~, ++gạch chân++.
+ * Không có dấu nào thì trả nguyên chuỗi; có thì trả { msg, styles } cho zca-js.
+ */
+const STYLE_MARKS = [["**", "b"], ["__", "i"], ["~~", "s"], ["++", "u"]];
+export function zaloStyled(text) {
+  let msg = String(text || "");
+  if (!STYLE_MARKS.some(([m]) => msg.includes(m))) return msg;
+  const styles = [];
+  for (const [m, st] of STYLE_MARKS) {
+    const re = new RegExp(`${m.replace(/[*+~]/g, "\\$&")}(\\S(?:[\\s\\S]*?\\S)?)${m.replace(/[*+~]/g, "\\$&")}`);
+    let g;
+    while ((g = re.exec(msg))) {
+      const start = g.index;
+      for (const x of styles) { if (x.start > start) x.start -= m.length * (x.start > start + m.length + g[1].length ? 2 : 1); }
+      msg = msg.slice(0, start) + g[1] + msg.slice(start + g[0].length);
+      styles.push({ start, len: g[1].length, st });
+    }
+  }
+  return styles.length ? { msg, styles } : msg;
+}
+
 /* ----------------------- AI trong nhóm Zalo (chính sách) ----------------------- */
 // doc    = chỉ đọc: AI không soạn, không gửi gì trong nhóm (mặc định)
 // duyet  = AI soạn nháp cho tin nhóm, bạn duyệt mới gửi
@@ -297,7 +330,8 @@ export async function sendZaloTo(accId, threadId, group, text) {
   const z = zalo.get(accId);
   if (!z) throw new Error("Zalo chưa kết nối — bấm Làm mới trước");
   const name = db().zaloNames?.[`${group ? "g" : "u"}:${threadId}`]?.name || String(threadId);
-  try { await z.api.sendMessage(text, String(threadId), group ? 1 : 0); }
+  checkBanned(text);
+  try { await z.api.sendMessage(zaloStyled(text), String(threadId), group ? 1 : 0); }
   catch (err) { addActivity({ type: "reply", status: "failed", accountId: accId, platform: "zalo", target: name, text, note: "Nhắn từ danh bạ", error: err.message }); throw err; }
   addActivity({ type: "reply", status: "ok", accountId: accId, platform: "zalo", target: name, text, note: "Nhắn từ danh bạ" });
   return { ok: true };
@@ -367,6 +401,7 @@ export async function sendZaloMedia(accId, threadId, threadType, files, text = "
   const attachments = [];
   for (const f of files) attachments.push(await zaloAttachment(f));
   text = String(text || "").trim();
+  checkBanned(text);
   const label = mediaLabel(attachments);
   const logText = text ? `${text}\n${label}` : label;
   try { await z.api.sendMessage({ msg: text, attachments }, String(threadId), Number(threadType) === 1 ? 1 : 0); }
@@ -959,7 +994,8 @@ export async function sendToItem(it, text) {
     if (it.platform === "zalo") {
       const z = zalo.get(acc.id);
       if (!z) throw new Error("Zalo chưa kết nối — bấm Làm mới trước");
-      await z.api.sendMessage(text, it.threadId, it.threadType);
+      checkBanned(text);
+      await z.api.sendMessage(zaloStyled(text), it.threadId, it.threadType);
     } else if (it.kind === "message") {
       await replyMessenger(acc, it, text);
     } else {

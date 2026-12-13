@@ -2,6 +2,7 @@ import { getDb, saveDb, log } from "./store.js";
 import { startPublisher, tick as publishTick, queueState } from "./publisher.js";
 import { startCampaigns } from "./campaigns.js";
 import { startInbox } from "./inbox.js";
+import { startZcrm } from "./zcrm/index.js";
 import { startBackup } from "./backup.js";
 import { startCover } from "./cover.js";
 import { migratePool } from "./pool.js";
@@ -140,6 +141,7 @@ export function boot({ quiet = false } = {}) {
   guard("cham-soc", () => startCare());
   guard("campaigns", () => startCampaigns());
   guard("inbox", () => startInbox());
+  guard("zcrm", () => startZcrm());
   guard("pool", () => migratePool());
   guard("cover", () => startCover());
   guard("rivals", () => startRivals());

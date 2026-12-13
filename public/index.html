@@ -6,6 +6,7 @@
     <title>DANGKHOAGMS - Social AI</title>
     <link rel="preload" href="/fonts/be-vietnam-pro-latin-400.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/zalo-crm.css" />
     <!-- Song ngữ EN/VI: chạy trước mọi module để dịch ngay khi trang dựng -->
     <script src="/i18n/en.js"></script>
     <script src="/i18n.js"></script>
@@ -55,6 +56,9 @@
           <button data-sale data-tab="mk-groups" data-pf="facebook"><svg class="ico" aria-hidden="true"><use href="/icons.svg#i-compass"/></svg><span class="lbl">Săn khách trong nhóm</span></button>
           <button data-sale data-tab="inbox" data-kind="group" data-pf="zalo"><svg class="ico" aria-hidden="true"><use href="/icons.svg#i-chats"/></svg><span class="lbl">Nhóm Zalo</span></button>
           <button data-tab="rivals"><svg class="ico" aria-hidden="true"><use href="/icons.svg#i-target"/></svg><span class="lbl">Đối thủ &amp; KOL</span></button>
+          <button data-sale data-tab="zl-contacts" data-pf="zalo"><svg class="ico" aria-hidden="true"><use href="/icons.svg#i-users"/></svg><span class="lbl">Danh bạ Zalo</span></button>
+          <button data-sale data-tab="zl-campaigns" data-pf="zalo"><svg class="ico" aria-hidden="true"><use href="/icons.svg#i-remarket"/></svg><span class="lbl">Chiến dịch</span></button>
+          <button data-sale data-tab="zl-settings" data-pf="zalo"><svg class="ico" aria-hidden="true"><use href="/icons.svg#i-tag"/></svg><span class="lbl">Quản lý Zalo</span></button>
           <button data-tab="zalo-ai" data-pf="zalo"><svg class="ico" aria-hidden="true"><use href="/icons.svg#i-sliders"/></svg><span class="lbl">AI cho Zalo</span></button>
         </div>
         <div class="nav-items">
@@ -194,6 +198,9 @@
         <section class="tab" data-tab="rivals"><div id="rv-root"></div></section>
         <section class="tab" data-tab="market"><div id="market-root"></div></section>
         <section class="tab" data-tab="zalo-ai"><div id="zalo-ai-root"></div></section>
+        <section class="tab" data-tab="zl-contacts"><div id="zl-contacts-root"></div></section>
+        <section class="tab" data-tab="zl-campaigns"><div id="zl-campaigns-root"></div></section>
+        <section class="tab" data-tab="zl-settings"><div id="zl-settings-root"></div></section>
         <section class="tab" data-tab="fbgraph"><div id="fg-root"></div></section>
         <section class="tab" data-tab="calendar"><div id="cal-root"></div></section>
         <section class="tab" data-tab="inbox"><div id="ib-root"></div></section>
@@ -306,6 +313,7 @@
     <script src="/leadcrm.js" type="module"></script>
     <script src="/campaigns.js" type="module"></script>
     <script src="/zchat.js" type="module"></script>
+    <script src="/zcrm.js" type="module"></script>
     <script src="/fbchat.js" type="module"></script>
     <script src="/inbox.js" type="module"></script>
     <script src="/javis.js" type="module"></script>

@@ -12,6 +12,7 @@ import { id, nowIso, parseCookies } from "./util.js";
 import { listPosts, createPost, updatePost, deletePost } from "./posts.js";
 import { startLoginSession, listLoginSessions, getLoginSession, cancelLoginSession } from "./login.js";
 import { startZaloQr, getZaloQr, cancelZaloQr } from "./zalo-qr.js";
+import { registerZcrmRoutes } from "./zcrm/routes.js";
 import { profileInfo, removeProfile } from "./profiles.js";
 import { queuePost, queueState, tick as publishTick } from "./publisher.js";
 import { listCampaigns, createCampaign, updateCampaign, deleteCampaign, runCampaignNow, DEFAULT_AI_PROMPT } from "./campaigns.js";
@@ -629,6 +630,8 @@ route("DELETE", /^\/api\/fbgraph\/plans\/([\w-]+)$/, async (_r, [id_]) => (await
 route("POST", /^\/api\/fbgraph\/personal$/, async (req) => { const b = await readJson(req); const m = await fbg(); return b.topic ? m.draftPost({ ...b, personal: true, scheduledAt: b.remindAt }) : m.addPersonal(b); });
 route("PATCH", /^\/api\/fbgraph\/personal\/([\w-]+)$/, async (req, [id_]) => (await fbg()).updatePersonal(id_, await readJson(req)));
 route("DELETE", /^\/api\/fbgraph\/personal\/([\w-]+)$/, async (_r, [id_]) => (await fbg()).deletePersonal(id_));
+// Quản lý Zalo (thẻ, mẫu, thư viện, nhân viên, kết bạn, chiến dịch…) — src/zcrm/
+registerZcrmRoutes(route, readJson);
 route("GET", /^\/api\/zalo-ai$/, async () => inbox.zaloAiState());
 route("PATCH", /^\/api\/zalo-ai$/, async (req) => inbox.setZaloGroupMode((await readJson(req)).groupMode));
 route("GET", /^\/api\/inbox$/, async (req) => {
