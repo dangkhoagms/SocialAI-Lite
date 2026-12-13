@@ -4,6 +4,8 @@
 
 Tác giả: [dangkhoagms.com](https://dangkhoagms.com)
 
+**Trang giới thiệu:** <https://dangkhoagms.github.io/SocialAI-Lite/> (xem nhanh app, ảnh chụp và cách cài).
+
 Phần mềm chạy trên máy của bạn, gom tin nhắn **Zalo** và **Facebook** (Messenger, bình luận, Fanpage) vào một chỗ,
 AI soạn sẵn câu trả lời, và giúp **tìm khách đang cần mua** trong các nhóm Facebook.
 
