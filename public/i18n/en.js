@@ -3276,5 +3276,21 @@ window.__I18N_EN = {
  "{} Tải thêm ảnh cũ": "{} Load older photos",
  "Tải thêm ảnh cũ": "Load older photos",
  "Tin nhắn Zalo": "Zalo messages",
- "{} liên hệ{}": "{} contacts{}"
+ "{} liên hệ{}": "{} contacts{}",
+ "Xem ảnh": "View image",
+ "Thu nhỏ (−)": "Zoom out (−)",
+ "Thu nhỏ": "Zoom out",
+ "Vừa màn hình (0)": "Fit to screen (0)",
+ "Phóng to (+)": "Zoom in (+)",
+ "Phóng to": "Zoom in",
+ "Sao chép ảnh (Ctrl/Cmd+C)": "Copy image (Ctrl/Cmd+C)",
+ "Mở ảnh gốc trong tab mới": "Open the original image in a new tab",
+ "Đóng (Esc)": "Close (Esc)",
+ "Ảnh trước": "Previous image",
+ "Ảnh sau": "Next image",
+ "{} Sao chép ảnh": "{} Copy image",
+ "{} Ảnh gốc": "{} Original",
+ "Bấm để phóng to": "Click to enlarge",
+ "Xoay (R)": "Rotate (R)",
+ "Xoay": "Rotate"
 };

@@ -7,7 +7,7 @@ import { stickerHtml, quoteHtml, reactsHtml, msgToolsHtml, replyBarHtml } from "
 export function bodyOf(m) {
   const md = m.media;
   if (!md) return { cls: "", html: S.find ? linkify(m.text).replace(new RegExp(`(${S.find.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`, "gi"), "<mark>$1</mark>") : linkify(m.text) };
-  if (md.type === "photo") return { cls: "photo", html: `<a href="${esc(md.url)}" target="_blank" rel="noopener"><img class="zc-photo" src="${esc(md.thumb || md.url)}" alt="Hình ảnh" referrerpolicy="no-referrer" loading="lazy"></a>` };
+  if (md.type === "photo") return { cls: "photo", html: `<a href="${esc(md.url)}" target="_blank" rel="noopener" data-zimg title="Bấm để phóng to"><img class="zc-photo" src="${esc(md.thumb || md.url)}" alt="Hình ảnh" referrerpolicy="no-referrer" loading="lazy"></a>` };
   if (md.type === "call") return { cls: "call", html: `${md.missed && !m.out ? `<b class="zc-missed">Bạn bị nhỡ</b>` : ""}<span class="zc-call">${ico("phone")} Cuộc gọi thoại${m.out ? " đi" : ""}</span>` };
   if (md.type === "file" || (md.type === "video" && !md.thumb)) return { cls: "", html: `<a href="${esc(md.url)}" target="_blank" rel="noopener">${ico("download")} ${esc(md.name || (md.type === "video" ? "Video" : "Tệp"))}</a>` };
   if (md.type === "sticker") return { cls: "sticker", html: stickerHtml(m.it, md) };

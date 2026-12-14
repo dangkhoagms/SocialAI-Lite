@@ -10,6 +10,7 @@ import { ZALO_COMMANDS } from "./actions-zalo.js";
 import { zaloFullscreen } from "./fullscreen.js";
 import { itemById, startReply, reactMenu, msgMenu } from "./ctx-menu.js";
 import { mediaMore } from "./media-more.js";
+import { openLightbox } from "./lightbox.js";
 
 
 const Z = () => window.__zcrm;
@@ -154,6 +155,9 @@ const DELEGATES = [
 ];
 
 export async function onClick(e) {
+  // Bấm ảnh → xem phóng to ngay trong app (Cmd/Ctrl+bấm vẫn mở tab mới).
+  const zi = e.target.closest("[data-zimg]");
+  if (zi && !e.metaKey && !e.ctrlKey && !e.shiftKey) { e.preventDefault(); return openLightbox(zi, S.root); }
   for (const [sel, fn] of DELEGATES) {
     const el = e.target.closest(sel);
     if (el) { try { await fn(el); } catch (err) { toast(err.message, "bad"); } return; }

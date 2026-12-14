@@ -64,3 +64,23 @@
 /* Nhóm trong danh sách chung (biểu tượng trước tên, giống Zalo) */
 .zc-grp { display: inline-flex; vertical-align: -2px; margin-right: 5px; color: #4A5565; }
 .zc-grp .ico { width: 15px; height: 15px; }
+
+/* Xem ảnh phóng to */
+.zc-photo { cursor: zoom-in; }
+.zc-lb { position: fixed; inset: 0; z-index: 1000; background: rgba(12, 14, 18, .92); display: flex; flex-direction: column; color: #fff; }
+.zc-lb-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; }
+.zc-lb-count { font-size: 14px; opacity: .85; min-width: 60px; }
+.zc-lb-tools { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.zc-lb-tools button, .zc-lb-nav { background: rgba(255,255,255,.12); color: #fff; border: 0; border-radius: 8px; padding: 7px 11px; font-size: 14px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.zc-lb-tools button:hover, .zc-lb-nav:hover { background: rgba(255,255,255,.24); }
+.zc-lb-tools .ico { width: 16px; height: 16px; }
+.zc-lb-pct { min-width: 58px; justify-content: center; }
+.zc-lb-stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; touch-action: none; }
+.zc-lb-img { max-width: 92vw; max-height: calc(100vh - 150px); object-fit: contain; transition: transform .12s ease-out; user-select: none; cursor: zoom-in; }
+.zc-lb-img.zoomed { cursor: grab; transition: none; }
+.zc-lb-nav { position: absolute; top: 50%; transform: translateY(-50%); font-size: 32px; line-height: 1; padding: 10px 14px; z-index: 1; }
+.zc-lb-nav.prev { left: 14px; } .zc-lb-nav.next { right: 14px; }
+.zc-lb-strip { display: flex; gap: 6px; justify-content: center; overflow-x: auto; padding: 8px 14px 12px; }
+.zc-lb-strip button { flex: none; padding: 0; border: 2px solid transparent; border-radius: 6px; background: none; opacity: .55; cursor: pointer; }
+.zc-lb-strip button.on { border-color: #fff; opacity: 1; }
+.zc-lb-strip img { width: 52px; height: 52px; object-fit: cover; border-radius: 4px; display: block; }
