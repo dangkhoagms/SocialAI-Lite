@@ -2,6 +2,8 @@
  * Route HTTP của Quản lý Zalo (/api/zcrm/*). Tách khỏi src/app.js để app.js không phình thêm;
  * app.js chỉ gọi registerZcrmRoutes(route, readJson).
  */
+import { getDb, saveDb, log } from "../store.js";
+
 const zc = () => import("./index.js");
 const zq = (req) => new URL(req.url, "http://x").searchParams;
 
@@ -59,7 +61,20 @@ export function registerZcrmRoutes(route, readJson) {
   route("POST", /^\/api\/zcrm\/scheduled$/, async (req) => (await zc()).scheduleMessage(await readJson(req)));
   route("POST", /^\/api\/zcrm\/messenger\/images$/, async (req) => (await zc()).sendMessengerImages(await readJson(req)));
   route("DELETE", /^\/api\/zcrm\/scheduled\/([\w-]+)$/, async (_r, [sid]) => (await zc()).cancelScheduled(sid));
+  // Từng tin trong khung chat: cảm xúc, sticker, ảnh để copy, tải thêm tin cũ.
+  route("GET", /^\/api\/zcrm\/reactions$/, async () => (await zc()).reactionList());
+  route("POST", /^\/api\/zcrm\/react$/, async (req) => { const b = await readJson(req); return (await zc()).react(String(b.itemId || ""), b.icon); });
+  route("GET", /^\/api\/zcrm\/sticker-img\/([\w-]+)\/(\d{1,12})$/, async (_r, [aid, sid]) => (await zc()).stickerImage(aid, sid));
+  route("GET", /^\/api\/zcrm\/img$/, async (req) => (await zc()).imageProxy(zq(req).get("url")));
+  route("POST", /^\/api\/zcrm\/more-history$/, async (req) => { const b = await readJson(req); return (await zc()).moreHistory(b.key, b.cursor || {}); });
   route("GET", /^\/api\/zcrm\/sync$/, async () => (await zc()).syncOverview());
+  // Tự xin điện thoại đồng bộ tin chat riêng khi app mở lại sau >10 phút (mặc định tắt, giống Zalo Web).
+  route("GET", /^\/api\/zcrm\/sync-settings$/, async () => ({ autoPhoneSync: getDb().settings.zaloAutoSync === true }));
+  route("PATCH", /^\/api\/zcrm\/sync-settings$/, async (req) => {
+    const b = await readJson(req);
+    if (b.autoPhoneSync !== undefined) { getDb().settings.zaloAutoSync = !!b.autoPhoneSync; saveDb(); log("info", `Zalo: ${b.autoPhoneSync ? "bật" : "tắt"} tự xin điện thoại đồng bộ khi mở lại app`); }
+    return { autoPhoneSync: getDb().settings.zaloAutoSync === true };
+  });
   route("POST", /^\/api\/zcrm\/sync\/([\w-]+)$/, async (req, [aid]) => (await zc()).syncAccount(aid, (await readJson(req).catch(() => ({}))).what || "all"));
   route("GET", /^\/api\/zcrm\/accounts\.csv$/, async () => (await zc()).accountsCsv());
   route("GET", /^\/api\/zcrm\/campaigns$/, async () => (await zc()).listCampaigns());

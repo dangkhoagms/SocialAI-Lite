@@ -54,11 +54,20 @@ export async function sendFiles(root, text) {
   } catch (err) { toast(err.message, "bad"); btn.disabled = false; ta.disabled = false; ta.focus(); }
 }
 
+/** Tin đang được trả lời trích dẫn trong cuộc đang mở (bấm "Trả lời" trên một tin). */
+const quoteId = () => (S.quote && S.quote.key === S.sel ? S.quote.id : "");
+
 export async function send(root) {
   const ta = $("#zc-input");
   const text = ta?.value.trim();
   const hit = bannedHit(text);
   if (hit) return toast(`Tin có từ khoá cấm "${hit}" — sửa lại rồi gửi`, "bad");
+  if (S.files.length && quoteId() && text) {
+    // Zalo chỉ trích dẫn kèm chữ: gửi chữ (có trích dẫn) trước, ảnh/tệp gửi ngay sau.
+    try { await api("POST", `/api/inbox/${ta.dataset.target}/reply`, { text, quoteId: quoteId() }); S.quote = null; ta.value = ""; delete S.drafts[S.sel]; }
+    catch (err) { return toast(err.message, "bad"); }
+    return sendFiles(root, "");
+  }
   if (S.files.length) return sendFiles(root, text || "");
   if (!text) return toast("Tin nhắn đang trống", "bad");
   const iid = ta.dataset.target;
@@ -79,7 +88,9 @@ export async function send(root) {
   if (!iid) return toast("Không tìm thấy tin để trả lời", "bad");
   btn.disabled = true; ta.disabled = true;
   try {
-    await api("POST", `/api/inbox/${iid}/reply`, { text });
+    const q = quoteId();
+    await api("POST", `/api/inbox/${iid}/reply`, { text, ...(q ? { quoteId: q } : {}) });
+    if (q) S.quote = null;
     const t = threads().find((x) => x.key === S.sel);
     if (t) await api("POST", "/api/inbox/thread-read", { accountId: t.accountId, threadId: t.threadId }).catch(() => {});
     delete S.drafts[S.sel];

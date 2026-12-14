@@ -9,6 +9,7 @@
  *   messenger.js  Messenger: gửi ảnh thư viện / từ máy, gửi tin đã hẹn
  *   sync.js       đồng bộ dữ liệu + bảng tài khoản
  *   campaigns.js  chiến dịch remarketing có giới hạn an toàn
+ *   chat.js       từng tin: thả cảm xúc, ảnh sticker, ảnh để copy, tải thêm tin cũ
  * Khoá một cuộc trò chuyện: "<accountId>|<threadId>" (giống khung chat). Dữ liệu ở db.zcrm.
  */
 import { log } from "../store.js";
@@ -27,6 +28,7 @@ export * from "./messaging.js";
 export * from "./messenger.js";
 export * from "./sync.js";
 export * from "./campaigns.js";
+export * from "./chat.js";
 export { TAG_COLORS, ORDER_STATUS };
 
 /** Một lần gọi cho khung chat: thẻ, thẻ đã gắn, ghim, tắt thông báo, nhân viên, mẫu, số ghi chú/đơn. */

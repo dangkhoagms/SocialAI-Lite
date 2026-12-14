@@ -55,11 +55,14 @@ const PARTS = [
 export const syncSection = {
   id: "sync", label: "Đồng bộ dữ liệu",
   async render(el) {
-    const tab = PARTS.find((p) => p.id === el.dataset.tab) || PARTS[0];
+    const tab = PARTS.find((p) => p.id === el.dataset.syncTab) || PARTS[0];
     const q = (el.dataset.q || "").toLowerCase();
-    const list = (await api("GET", "/api/zcrm/sync")).filter((a) => !q || `${a.label} ${a.phone}`.toLowerCase().includes(q));
+    const [all, cfg] = await Promise.all([api("GET", "/api/zcrm/sync"), api("GET", "/api/zcrm/sync-settings").catch(() => ({}))]);
+    const list = all.filter((a) => !q || `${a.label} ${a.phone}`.toLowerCase().includes(q));
     el.innerHTML = `<div class="zs-split"><nav class="zs-subnav">${PARTS.map((p) => `<button type="button" class="${p.id === tab.id ? "on" : ""}" data-tab="${p.id}">${p.label}</button>`).join("")}</nav>
-      <div class="zs-main"><div class="zs-bar"><h2>Danh sách đồng bộ</h2><span class="spacer"></span><input type="search" data-f="q" placeholder="Tìm theo tên hoặc số điện thoại" value="${esc(el.dataset.q || "")}"></div>
+      <div class="zs-main"><div class="zs-card"><label class="zs-card-h"><input type="checkbox" data-cfg="autoPhoneSync" ${cfg.autoPhoneSync ? "checked" : ""}> <b>Tự xin điện thoại đồng bộ tin chat riêng khi mở lại app</b></label>
+        <p class="muted">Tắt (mặc định): giống Zalo Web, khi mở lại app sẽ tự lấy bù tin bị lỡ từ máy chủ Zalo, không hỏi điện thoại. Bật: nếu app tắt quá 10 phút, điện thoại sẽ hiện hộp hỏi đồng bộ — chỉ nên bật khi thấy thiếu tin chat riêng. Khi app tắt nhiều ngày, bấm nút đồng bộ tin nhắn trong màn Tin nhắn để lấy đủ.</p></div>
+      <div class="zs-bar"><h2>Danh sách đồng bộ</h2><span class="spacer"></span><input type="search" data-f="q" placeholder="Tìm theo tên hoặc số điện thoại" value="${esc(el.dataset.q || "")}"></div>
       <p class="muted">${tab.part === "labels" ? "Lấy thẻ \"Phân loại\" đã đặt trên Zalo điện thoại / Zalo PC về thành thẻ trong app (không xoá thẻ đang có)." : "Lấy dữ liệu mới nhất từ Zalo về app. Tài khoản đã đồng bộ một lần sẽ tự đồng bộ lại mỗi 24 giờ khi đang kết nối."}</p>
       <table class="zs-table"><thead><tr><th>Tài khoản</th><th>Lần cập nhật cuối</th><th>Đồng bộ tiếp theo</th><th>${tab.id === "groups" ? "Số nhóm" : tab.id === "contacts" ? "Số bạn bè" : "Trạng thái"}</th><th>Thao tác</th></tr></thead><tbody>
       ${list.map((a) => {
@@ -70,10 +73,18 @@ export const syncSection = {
       }).join("") || `<tr><td colspan="5" class="muted">Chưa có tài khoản Zalo nào.</td></tr>`}
       </tbody></table></div></div>`;
     el.oninput = (e) => { if (e.target.dataset.f === "q") { el.dataset.q = e.target.value; clearTimeout(el._t); el._t = setTimeout(() => this.render(el), 250); } };
-    el.onchange = null;
+    el.onchange = async (e) => {
+      const c = e.target.closest("[data-cfg]");
+      if (!c) return;
+      try {
+        const r = await api("PATCH", "/api/zcrm/sync-settings", { [c.dataset.cfg]: c.checked });
+        toast(r.autoPhoneSync ? "Đã bật tự xin điện thoại đồng bộ" : "Đã tắt tự xin điện thoại đồng bộ", "ok");
+      } catch (err) { c.checked = !c.checked; toast(err.message, "bad"); }
+    };
     el.onclick = async (e) => {
-      const t = e.target.closest("[data-tab]");
-      if (t) { el.dataset.tab = t.dataset.tab; return this.render(el); }
+      // el cũng mang data-tab của khung trang: chỉ tính nút trong menu con, không thì bấm đâu cũng vẽ lại.
+      const t = e.target.closest(".zs-subnav [data-tab]");
+      if (t) { el.dataset.syncTab = t.dataset.tab; return this.render(el); }
       const b = e.target.closest("[data-sync]");
       if (!b) return;
       b.disabled = true;

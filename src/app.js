@@ -650,7 +650,7 @@ route("POST", /^\/api\/inbox\/zalo-send$/, async (req) => { const b = await read
 route("POST", /^\/api\/inbox\/refresh\/([\w-]+)$/, async (_r, [aid]) => inbox.refreshAccount(aid));
 route("PATCH", /^\/api\/inbox\/([\w-]+)$/, async (req, [iid]) => inbox.updateItem(iid, await readJson(req)));
 route("POST", /^\/api\/inbox\/([\w-]+)\/suggest$/, async (_r, [iid]) => inbox.suggestReply(iid));
-route("POST", /^\/api\/inbox\/([\w-]+)\/reply$/, async (req, [iid]) => inbox.sendReply(iid, (await readJson(req)).text));
+route("POST", /^\/api\/inbox\/([\w-]+)\/reply$/, async (req, [iid]) => { const b = await readJson(req); return inbox.sendReply(iid, b.text, { quoteId: String(b.quoteId || "") }); });
 // Gửi ảnh/tệp từ giao diện: files = [{ name, data: base64 }] (không nhận đường dẫn trên máy).
 route("POST", /^\/api\/inbox\/([\w-]+)\/send-file$/, async (req, [iid]) => { const b = await readJson(req); return inbox.sendMediaReply(iid, (b.files || []).map((f) => ({ name: f.name, data: f.data })), b.text); });
 // API Zalo cho Claude: phải có X-API-KEY (data/claude-api.json).

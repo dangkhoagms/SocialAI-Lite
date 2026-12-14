@@ -134,6 +134,8 @@ const SALE_TABS = new Set(["duyet", "overview", "inbox", "fbgraph", "mk-groups",
 function goto(tab, kind, sub) {
   if (SALE && (!SALE_TABS.has(tab) || (tab === "fbgraph" && sub && !["connect", "inbox"].includes(sub)))) { tab = "overview"; kind = sub = undefined; }
   if (tab === "inbox") window.__inboxKind = kind || window.__inboxKind || "message";
+  // Zalo: nhóm đã gộp chung vào Tin nhắn (link cũ #/zalo/inbox/group vẫn mở được).
+  if (tab === "inbox" && window.__pf === "zalo" && window.__inboxKind === "group") window.__inboxKind = "message";
   if (tab === "fbgraph" && sub) window.__fbgraph?.openSub(sub);
   const fgSub = window.__fbgraph?.sub?.();
   $$("#nav button").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab && (!b.dataset.kind || b.dataset.kind === window.__inboxKind) && (!b.dataset.sub || b.dataset.sub === fgSub)));
@@ -142,7 +144,7 @@ function goto(tab, kind, sub) {
   if (more) more.open = true;
   if (tab === "settings") window.__keyStatus?.();
   $$(".tab").forEach((s) => s.classList.toggle("active", s.dataset.tab === tab));
-  const IB_TITLE = { comment: "Bình luận của khách", group: "Tin trong nhóm Zalo", message: window.__pf === "zalo" ? "Tin nhắn riêng Zalo" : "Tin nhắn Messenger" };
+  const IB_TITLE = { comment: "Bình luận của khách", group: "Tin trong nhóm Zalo", message: window.__pf === "zalo" ? "Tin nhắn Zalo" : "Tin nhắn Messenger" };
   $("#page-title").textContent = tab === "inbox" ? IB_TITLE[window.__inboxKind] || IB_TITLE.message : tab === "fbgraph" ? window.__fbgraph?.title?.() || TITLES.fbgraph : TITLES[tab] || tab;
   window.__planner?.onTab(tab);
   window.__marketing?.onTab(tab);

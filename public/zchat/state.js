@@ -5,7 +5,7 @@ import { isGroup, previewOf } from "./util.js";
 export const S = {
   kind: "message", sel: "", q: "", unreadOnly: false, view: "chats", contacts: {}, newChat: null, drafts: {}, info: {}, asked: new Map(), data: null, accId: "", files: [],
   crm: null, tagFilter: "", staff: localStorage.getItem("zc.staff") || "", panel: localStorage.getItem("zc.panel") === "1", panelTab: "info",
-  extra: {}, friend: {}, find: "", findOn: false, tagBarHidden: localStorage.getItem("zc.tagbar") === "0", pop: null, sched: {},
+  extra: {}, friend: {}, find: "", findOn: false, quote: null, tagBarHidden: localStorage.getItem("zc.tagbar") === "0", pop: null, sched: {},
 };
 
 /* ------------------------------ Thẻ ------------------------------ */
@@ -29,7 +29,6 @@ export const muted = (key) => !!S.crm?.mutes?.[key];
 export function threads() {
   const map = new Map();
   for (const it of S.data.items) {
-    if (S.kind === "group" ? !isGroup(it) : isGroup(it)) continue;
     if (S.accId && it.accountId !== S.accId) continue;
     const k = `${it.accountId}|${it.threadId}`;
     let t = map.get(k);
@@ -64,7 +63,8 @@ export function contactList() {
   const out = [];
   for (const a of contactAccs()) {
     const c = S.contacts[a.id];
-    for (const x of (S.kind === "group" ? c?.groups : c?.friends) || []) out.push({ ...x, accountId: a.id, group: S.kind === "group", key: `${a.id}|${x.id}` });
+    for (const x of c?.friends || []) out.push({ ...x, accountId: a.id, group: false, key: `${a.id}|${x.id}` });
+    for (const x of c?.groups || []) out.push({ ...x, accountId: a.id, group: true, key: `${a.id}|${x.id}` });
   }
   return out;
 }

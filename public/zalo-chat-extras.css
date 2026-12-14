@@ -1,0 +1,86 @@
+/* Khung chat Zalo — phần thêm: sticker, trả lời trích dẫn, thả cảm xúc, nút trên tin, menu chuột phải,
+   ảnh xem trước của video. (Phần chính ở style.css và zalo-crm.css.) */
+
+/* Sticker: không có khung bong bóng, giống Zalo */
+.zc-bub.sticker { background: transparent; border: 0; box-shadow: none; padding: 0; }
+.zc-sticker { display: block; width: 120px; height: 120px; object-fit: contain; }
+.zc-bub.sticker time { display: inline-block; padding: 1px 8px; border-radius: 10px; background: rgba(0, 0, 0, .28); color: #fff; }
+
+/* Video có ảnh xem trước */
+.zc-vthumb { position: relative; display: inline-block; }
+.zc-vthumb > .ico, .zd-vid > .ico, .zp-vid > .ico { position: absolute; inset: 0; margin: auto; width: 36px; height: 36px; padding: 8px; border-radius: 50%; background: rgba(0, 0, 0, .45); color: #fff; }
+.zd-vid, .zp-vid { position: relative; overflow: hidden; }
+.zd-vid img, .zp-vid img { width: 100%; height: 100%; object-fit: cover; }
+
+/* Khung trích dẫn trong bong bóng */
+.zc-quote { display: flex; flex-direction: column; gap: 1px; margin: 0 0 6px; padding: 4px 8px; border-left: 3px solid #005AE0; border-radius: 4px; background: rgba(0, 90, 224, .07); font-size: 13px; white-space: normal; }
+.zc-quote b { font-size: 12.5px; }
+.zc-quote span { color: #4A5565; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.zc-bub.photo .zc-quote, .zc-bub.sticker .zc-quote { background: #fff; }
+
+/* Cảm xúc đã thả */
+.zc-bub { position: relative; }
+.zc-reacts { position: absolute; right: 6px; bottom: -11px; display: inline-flex; gap: 2px; padding: 1px 6px; border: 1px solid #DFE2E7; border-radius: 12px; background: #fff; font-size: 13px; line-height: 18px; cursor: pointer; box-shadow: 0 1px 2px rgba(0, 0, 0, .08); }
+.zc-reacts small { margin-left: 2px; font-size: 11px; color: #4A5565; }
+.zc-reacts.mine { border-color: #9CC3FF; background: #EEF5FF; }
+.zc-row:has(.zc-reacts) { margin-bottom: 12px; }
+
+/* Nút khi rê chuột vào tin */
+.zc-mtools { display: inline-flex; gap: 2px; align-self: center; visibility: hidden; }
+.zc-row:hover .zc-mtools, .zc-mtools:focus-within { visibility: visible; }
+.zc-mtools button { width: 28px; height: 28px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 50%; background: #fff; color: #4A5565; box-shadow: 0 1px 2px rgba(0, 0, 0, .12); cursor: pointer; }
+.zc-mtools button:hover { color: #005AE0; }
+.zc-mtools .ico { width: 15px; height: 15px; }
+
+/* Khung "Đang trả lời" trên ô soạn */
+.zc-replybar { display: flex; align-items: center; gap: 10px; margin: 2px 0 6px; padding: 6px 10px; border-left: 3px solid #005AE0; border-radius: 6px; background: #F2F6FC; font-size: 13px; }
+.zc-replybar > div { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.zc-replybar span { color: #4A5565; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.zc-replybar > .ico { color: #005AE0; flex: none; }
+
+/* Menu nổi (chuột phải) */
+.zc-menu { position: fixed; z-index: 1000; min-width: 230px; padding: 6px; background: #fff; border: 1px solid #DFE2E7; border-radius: 12px; box-shadow: 0 10px 30px rgba(0, 0, 0, .16); font-size: 14.5px; }
+.zc-menu button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 12px; border: 0; border-radius: 8px; background: transparent; color: #081C36; text-align: left; cursor: pointer; }
+.zc-menu button:hover { background: #F2F4F7; }
+.zc-menu button.danger { color: #C0262D; }
+.zc-menu button.on { font-weight: 600; }
+.zc-menu button.on::after { content: "✓"; margin-left: auto; color: #005AE0; }
+.zc-menu .ico, .zc-mi-gap { width: 16px; height: 16px; flex: none; color: #4A5565; }
+.zc-menu .danger .ico { color: #C0262D; }
+.zc-mi-more { margin-left: auto; display: inline-flex; }
+.zc-menu hr { margin: 4px 6px; border: 0; border-top: 1px solid #ECEEF1; }
+.zc-menu p { margin: 8px 12px; }
+.zc-submenu { position: absolute; max-height: 320px; overflow-y: auto; }
+
+/* Bảng thả cảm xúc */
+.zc-reactpick { display: flex; gap: 2px; padding: 2px 2px 6px; }
+.zc-menu .zc-reactpick { border-bottom: 1px solid #ECEEF1; margin-bottom: 4px; }
+.zc-menu:has(.zc-reactpick:only-child) .zc-reactpick { border: 0; margin: 0; padding: 2px; }
+.zc-reactpick button { width: 38px; height: 38px; padding: 0; justify-content: center; font-size: 22px; border-radius: 50%; transition: transform .1s; }
+.zc-reactpick button:hover { transform: scale(1.2); background: #F2F4F7; }
+.zc-reactpick button.on { background: #E5EFFF; }
+.zc-reactpick button.on::after { content: none; }
+
+/* Nhóm trong danh sách chung (biểu tượng trước tên, giống Zalo) */
+.zc-grp { display: inline-flex; vertical-align: -2px; margin-right: 5px; color: #4A5565; }
+.zc-grp .ico { width: 15px; height: 15px; }
+
+/* Xem ảnh phóng to */
+.zc-photo { cursor: zoom-in; }
+.zc-lb { position: fixed; inset: 0; z-index: 1000; background: rgba(12, 14, 18, .92); display: flex; flex-direction: column; color: #fff; }
+.zc-lb-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; }
+.zc-lb-count { font-size: 14px; opacity: .85; min-width: 60px; }
+.zc-lb-tools { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.zc-lb-tools button, .zc-lb-nav { background: rgba(255,255,255,.12); color: #fff; border: 0; border-radius: 8px; padding: 7px 11px; font-size: 14px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.zc-lb-tools button:hover, .zc-lb-nav:hover { background: rgba(255,255,255,.24); }
+.zc-lb-tools .ico { width: 16px; height: 16px; }
+.zc-lb-pct { min-width: 58px; justify-content: center; }
+.zc-lb-stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; touch-action: none; }
+.zc-lb-img { max-width: 92vw; max-height: calc(100vh - 150px); object-fit: contain; transition: transform .12s ease-out; user-select: none; cursor: zoom-in; }
+.zc-lb-img.zoomed { cursor: grab; transition: none; }
+.zc-lb-nav { position: absolute; top: 50%; transform: translateY(-50%); font-size: 32px; line-height: 1; padding: 10px 14px; z-index: 1; }
+.zc-lb-nav.prev { left: 14px; } .zc-lb-nav.next { right: 14px; }
+.zc-lb-strip { display: flex; gap: 6px; justify-content: center; overflow-x: auto; padding: 8px 14px 12px; }
+.zc-lb-strip button { flex: none; padding: 0; border: 2px solid transparent; border-radius: 6px; background: none; opacity: .55; cursor: pointer; }
+.zc-lb-strip button.on { border-color: #fff; opacity: 1; }
+.zc-lb-strip img { width: 52px; height: 52px; object-fit: cover; border-radius: 4px; display: block; }

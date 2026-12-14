@@ -14,7 +14,7 @@ export function listHtml(list) {
     const tags = tagsOf(t.key);
     return `<button type="button" class="zc-th ${t.key === S.sel ? "on" : ""} ${t.unread ? "unread" : ""}" data-th="${esc(t.key)}">
       <span class="zc-av-wrap">${avatar(t.name, t.avatar)}${t.ai === "auto" ? `<span class="zc-ai-dot" title="AI tự trả lời">AI</span>` : ""}</span>
-      <span class="zc-th-main"><span class="zc-th-top"><b>${esc(t.name)}</b>${t.pinned ? `<span class="zc-mini" title="Đã ghim">${ico("pin")}</span>` : ""}${muted(t.key) ? `<span class="zc-mini" title="Đã tắt thông báo">${ico("bell-off")}</span>` : ""}<time>${shortTime(t.lastAt)}</time></span>
+      <span class="zc-th-main"><span class="zc-th-top"><b>${t.group ? `<span class="zc-grp" title="Nhóm">${ico("users")}</span>` : ""}${esc(t.name)}</b>${t.pinned ? `<span class="zc-mini" title="Đã ghim">${ico("pin")}</span>` : ""}${muted(t.key) ? `<span class="zc-mini" title="Đã tắt thông báo">${ico("bell-off")}</span>` : ""}<time>${shortTime(t.lastAt)}</time></span>
         <span class="zc-th-bot"><span class="zc-prev">${esc(t.preview)}</span>${t.unread ? `<span class="zc-unread">${t.unread > 99 ? "99+" : t.unread}</span>` : ""}</span>
         ${tags.length ? `<span class="zc-tags">${tags.map((x) => chip(x)).join("")}</span>` : ""}</span>
     </button>`;
@@ -26,14 +26,14 @@ export function contactsHtml() {
   const f = S.q.toLowerCase().trim();
   const shown = all.filter((x) => (!f || `${x.name} ${x.zaloName || ""} ${x.phone || ""}`.toLowerCase().includes(f)) && (!S.tagFilter || (S.tagFilter === "__none" ? !tagsOf(x.key).length : (S.crm?.threadTags?.[x.key] || []).includes(S.tagFilter))));
   const last = contactAccs().map((a) => S.contacts[a.id]?.at).filter(Boolean).sort().pop();
-  const head = `<div class="zc-ct-head"><span class="muted">${all.length ? `${all.length} ${S.kind === "group" ? "nhóm" : "bạn bè"}${last ? ` · cập nhật ${shortTime(last)}` : ""}` : "Chưa có danh bạ"}</span><button type="button" class="sm ghost" data-zc="csync">${ico("refresh")} Đồng bộ danh bạ</button></div>`;
+  const head = `<div class="zc-ct-head"><span class="muted">${all.length ? `${all.length} liên hệ${last ? ` · cập nhật ${shortTime(last)}` : ""}` : "Chưa có danh bạ"}</span><button type="button" class="sm ghost" data-zc="csync">${ico("refresh")} Đồng bộ danh bạ</button></div>`;
   if (!all.length) return `${head}<div class="zc-empty-list">Bấm "Đồng bộ danh bạ" để lấy toàn bộ bạn bè và nhóm từ Zalo.</div>`;
   if (!shown.length) return `${head}<div class="zc-empty-list">Không có ai khớp.</div>`;
   return head + shown.slice(0, 500).map((x) => {
     const tags = tagsOf(x.key);
     return `<button type="button" class="zc-th ${S.newChat?.key === x.key ? "on" : ""}" data-ct="${esc(x.key)}">
       <span class="zc-av-wrap">${avatar(x.name, x.avatar)}</span>
-      <span class="zc-th-main"><span class="zc-th-top"><b>${esc(x.name || x.id)}</b></span>
+      <span class="zc-th-main"><span class="zc-th-top"><b>${x.group ? `<span class="zc-grp" title="Nhóm">${ico("users")}</span>` : ""}${esc(x.name || x.id)}</b></span>
         <span class="zc-th-bot"><span class="zc-prev">${esc(x.group ? `${x.members || 0} thành viên` : [x.alias && x.zaloName ? x.zaloName : "", x.phone].filter(Boolean).join(" · "))}</span></span>
         ${tags.length ? `<span class="zc-tags">${tags.map((t) => chip(t)).join("")}</span>` : ""}</span>
     </button>`;
