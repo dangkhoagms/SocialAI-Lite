@@ -10,7 +10,7 @@ const P = { view: "all", kind: "all", q: "", tag: "", page: 1, acc: "" };
 let crm = { tags: [], threadTags: {} };
 let hidden = new Set();
 
-const openChat = (c) => { window.__app.goto("inbox", c.group ? "group" : "message"); setTimeout(() => window.__zchat?.open(c), 300); };
+const openChat = (c) => { window.__app.goto("inbox", "message"); setTimeout(() => window.__zchat?.open(c), 300); };
 
 /* ----------------------------- Danh sách liên hệ ----------------------------- */
 async function contactRows() {

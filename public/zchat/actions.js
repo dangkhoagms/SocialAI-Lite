@@ -3,12 +3,13 @@
 const { $, api, toast } = window.__app;
 import { grow } from "./util.js";
 import { S, threads, contactAccs, contactList, current } from "./state.js";
-import { mediaLists } from "./views-panel.js";
 import { paint, keepDraft, loadContacts, loadExtra } from "./render.js";
 import { clearFiles, addFiles, addLibraryImages, send, applyTemplate, wrapSelection } from "./compose.js";
 import { watchSync } from "./events.js";
 import { ZALO_COMMANDS } from "./actions-zalo.js";
 import { zaloFullscreen } from "./fullscreen.js";
+import { itemById, startReply, reactMenu, msgMenu } from "./ctx-menu.js";
+import { mediaMore } from "./media-more.js";
 
 
 const Z = () => window.__zcrm;
@@ -25,6 +26,7 @@ const GLOBAL = {
   "zalo-ai": (_b, e) => { e.preventDefault(); window.__app.goto("zalo-ai"); },
   "tpl-manage": (_b, e) => { e.preventDefault(); S.pop = null; window.__app.goto("zl-settings", undefined, "templates"); },
   send: () => send(S.root),
+  unquote: () => { S.quote = null; keepDraft(() => {}); },
   attach: () => { const inp = Object.assign(document.createElement("input"), { type: "file", multiple: true }); inp.onchange = () => addFiles([...inp.files]); inp.click(); },
   unfile: (b) => { const f = S.files.splice(Number(b.dataset.i), 1)[0]; if (f?.url) URL.revokeObjectURL(f.url); keepDraft(() => {}); },
   use: (b) => { const ta = $("#zc-input"); ta.value = b.closest(".zc-sug").querySelector("span").textContent.replace(/^AI gợi ý:\s*/, ""); S.drafts[S.sel] = ta.value; grow(ta); ta.focus(); },
@@ -90,7 +92,7 @@ const DIALOGS = {
   qr: (cur) => Z().qr({ accountId: cur.accountId, key: cur.key, group: cur.group, onSent: reloadSoon }),
   alias: (cur) => Z().alias({ accountId: cur.accountId, uid: cur.threadId, name: cur.name, onDone: (r) => { S.info[cur.threadId] = { ...(S.info[cur.threadId] || {}), name: r.name || cur.name }; if (S.newChat?.key === cur.key) S.newChat.name = r.name || S.newChat.name; keepDraft(() => {}); } }),
   mkgroup: (cur) => Z().createGroup({ accountId: cur.accountId, preset: cur.group ? [] : [{ id: cur.threadId, name: cur.name }] }),
-  "media-all": (cur) => Z().mediaAll(mediaLists(cur.thread).photos, cur.name),
+  "media-all": (cur) => mediaMore(cur),
 };
 
 /* ---------------- Bộ điều phối: chỉ tìm lệnh rồi chạy, không chứa nghiệp vụ ---------------- */
@@ -128,7 +130,18 @@ async function removeExtra(cur, kind, itemId) {
 }
 
 /** Các phần tử có data-* riêng (không phải data-zc): [selector, hàm]. */
+/** Nút trên một tin (rê chuột): trả lời, thả cảm xúc, menu thêm. */
+function msgAction(el) {
+  const it = itemById(el.dataset.mid);
+  if (!it) return;
+  const r = el.getBoundingClientRect();
+  if (el.dataset.mact === "reply") return startReply(it);
+  if (el.dataset.mact === "react") return reactMenu(r.left, r.bottom + 4, it);
+  return msgMenu(r.left, r.bottom + 4, it);
+}
+
 const DELEGATES = [
+  ["[data-mact]", msgAction],
   ["[data-th]", (el) => openThread(el.dataset.th)],
   ["[data-ct]", (el) => { const c = contactList().find((x) => x.key === el.dataset.ct); if (c) window.__zchat.open(c); }],
   ["[data-tag]", toggleTag],

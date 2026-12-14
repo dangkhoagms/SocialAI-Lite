@@ -2,14 +2,17 @@
 const { esc } = window.__app;
 import { COLORS, hash, ico, avatar, dayLabel, hm, mediaOf, linkify, fmtSize } from "./util.js";
 import { S, visibleTags } from "./state.js";
+import { stickerHtml, quoteHtml, reactsHtml, msgToolsHtml, replyBarHtml } from "./msg-parts.js";
 
 export function bodyOf(m) {
   const md = m.media;
   if (!md) return { cls: "", html: S.find ? linkify(m.text).replace(new RegExp(`(${S.find.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`, "gi"), "<mark>$1</mark>") : linkify(m.text) };
   if (md.type === "photo") return { cls: "photo", html: `<a href="${esc(md.url)}" target="_blank" rel="noopener"><img class="zc-photo" src="${esc(md.thumb || md.url)}" alt="Hình ảnh" referrerpolicy="no-referrer" loading="lazy"></a>` };
   if (md.type === "call") return { cls: "call", html: `${md.missed && !m.out ? `<b class="zc-missed">Bạn bị nhỡ</b>` : ""}<span class="zc-call">${ico("phone")} Cuộc gọi thoại${m.out ? " đi" : ""}</span>` };
-  if (md.type === "file" || md.type === "video") return { cls: "", html: `<a href="${esc(md.url)}" target="_blank" rel="noopener">${ico("download")} ${esc(md.name || (md.type === "video" ? "Video" : "Tệp"))}</a>` };
-  return { cls: "", html: `<span class="muted">[${md.type === "sticker" ? "Sticker" : "Tệp đính kèm"}]</span>` };
+  if (md.type === "file" || (md.type === "video" && !md.thumb)) return { cls: "", html: `<a href="${esc(md.url)}" target="_blank" rel="noopener">${ico("download")} ${esc(md.name || (md.type === "video" ? "Video" : "Tệp"))}</a>` };
+  if (md.type === "sticker") return { cls: "sticker", html: stickerHtml(m.it, md) };
+  if (md.type === "video" && md.thumb) return { cls: "photo", html: `<a class="zc-vthumb" href="${esc(md.url)}" target="_blank" rel="noopener"><img class="zc-photo" src="${esc(md.thumb)}" alt="Video" referrerpolicy="no-referrer" loading="lazy">${ico("play")}</a>` };
+  return { cls: "", html: `<span class="muted">[Tệp đính kèm]</span>` };
 }
 
 /* --------------------------- Khung soạn tin --------------------------- */
@@ -60,6 +63,7 @@ export function composerHtml(key, name, target = "", withAi = true) {
       ${tagBarHtml(key)}
       ${toolsHtml(withAi)}
       ${popHtml()}
+      ${replyBarHtml()}
       ${filesHtml()}
       <div class="zc-comp-row">
         <textarea id="zc-input" rows="1" placeholder="Nhập tin nhắn tới ${esc(name || "")}" data-target="${esc(target)}">${esc(S.drafts[key] ?? "")}</textarea>
@@ -95,7 +99,7 @@ export function chatHtml(t) {
   let msgs = [];
   const mine = t.items.filter((x) => x.fromMe);
   for (const it of t.items) {
-    if (it.fromMe) { msgs.push({ out: true, at: it.at, text: it.text, media: mediaOf(it) }); continue; }
+    if (it.fromMe) { msgs.push({ out: true, at: it.at, text: it.text, media: mediaOf(it), it }); continue; }
     msgs.push({ out: false, at: it.at, text: it.text, media: mediaOf(it), author: it.author, authorId: it.authorId || it.author, it });
     // Câu trả lời gửi từ tool: Zalo cũng báo lại như tin của bạn → chỉ hiện một lần.
     if (it.reply && !mine.some((x) => x.text === it.reply.text && Math.abs(Date.parse(x.at) - Date.parse(it.reply.at)) < 5 * 60_000)) msgs.push({ out: true, at: it.reply.at, text: it.reply.text });
@@ -113,14 +117,15 @@ export function chatHtml(t) {
     prevFrom = from;
     if (m.out) {
       const b = bodyOf(m);
-      html += `<div class="zc-row out ${first ? "first" : ""}"><div class="zc-bub out ${b.cls}">${b.html}<time>${hm(m.at)}</time></div></div>`;
+      const mid = m.it ? ` data-mid="${esc(m.it.id)}"` : "";
+      html += `<div class="zc-row out ${first ? "first" : ""}">${msgToolsHtml(m.it)}<div class="zc-bub out ${b.cls}"${mid}>${quoteHtml(m.it?.quote)}${b.html}<time>${hm(m.at)}</time>${reactsHtml(m.it)}</div></div>`;
       if (m === lastOut && !S.find) html += `<div class="zc-row out"><span class="zc-recv">${ico("check")} Đã nhận</span></div>`;
     } else {
       const who = first ? (t.group ? avatar(m.author, "", 36) : avatar(t.name, t.avatar, 36)) : `<span class="zc-av-gap"></span>`;
       const nm = t.group && first ? `<span class="zc-who" style="color:${COLORS[hash(m.author) % COLORS.length]}">${esc(m.author || "")}</span>` : "";
       const st = m.it.status === "ignored" ? ` <em>· đã bỏ qua</em>` : "";
       const b = bodyOf(m);
-      html += `<div class="zc-row in ${first ? "first" : ""}">${who}<div class="zc-bub ${b.cls}">${nm}${b.html}<time>${hm(m.at)}${st}</time></div></div>`;
+      html += `<div class="zc-row in ${first ? "first" : ""}">${who}<div class="zc-bub ${b.cls}" data-mid="${esc(m.it.id)}">${nm}${quoteHtml(m.it.quote)}${b.html}<time>${hm(m.at)}${st}</time>${reactsHtml(m.it)}</div>${msgToolsHtml(m.it)}</div>`;
     }
   }
   if (S.find && !msgs.length) html = `<div class="zc-blank"><p class="muted">Không có tin nào chứa "${esc(S.find)}".</p></div>`;

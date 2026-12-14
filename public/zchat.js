@@ -14,21 +14,50 @@ import { clearFiles, addFiles } from "./zchat/compose.js";
 import { onClick } from "./zchat/actions.js";
 import { onInput, onKey, onChange, onSubmit } from "./zchat/events.js";
 import { zaloFullscreen } from "./zchat/fullscreen.js";
+import { threadMenu, msgMenu, itemById } from "./zchat/ctx-menu.js";
 
 const EMPTY_CRM = { tags: [], threadTags: {}, pins: {}, mutes: {}, staff: [], templates: [], banned: [] };
+
+/** Dán ảnh (chụp màn hình, ảnh copy từ web / từ tin khác) vào khung chat → thêm vào ô soạn. */
+function onPaste(e) {
+  if (!e.target.closest?.(".zc-chat") || !S.sel) return;
+  const files = [...(e.clipboardData?.files || [])];
+  if (!files.length) for (const it of e.clipboardData?.items || []) if (it.kind === "file") { const f = it.getAsFile(); if (f) files.push(f); }
+  if (!files.length) return;
+  e.preventDefault();
+  addFiles(files.map((f, i) => (f.name && f.name !== "image.png" ? f : new File([f], `anh-dan-${Date.now()}${i ? `-${i}` : ""}.${(f.type.split("/")[1] || "png").replace("jpeg", "jpg")}`, { type: f.type }))));
+}
+
+/** Chuột phải: vào cuộc trò chuyện → menu hội thoại; vào một tin → menu tin (trả lời, cảm xúc, copy). */
+function onContextMenu(e) {
+  const th = e.target.closest("[data-th]");
+  if (th) return threadMenu(e, th.dataset.th);
+  const bub = e.target.closest("[data-mid]");
+  if (!bub || String(getSelection() || "").trim()) return; // đang bôi đen chữ → để menu của trình duyệt
+  const it = itemById(bub.dataset.mid);
+  if (!it) return;
+  e.preventDefault();
+  msgMenu(e.clientX, e.clientY, it);
+}
 
 function bindRoot(root) {
   zaloFullscreen.install();
   root.onclick = onClick; root.oninput = onInput; root.onkeydown = onKey; root.onchange = onChange; root.onsubmit = onSubmit;
-  root.onpaste = (e) => { if (e.target.id !== "zc-input") return; const fs = [...(e.clipboardData?.files || [])]; if (fs.length) { e.preventDefault(); addFiles(fs); } };
+  root.onpaste = onPaste;
+  root.oncontextmenu = onContextMenu;
   root.ondragover = (e) => { if (e.target.closest(".zc-comp") && e.dataTransfer?.types?.includes("Files")) e.preventDefault(); };
   root.ondrop = (e) => { if (!e.target.closest(".zc-comp") || !e.dataTransfer?.files?.length) return; e.preventDefault(); addFiles([...e.dataTransfer.files]); };
-  if (!root.dataset.zcImg) { root.dataset.zcImg = "1"; root.addEventListener("error", (e) => { if (e.target.tagName === "IMG" && e.target.closest(".zc-av")) e.target.remove(); }, true); }
+  if (!root.dataset.zcImg) { root.dataset.zcImg = "1"; root.addEventListener("error", (e) => {
+    if (e.target.tagName !== "IMG") return;
+    if (e.target.closest(".zc-av")) e.target.remove();
+    else if (e.target.classList.contains("zc-sticker")) e.target.outerHTML = `<span class="muted">[Sticker]</span>`; // Zalo chưa kết nối / sticker đã gỡ
+  }, true); }
 }
 
 window.__zchat = {
-  /** Vẽ hộp thư Zalo vào root. kind = "message" (1-1) | "group". */
+  /** Vẽ hộp thư Zalo vào root. Chat riêng và nhóm chung một danh sách (giống Zalo). */
   async render(root, kind) {
+    kind = "message";
     if (S.kind !== kind) { S.kind = kind; S.sel = ""; S.newChat = null; }
     S.root = root;
     // Một nguồn duy nhất: "Tài khoản đang xem" ở thanh bên.
@@ -58,7 +87,6 @@ window.__zchat = {
   open(c) {
     const key = `${c.accountId}|${c.id}`;
     clearFiles(); S.find = ""; S.findOn = false; S.pop = null;
-    if (c.group !== undefined) S.kind = c.group ? "group" : "message";
     S.sel = key;
     const exists = S.data && threads().some((x) => x.key === key);
     S.newChat = exists ? null : { ...c, key };

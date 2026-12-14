@@ -152,8 +152,27 @@ export async function qr({ accountId, key, group, onSent }) {
 }
 
 /* ----------------------------- Xem tất cả ảnh ----------------------------- */
-export function mediaAll(photos, name) {
-  dialog(`Ảnh / Video · ${esc(name || "")}`, `<div class="zd-lib">${photos.map((p) => p.type === "photo" ? `<a class="zd-img" href="${esc(p.url)}" target="_blank" rel="noopener"><img src="${esc(p.thumb || p.url)}" alt="" referrerpolicy="no-referrer" loading="lazy"></a>` : `<a class="zd-img zd-vid" href="${esc(p.url)}" target="_blank" rel="noopener">${ico("play")}</a>`).join("")}</div>`, { cls: "zd-wide" });
+const mediaTile = (p) => p.type === "photo"
+  ? `<a class="zd-img" href="${esc(p.url)}" target="_blank" rel="noopener"><img src="${esc(p.thumb || p.url)}" alt="" referrerpolicy="no-referrer" loading="lazy"></a>`
+  : `<a class="zd-img zd-vid" href="${esc(p.url)}" target="_blank" rel="noopener">${p.thumb ? `<img src="${esc(p.thumb)}" alt="" referrerpolicy="no-referrer" loading="lazy">` : ""}${ico("play")}</a>`;
+/** Kho ảnh / video. onMore() → { photos, more, note }: tải thêm ảnh cũ từ Zalo rồi vẽ lại. */
+export function mediaAll(photos, name, { onMore } = {}) {
+  const grid = (list) => list.length ? list.map(mediaTile).join("") : `<p class="muted">Chưa có ảnh / video trong app.</p>`;
+  const m = dialog(`Ảnh / Video · ${esc(name || "")}`, `<p class="muted" id="ma-count">${photos.length} ảnh / video</p><div class="zd-lib" id="ma-grid">${grid(photos)}</div><p class="muted" id="ma-note"></p>`,
+    { cls: "zd-wide", foot: onMore ? `<button type="button" data-close>Đóng</button><button type="button" class="primary" id="ma-more">${ico("download")} Tải thêm ảnh cũ</button>` : "" });
+  const btn = m.querySelector("#ma-more");
+  if (!btn) return;
+  btn.onclick = async () => {
+    btn.disabled = true; btn.textContent = "Đang tải…";
+    try {
+      const r = await onMore();
+      m.querySelector("#ma-grid").innerHTML = grid(r.photos);
+      m.querySelector("#ma-count").textContent = `${r.photos.length} ảnh / video`;
+      m.querySelector("#ma-note").textContent = r.note || "";
+      if (!r.more) { btn.remove(); return; }
+    } catch (err) { toast(err.message, "bad"); }
+    btn.disabled = false; btn.innerHTML = `${ico("download")} Tải thêm ảnh cũ`;
+  };
 }
 
 /* ----------------------------- Gắn thẻ cho một liên hệ ----------------------------- */

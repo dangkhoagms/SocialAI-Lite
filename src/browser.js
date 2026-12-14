@@ -2,7 +2,8 @@ import { protectBrowser } from "./network-policy.js";
 import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
-import { chromium } from "playwright-core";
+// playwright-core (~40 MB RAM) chỉ nạp khi thật sự mở trình duyệt, không nạp lúc app khởi động.
+const chromiumLib = async () => (await import("playwright-core")).chromium;
 import { DATA_DIR, getDb, saveDb } from "./store.js";
 import {
   browserExecutable,
@@ -53,7 +54,7 @@ export async function openSession(account, { actAs = "", headless = true } = {})
   const useProfile = profileId && hasProfile(profileId) && lockProfile(profileId);
 
   if (useProfile) {
-    const context = await chromium
+    const context = await (await chromiumLib())
       .launchPersistentContext(profileDir(profileId), {
         headless,
         serviceWorkers: "block",
@@ -94,7 +95,7 @@ export async function openSession(account, { actAs = "", headless = true } = {})
     return wrapSession({ context, page, profileId, owned: true });
   }
 
-  const browser = await chromium.launch({
+  const browser = await (await chromiumLib()).launch({
     headless,
         serviceWorkers: "block",
     executablePath: browserExecutable(),
