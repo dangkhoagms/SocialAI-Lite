@@ -27,7 +27,11 @@ const msg = (x) => ({ itemId: x.id, at: x.at || x.createdAt, author: x.fromMe ? 
 /** Lấy bù tin mới từ Zalo rồi trả về các cuộc còn tin chưa xử lý. */
 export async function fresh(opts = {}) {
   const sync = {};
-  for (const a of zaloAccounts()) sync[a.id] = await inbox.zaloCatchUp(a.id).catch((e) => ({ error: e.message }));
+  for (const a of zaloAccounts()) {
+    // Lần đầu sau khi nối lại có thể lâu: chờ tối đa 12 giây rồi trả kết quả, phần còn lại chạy tiếp ở nền.
+    const job = inbox.zaloCatchUp(a.id).catch((e) => ({ error: e.message }));
+    sync[a.id] = await Promise.race([job, new Promise((r) => setTimeout(() => r({ pending: true, added: 0 }), 12_000).unref())]);
+  }
   return { ...overview(opts), sync };
 }
 

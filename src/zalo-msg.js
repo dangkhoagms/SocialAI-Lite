@@ -61,7 +61,10 @@ export function quotePayload(it, ownId = "") {
 
 /** Sự kiện cảm xúc của zca-js → danh sách { msgId, who, icon } (icon rỗng = gỡ cảm xúc). */
 export function reactionChanges(r) {
-  const d = r?.data || {}, c = d.content || {};
+  const d = r?.data || {};
+  let c = d.content || {};
+  // Cảm xúc lấy bù (old_reactions): zca-js để nguyên nội dung dạng chuỗi JSON.
+  if (typeof c === "string") { try { c = JSON.parse(c) || {}; } catch { c = {}; } }
   const who = r?.isSelf ? "me" : String(d.uidFrom || "");
   const icon = Number(c.rType) === -1 ? "" : String(c.rIcon || "");
   return (c.rMsg || []).map((m) => ({ msgId: String(m.gMsgID || ""), who, icon })).filter((x) => x.msgId && x.who);
@@ -72,4 +75,33 @@ export function applyReaction(reacts = {}, who, icon) {
   const out = { ...reacts };
   if (icon) out[who] = icon; else delete out[who];
   return out;
+}
+
+/** Sticker trong tin đồng bộ từ điện thoại viết dạng chữ: "[^<bộ>,<mã>^]". */
+export function stickerOf(text) {
+  const m = String(text || "").trim().match(/^\[\^(\d+),(\d+)\^\]$/);
+  return m ? { type: "sticker", id: Number(m[2]), catId: Number(m[1]) } : null;
+}
+
+/**
+ * Tin đồng bộ từ điện thoại (api.syncMessages) có cấu trúc khác tin trực tiếp: loại tin là số
+ * (4 = ảnh, 10 = sticker, 22 = tệp), ảnh / tệp nằm ở meta.attachs[0], trích dẫn ở meta.quote.
+ * Trả { text, media?, msgType?, quote? }.
+ */
+export function syncedParts(m) {
+  let c = String(m?.content ?? "");
+  if (/^\s*[[{]/.test(c)) { try { c = JSON.parse(c); } catch {} }
+  const obj = c && typeof c === "object" && !Array.isArray(c) ? c : null;
+  const raw = obj ? "" : String(m?.content ?? "");
+  const a = { ...(obj || {}) };
+  for (const [k, v] of Object.entries(m?.meta?.attachs?.[0] || {})) if (v) a[k] = v;
+  const type = Number(m?.msgType) || 0, href = String(a.href || ""), thumb = String(a.thumb || "");
+  let media = stickerOf(raw), msgType = "";
+  if (media || (type === 10 && Number(a.id))) { media ||= { type: "sticker", id: Number(a.id), catId: Number(a.catId) || 0 }; msgType = "chat.sticker"; }
+  else if (href && type === 22) { media = { type: "file", url: href, name: a.title || "Tệp" }; msgType = "share.file"; }
+  else if (href && /\.mp4(\?|$)/i.test(href)) { media = { type: "video", url: href, thumb }; msgType = "chat.video.msg"; }
+  else if ((href || thumb) && (type === 4 || /\.(jpe?g|png|webp|gif)(\?|$)/i.test(href))) { media = { type: "photo", url: href || thumb, thumb: thumb || href }; msgType = "chat.photo"; }
+  const text = (msgType === "chat.sticker" ? "" : raw) || a.title || a.description || href || "[tệp đính kèm]";
+  const quote = quotedOf(m?.meta?.quote);
+  return { text: String(text).slice(0, 2000), ...(media ? { media } : {}), ...(msgType ? { msgType } : {}), ...(quote ? { quote } : {}) };
 }

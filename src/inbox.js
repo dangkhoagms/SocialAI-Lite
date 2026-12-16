@@ -255,7 +255,7 @@ export async function refreshAccount(accId) {
   if (!acc) throw new Error("không tìm thấy tài khoản");
   if (busy) return { added: 0, note: "App đang tự quét hộp thư, tin mới sẽ tự hiện sau khoảng 1 phút." };
   const s0 = st(acc.id);
-  if (acc.platform === "zalo" && zalo.get(acc.id)?.status === "trực tuyến") { const r = await zaloCatchUp(acc.id); return { added: r.added || 0, note: r.added ? "" : "Đã hỏi lại các nhóm Zalo, không có tin nào mới hơn. Tin chat riêng chỉ về khi app đang trực tuyến." }; }
+  if (acc.platform === "zalo" && zalo.get(acc.id)?.status === "trực tuyến") { const r = await zaloCatchUp(acc.id); return { added: r.added || 0, note: r.added ? "" : "Đã hỏi lại Zalo (chat riêng và nhóm), không có tin nào mới hơn." }; }
   if (acc.platform !== "zalo" && s0.lastPollAt && Date.now() - Date.parse(s0.lastPollAt) < MIN_GAP) {
     const t = (x) => new Date(x).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
     return { added: 0, note: `Vừa quét lúc ${t(s0.lastPollAt)}${s0.nextAt ? `, app tự quét tiếp lúc ${t(s0.nextAt)}` : ""}. Tin mới sẽ tự hiện, không cần bấm.` };
