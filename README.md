@@ -1,5 +1,7 @@
 # SocialAI Lite — AI Sales Inbox for Facebook & Zalo
 
+[![M8ven Score](https://m8ven.ai/badge/mcp/dangkhoagms-socialai-lite-eqwkpk?v=8cb64f4d575da7badaaf922a50988e04)](https://m8ven.ai/mcp/dangkhoagms-socialai-lite-eqwkpk?s=readme)
+
 **English** · [Tiếng Việt](README.vi.md)
 
 Built by [dangkhoagms.com](https://dangkhoagms.com)
