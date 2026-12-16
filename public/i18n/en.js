@@ -3292,5 +3292,6 @@ window.__I18N_EN = {
  "{} Ảnh gốc": "{} Original",
  "Bấm để phóng to": "Click to enlarge",
  "Xoay (R)": "Rotate (R)",
- "Xoay": "Rotate"
+ "Xoay": "Rotate",
+ "Đã hỏi lại Zalo (chat riêng và nhóm), không có tin nào mới hơn.": "Checked Zalo again (private chats and groups); no newer messages."
 };

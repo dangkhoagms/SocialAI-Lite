@@ -4,7 +4,8 @@
  */
 import { saveDb, log } from "../store.js";
 import { nowIso } from "../util.js";
-import { quoteRef, quotedOf, reactionChanges, applyReaction } from "../zalo-msg.js";
+import { quoteRef, quotedOf, reactionChanges, applyReaction, syncedParts, stickerOf } from "../zalo-msg.js";
+import { createBackfill, maxId } from "./zalo-backfill.js";
 import { MAX_PER_GROUP, zalo, db, st, nextGap } from "./shared.js";
 import { addItem, markReadBefore } from "../inbox.js";
 
@@ -21,10 +22,8 @@ export async function zaloGroupHistory(accountId, threadId) {
   if (Date.now() - (histAt.get(k) || 0) < 120_000) return { added: 0 };
   histAt.set(k, Date.now());
   const acc = db().accounts.find((a) => a.id === accountId);
-  const before = db().inbox.length;
   const r = z.api.getCloudMessage ? await z.api.getCloudMessage(String(threadId)) : await z.api.getGroupChatHistory(String(threadId), 50);
-  for (const m of r?.groupMsgs || []) onZaloMessage(acc, m);
-  return { added: db().inbox.length - before };
+  return { added: (r?.groupMsgs || []).filter((m) => onZaloMessage(acc, m)).length };
 }
 
 /* -------------------------------- Zalo -------------------------------- */
@@ -47,39 +46,46 @@ function zaloMedia(d) {
 
 function onZaloMessage(acc, m, catchup = false) {
   const d = m.data || {};
+  if (d.content?.deleteMsg) return false; // lệnh thu hồi nằm lẫn trong lô lấy bù, không phải tin
   // Tin lấy bù: bỏ tin quá 3 ngày (đã dọn hoặc đã cũ); tin quá 1 ngày coi như đã đọc; không cho AI tự trả lời.
+  // catchup = "missed": tin lỡ lúc app tắt → giữ dù cũ, vẫn là tin chưa đọc.
   // catchup = "history": tin cũ người dùng tự bấm tải thêm → giữ dù cũ, coi như đã đọc.
   const age = d.ts ? Date.now() - Number(d.ts) : 0;
-  if (catchup === true && age > 3 * 864e5) return;
-  const extra = catchup ? { catchup: true, ...(catchup === "history" || age > 864e5 ? { status: "read" } : {}) } : {};
+  if (catchup === true && age > 3 * 864e5) return false;
+  const extra = catchup ? { catchup: true, ...(catchup === "history" || (catchup === true && age > 864e5) ? { status: "read" } : {}) } : {};
   // Lịch sử tải về ghi uid thật của bạn thay vì "0" → so với uid của tài khoản.
   const own = zalo.get(acc.id)?.ownId;
   const self = !!(m.isSelf || (own && String(d.uidFrom) === own));
   const zq = quoteRef(d, own, self), quote = quotedOf(d.quote);
   const more = { ...(zq ? { zq } : {}), ...(quote ? { quote } : {}) };
+  // Tin này từng lưu từ điện thoại khi chưa có mã chung → gắn mã thật vào tin đó, không thêm bản thứ hai.
+  const cli = d.msgId && Number(d.cliMsgId) ? db().inbox.find((x) => x.key === `zl:${acc.id}:cli${d.cliMsgId}` && String(x.threadId) === String(m.threadId)) : null;
+  if (cli) { Object.assign(cli, { key: `zl:${acc.id}:${d.msgId}`, ...zaloMedia(d), ...more }); saveDb(); return false; }
   if (self) {
     // Tin bạn tự gửi (từ điện thoại, Zalo PC hoặc từ tool) → hiện bên phải khung chat.
-    addItem({
-      key: `zl:${acc.id}:${d.msgId}`, platform: "zalo", accountId: acc.id, kind: "message", fromMe: true, status: "read",
+    const added = addItem({
+      ...(catchup ? { catchup: true } : {}), key: `zl:${acc.id}:${d.msgId}`, platform: "zalo", accountId: acc.id, kind: "message", fromMe: true, status: "read",
       threadId: m.threadId, threadType: m.type ?? 0, author: "Bạn", text: zaloText(d.content).slice(0, 2000), ...zaloMedia(d), ...more,
       at: d.ts ? new Date(Number(d.ts)).toISOString() : nowIso(),
     });
     // Bạn đã nhắn trong cuộc này (kể cả từ điện thoại / Zalo PC) → các tin khách gửi trước đó coi như đã đọc.
     markReadBefore(acc.id, m.threadId, d.ts ? new Date(Number(d.ts)).toISOString() : nowIso());
-    return;
+    return added;
   }
-  addItem({
+  return addItem({
     ...extra, key: `zl:${acc.id}:${d.msgId}`, platform: "zalo", accountId: acc.id, kind: "message",
     threadId: m.threadId, threadType: m.type ?? 0, author: d.dName || d.uidFrom, authorId: d.uidFrom || "", ...zaloMedia(d), ...more, text: zaloText(d.content).slice(0, 2000),
     at: d.ts ? new Date(Number(d.ts)).toISOString() : nowIso(),
   });
 }
 
-/** Ai đó thả / gỡ cảm xúc vào một tin → lưu vào tin đó để khung chat hiện. */
-function onZaloReaction(acc, r) {
+/** Ai đó thả / gỡ cảm xúc vào tin (một hoặc cả lô lấy bù) → lưu vào tin đó để khung chat hiện. */
+function onZaloReaction(acc, ...list) {
   let hit = false;
-  for (const c of reactionChanges(r)) {
-    const it = db().inbox.find((x) => x.key === `zl:${acc.id}:${c.msgId}`);
+  const changes = list.flatMap(reactionChanges), want = new Set(changes.map((c) => `zl:${acc.id}:${c.msgId}`));
+  const byKey = new Map(db().inbox.filter((x) => want.has(x.key)).map((x) => [x.key, x]));
+  for (const c of changes) {
+    const it = byKey.get(`zl:${acc.id}:${c.msgId}`);
     if (it) { it.reacts = applyReaction(it.reacts, c.who, c.icon); hit = true; }
   }
   if (hit) saveDb();
@@ -97,9 +103,13 @@ export function setOwnReaction(itemId, icon) {
 export function ingestZaloHistory(accId, msgs = []) {
   const acc = db().accounts.find((a) => a.id === accId);
   if (!acc) return 0;
-  const before = db().inbox.length;
-  for (const m of msgs) onZaloMessage(acc, m, "history");
-  return db().inbox.length - before;
+  return msgs.filter((m) => onZaloMessage(acc, m, "history")).length;
+}
+
+/** Mã tin lớn nhất đã nhận trực tiếp, riêng cho chat riêng (0) / nhóm (1). Tin lấy bù không tính: có thể mới hơn chỗ còn thiếu. */
+export function latestZaloId(accId, type) {
+  const pre = `zl:${accId}:`;
+  return maxId(db().inbox.filter((x) => !x.catchup && (Number(x.threadType) === 1 ? 1 : 0) === type && String(x.key || "").startsWith(pre)).map((x) => x.key.slice(pre.length)));
 }
 
 export async function connectZalo(acc) {
@@ -118,40 +128,44 @@ export async function connectZalo(acc) {
     // Sửa tin của chính bạn từng bị lưu nhầm là tin khách.
     let fixed = 0;
     for (const it of db().inbox) if (it.accountId === acc.id && !it.fromMe && it.authorId === entry.ownId) { Object.assign(it, { fromMe: true, status: "read", author: "Bạn", suggestion: "" }); fixed++; }
+    // Sticker đồng bộ từ điện thoại từng bị lưu thành chữ "[^bộ,mã^]".
+    for (const it of db().inbox) if (it.accountId === acc.id && !it.media && stickerOf(it.text)) { Object.assign(it, { media: stickerOf(it.text), msgType: "chat.sticker", text: "[tệp đính kèm]" }); fixed++; }
     if (fixed) saveDb();
   }
   const prev = zalo.get(acc.id);
   zalo.set(acc.id, entry);
   if (prev && prev !== entry) { try { prev.api.listener.stop(); } catch {} }
+  // Mốc lấy bù đọc từ kho TRƯỚC khi nhận tin trực tiếp của kết nối này (xem zalo-backfill.js).
+  const start = [0, 1].map((type) => latestZaloId(acc.id, type));
+  entry.fill = createBackfill({
+    listener: api.listener, cursors: (s.zaloCursor ||= {}), save: saveDb, firstCursor: (type) => start[type],
+    isCurrent: () => zalo.get(acc.id) === entry,
+    // Tin vừa lỡ vài phút (kết nối chập chờn) vẫn coi như tin mới; lâu hơn 30 phút thì chỉ để hiện, không chạy tự động.
+    onMessage: (m, { first }) => onZaloMessage(acc, m, first ? "history" : Date.now() - (Number(m.data?.ts) || 0) > 30 * 60_000 ? "missed" : false),
+    onReactions: (list) => onZaloReaction(acc, ...list),
+    onProgress: (k, r) => {
+      entry.old = { ...(entry.old || {}), [k]: { got: r.got, added: r.added, pages: r.pages, last: r.last ? new Date(r.last).toISOString() : null, at: nowIso(), ok: r.ok } };
+      const what = k === "group" ? "nhóm" : "chat riêng", who = acc.label || acc.id;
+      if (r.added) log("info", `Zalo: lấy bù ${r.added} tin ${what} từ máy chủ (${r.pages} lô, ${who})`);
+      if (r.truncated) log("warn", `Zalo ${who}: tin ${what} lỡ quá nhiều, đã lấy ${r.got} tin, lượt sau (khoảng 10 phút) lấy tiếp`);
+      if (!r.ok) log("warn", `Zalo ${who}: máy chủ không trả lời khi lấy bù tin ${what}, lượt sau thử lại`);
+    },
+  });
+  let filled = false;
+  const fillOnce = () => { if (filled) return; filled = true; entry.fill.run().catch((e) => log("error", `Zalo: lấy bù tin lỗi: ${e.message}`)); };
   api.listener.on("connected", () => {
-    entry.status = "trực tuyến"; entry.oldPages = {};
-    try { api.listener.requestOldMessages(0); api.listener.requestOldMessages(1); } catch {}
+    entry.status = "trực tuyến";
+    setTimeout(fillOnce, 3000); // thường khoá giải mã (cipher_key) tới trước
     autoSyncAfterGap(acc, entry);
   });
+  api.listener.on("cipher_key", fillOnce);
   api.listener.on("message", (m) => onZaloMessage(acc, m));
   api.listener.on("reaction", (r) => onZaloReaction(acc, r));
-  api.listener.on("old_messages", (list, type) => {
-    const before = db().inbox.length;
-    list.forEach((m) => onZaloMessage(acc, m));
-    const added = db().inbox.length - before;
-    const last = list.reduce((t, m) => Math.max(t, Number(m.data?.ts) || 0), 0);
-    const k = type === 1 ? "group" : "user";
-    const pages = (entry.oldPages ||= {});
-    pages[k] = (pages[k] || 0) + 1;
-    entry.old = { ...(entry.old || {}), [k]: { got: list.length, added, pages: pages[k], last: last ? new Date(last).toISOString() : null, at: nowIso() } };
-    // Zalo trả tin lỡ theo từng lô. Cả lô đều là tin mới → có thể còn tin cũ hơn chưa về
-    // (server tắt lâu): xin tiếp lô trước tin cũ nhất. Gặp tin đã có thì dừng. Tối đa 30 lô.
-    if (list.length && added >= list.length && pages[k] < 30) {
-      const oldest = list.reduce((a, m) => (Number(m.data?.ts) || Infinity) < (Number(a.data?.ts) || Infinity) ? m : a, list[0]);
-      const lastId = oldest?.data?.msgId;
-      if (lastId) setTimeout(() => { try { if (zalo.get(acc.id) === entry) api.listener.requestOldMessages(type, String(lastId)); } catch {} }, 800);
-    } else if (pages[k] > 1 && (added || pages[k] >= 30)) log("info", `Zalo: lấy bù tin ${k === "group" ? "nhóm" : "chat riêng"} sau khi nối lại (${pages[k]} lô, ${acc.label || acc.id})`);
-  });
   // Lỗi hoặc bị ngắt (vd. mở Zalo Web ở nơi khác): bỏ kết nối cũ để vòng quét nối lại và lấy bù tin đã lỡ.
   // Chỉ gỡ khỏi bảng nếu đây vẫn là kết nối hiện hành: kết nối cũ bị thay thế mà xoá nhầm kết nối mới
   // thì vòng quét nối thêm kết nối nữa, các kết nối đá nhau liên tục (báo nhầm "mở ở nơi khác").
   const current = () => zalo.get(acc.id) === entry;
-  api.listener.on("error", (e) => { entry.status = "lỗi"; try { api.listener.stop(); } catch {} if (!current()) return; st(acc.id).error = String(e?.message || e).slice(0, 200); zalo.delete(acc.id); });
+  api.listener.on("error", (e) => { if (entry.fill.failed(e)) return; entry.status = "lỗi"; try { api.listener.stop(); } catch {} if (!current()) return; st(acc.id).error = String(e?.message || e).slice(0, 200); zalo.delete(acc.id); });
   api.listener.on("closed", (code) => {
     entry.status = "ngắt";
     if (!current()) return;
@@ -168,35 +182,46 @@ export async function connectZalo(acc) {
 }
 
 /**
- * Lấy bù tin nhóm Zalo đã lỡ (khi kết nối chập chờn). Zalo cho tải tin gần nhất của từng nhóm,
- * nên hỏi lần lượt các nhóm có tin trong 14 ngày qua (tối đa 12 nhóm, mới nhất trước).
- * Chat riêng 1-1 Zalo không cho tải lại kiểu này: chỉ nhận được khi app đang trực tuyến.
+ * Lấy bù tin Zalo đã lỡ: hỏi máy chủ theo mốc (chat riêng + nhóm, xem zalo-backfill.js), rồi hỏi thêm lịch sử
+ * từng nhóm có tin trong 14 ngày qua. Lần đầu sau khi nối lại: 30 nhóm; các lần sau: 12 nhóm mới nhất.
+ * Lịch sử nhóm trả MỚI TRƯỚC → đi lùi tối đa 3 trang, dừng khi tin cũ nhất của trang đã có sẵn.
  */
-export async function zaloCatchUp(accId) {
+const GROUP_PAGES = 3;
+export async function zaloCatchUp(accId, { pause } = {}) {
   const z = zalo.get(accId);
   if (!z || z.status !== "trực tuyến") return { live: z?.status || "chưa kết nối", added: 0 };
+  const firstRun = !z.catchAt;
+  pause ??= firstRun ? 1000 : 400;
   z.catchAt = Date.now();
-  // Tin chat riêng 1-1 lỡ khi kết nối "im lặng": hỏi lại Zalo (kết quả về qua sự kiện old_messages).
-  try { (z.oldPages ||= {}).user = 0; z.api.listener.requestOldMessages(0); } catch {}
   const acc = db().accounts.find((a) => a.id === accId);
+  const filled = await z.fill?.run().catch(() => null);
   const since = Date.now() - 14 * 864e5, seen = new Map();
   for (const it of db().inbox) if (it.accountId === accId && it.platform === "zalo" && Number(it.threadType) === 1 && Date.parse(it.at || it.createdAt) > since) seen.set(String(it.threadId), Math.max(seen.get(String(it.threadId)) || 0, Date.parse(it.at || it.createdAt)));
-  const groups = [...seen].sort((a, b) => b[1] - a[1]).slice(0, 12).map(([g]) => g);
-  const t0 = nowIso();
-  let failed = 0;
+  const groups = [...seen].sort((a, b) => b[1] - a[1]).slice(0, firstRun ? 30 : 12).map(([g]) => g);
+  let failed = 0, added = 0;
   for (const g of groups) {
+    if (zalo.get(accId) !== z) break;
     try {
-      const r = await z.api.getCloudMessage(g);
       // Nhóm đã đủ số tin giữ lại: không kéo về tin cũ hơn tin cũ nhất đang giữ (sẽ bị dọn ngay).
-      const mine = db().inbox.filter((x) => x.accountId === accId && String(x.threadId) === g && !x.fromMe);
-      const floor = mine.length >= MAX_PER_GROUP ? Math.min(...mine.map((x) => Date.parse(x.at || x.createdAt) || 0)) : 0;
-      for (const m of r?.groupMsgs || []) if (Number(m.data?.ts) > floor) onZaloMessage(acc, m, true);
-    } catch { failed++; }
-    await new Promise((r) => setTimeout(r, 400));
+      const all = db().inbox.filter((x) => x.accountId === accId && String(x.threadId) === g), mine = all.filter((x) => !x.fromMe);
+      const have = new Set(all.map((x) => x.key));
+      const floor = Math.max(Date.now() - 3 * 864e5, mine.length >= MAX_PER_GROUP ? Math.min(...mine.map((x) => Date.parse(x.at || x.createdAt) || 0)) : 0);
+      let cursor, isOld;
+      for (let page = 1; page <= GROUP_PAGES; page++) {
+        const r = await z.api.getCloudMessage(g, cursor, { isOld });
+        const msgs = r?.groupMsgs || [];
+        for (const m of msgs) if (Number(m.data?.ts) > floor && onZaloMessage(acc, m, true)) added++;
+        const oldest = msgs.reduce((a, m) => (!a || Number(m.data?.ts) < Number(a.data?.ts) ? m : a), null);
+        if (!oldest || have.has(`zl:${accId}:${oldest.data?.msgId}`) || Number(oldest.data?.ts) <= floor) break;
+        if (!r.hasMore || !r.lastMsgId || String(r.lastMsgId) === cursor) break;
+        cursor = String(r.lastMsgId); isOld = r.isOld;
+        await new Promise((ok) => setTimeout(ok, pause));
+      }
+    } catch (e) { if (Number(e?.code) !== -69) failed++; } // -69: nhóm hết dữ liệu để tải
+    await new Promise((r) => setTimeout(r, pause));
   }
-  const added = db().inbox.filter((x) => x.accountId === accId && x.createdAt >= t0).length;
   if (added) log("info", `Zalo: lấy bù ${added} tin nhóm (${acc?.label || accId})`);
-  return { live: z.status, groups: groups.length, failed, added };
+  return { live: z.status, groups: groups.length, failed, added: added + (filled?.user?.added || 0) + (filled?.group?.added || 0) };
 }
 
 /**
@@ -206,14 +231,38 @@ export async function zaloCatchUp(accId) {
 export const syncs = new Map();
 const SYNC_TEXT = { 1: "Điện thoại đang hoạt động", 2: "Điện thoại đang rảnh", 3: "Mở Zalo trên điện thoại và bấm đồng ý", 4: "Đã đồng ý, đang nhận tin", 5: "Đang nhận tin", 6: "Bạn đã từ chối trên điện thoại", 7: "Bạn đã huỷ trên điện thoại", 8: "Điện thoại đang bận", 9: "Điện thoại hết bộ nhớ" };
 export const zaloSyncState = (accId) => syncs.get(accId) || { status: "idle" };
-function syncedContent(raw) {
-  const t = String(raw ?? "");
-  if (!/^\s*[[{]/.test(t)) return t;
-  try { return JSON.parse(t); } catch { return t; }
+/**
+ * Lưu một tin đồng bộ từ điện thoại. byKey / items: tin đang có của cuộc này.
+ * Trả "added" (tin mới), "fixed" (tin đã có, bổ sung ảnh / trích dẫn từng bị thiếu) hoặc "".
+ */
+export function saveSyncedMessage(accId, c, m, { own = "", who = "", items = [] } = {}) {
+  const p = syncedParts(m), mine = !!own && String(m.uidFrom) === String(own);
+  const real = m.msgId && m.msgId !== "0", cliKey = `zl:${accId}:cli${m.cliMsgId}`, key = real ? `zl:${accId}:${m.msgId}` : cliKey;
+  const raw = String(m.content ?? "").slice(0, 2000);
+  // Tin đã có: cùng mã tin. Chỉ khi một bên chưa có mã chung mới so giờ + nội dung
+  // (hai tin "alo", "alo" gửi liền nhau có mã khác nhau là hai tin thật).
+  const hit = items.find((x) => x.key === key) || items.find((x) => x.key === cliKey || (Number(m.cliMsgId) && x.zq?.cliMsgId === String(m.cliMsgId)))
+    || items.find((x) => (!real || /:cli\d*$/.test(x.key || "")) && !!x.fromMe === mine && Math.abs(Date.parse(x.at) - m.ts) < 2000 && (x.text === p.text || x.text === raw));
+  const zq = real ? quoteRef({ ...m, msgType: p.msgType || "webchat", content: "" }, own, mine) : undefined;
+  if (hit) {
+    let fixed = false;
+    if (real && /:cli\d*$/.test(hit.key || "")) hit.key = key;
+    for (const k of ["media", "quote", "msgType"]) if (p[k] && !hit[k]) { hit[k] = p[k]; fixed = true; }
+    if ((!hit.text || (p.media && hit.text === raw)) && hit.text !== p.text) { hit.text = p.text; fixed = true; }
+    if (fixed) saveDb();
+    return fixed ? "fixed" : "";
+  }
+  const old = Date.now() - m.ts > 864e5;
+  const item = { key, platform: "zalo", accountId: accId, kind: "message", threadId: String(c.threadId), threadType: 0, catchup: true,
+    ...(mine ? { fromMe: true, status: "read", author: "Bạn" } : { author: who || String(m.uidFrom || ""), authorId: String(m.uidFrom || ""), ...(old || c.respondedByMe ? { status: "read" } : {}) }),
+    ...p, ...(zq && !p.media ? { zq } : {}), at: new Date(m.ts).toISOString() };
+  if (!addItem(item)) return "";
+  items.push(item);
+  return "added";
 }
 /** App vừa trực tuyến lại sau một lúc tắt / mất mạng: tự xin điện thoại gửi bù tin chat riêng
- *  của quãng đó. Mặc định TẮT, giống Zalo Web: app giữ cùng mã thiết bị nên máy chủ Zalo đã gửi bù
- *  tin lỡ qua requestOldMessages khi nối lại. Bật trong Quản lý Zalo → Đồng bộ dữ liệu
+ *  của quãng đó. Mặc định TẮT vì làm điện thoại hiện hộp hỏi; tin lỡ thường đã lấy bù được qua
+ *  requestOldMessages theo mốc. Phiên hết hạn phải đăng nhập lại thì máy chủ có thể không trả tin nào. Bật trong Quản lý Zalo → Đồng bộ dữ liệu
  *  (settings.zaloAutoSync = true) nếu thấy thiếu tin chat riêng. */
 const AUTO_SYNC_GAP = 10 * 60_000;
 function autoSyncAfterGap(acc, entry) {
@@ -255,29 +304,20 @@ export function startZaloSync(accId, days = 7, { from: fromAt, auto = false } = 
       if (p.type === "messages") { st0.status = "running"; st0.text = `Đang nhận tin: ${p.conversations}/${p.totalConversations} cuộc, ${p.messages} tin`; }
     } });
     const own = z.ownId, names = db().zaloNames || {};
-    const t0 = nowIso();
-    let convs = 0;
+    let convs = 0, fixed = 0;
     for (const c of r.conversations || []) {
       if (Number(c.type) !== 0 || !c.threadId) continue; // nhóm đã có cách lấy bù riêng
       convs++;
       const who = names[`u:${c.threadId}`]?.name || db().inbox.find((x) => x.accountId === accId && String(x.threadId) === String(c.threadId) && !x.fromMe)?.author || "";
+      const items = db().inbox.filter((x) => x.accountId === accId && String(x.threadId) === String(c.threadId));
       for (const m of c.messages || []) {
         if (!m.ts || m.ts < from) continue;
-        const content = syncedContent(m.content), mine = own && String(m.uidFrom) === String(own);
-        const d = { content, msgType: typeof content === "object" && content?.thumb ? "chat.photo" : "", ts: m.ts };
-        const key = `zl:${accId}:${m.msgId && m.msgId !== "0" ? m.msgId : "cli" + m.cliMsgId}`;
-        // Tin đã có (nhận lúc đang trực tuyến) thì bỏ qua: cùng mã tin, hoặc cùng giờ + cùng nội dung.
-        const text = zaloText(content).slice(0, 2000);
-        if (db().inbox.some((x) => x.key === key || (x.accountId === accId && String(x.threadId) === String(c.threadId) && Math.abs(Date.parse(x.at) - m.ts) < 2000 && x.text === text))) continue;
-        const old = Date.now() - m.ts > 864e5;
-        addItem({ key, platform: "zalo", accountId: accId, kind: "message", threadId: String(c.threadId), threadType: 0, catchup: true,
-          ...(mine ? { fromMe: true, status: "read", author: "Bạn" } : { author: who || String(m.uidFrom || ""), authorId: String(m.uidFrom || ""), ...(old || c.respondedByMe ? { status: "read" } : {}) }),
-          text, ...zaloMedia(d), at: new Date(m.ts).toISOString() });
+        const r = saveSyncedMessage(accId, c, m, { own, who, items });
+        if (r === "added") st0.added++; else if (r === "fixed") fixed++;
       }
     }
-    st0.added = db().inbox.filter((x) => x.accountId === accId && x.createdAt >= t0).length;
     st0.status = "done";
-    st0.text = `Xong: ${convs} cuộc chat riêng, thêm ${st0.added} tin còn thiếu${r.errors?.length ? ` (${r.errors.length} phần điện thoại không gửi được)` : ""}`;
+    st0.text = `Xong: ${convs} cuộc chat riêng, thêm ${st0.added} tin còn thiếu${fixed ? `, bổ sung ảnh/trích dẫn cho ${fixed} tin` : ""}${r.errors?.length ? ` (${r.errors.length} phần điện thoại không gửi được)` : ""}`;
     log("info", `Zalo: đồng bộ chat riêng ${acc?.label || accId}: thêm ${st0.added} tin`);
   })().catch((e) => { st0.status = "error"; st0.text = /reject|từ chối/i.test(e.message) ? "Bạn đã từ chối trên điện thoại" : /timeout|time out/i.test(e.message) ? "Hết 2 phút mà chưa bấm đồng ý trên điện thoại" : `Lỗi: ${e.message}`; log("error", `Zalo: đồng bộ chat riêng lỗi: ${e.message}`); })
     .finally(() => { st0.doneAt = nowIso(); });
