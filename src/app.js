@@ -13,6 +13,7 @@ import { listPosts, createPost, updatePost, deletePost } from "./posts.js";
 import { startLoginSession, listLoginSessions, getLoginSession, cancelLoginSession } from "./login.js";
 import { startZaloQr, getZaloQr, cancelZaloQr } from "./zalo-qr.js";
 import { registerZcrmRoutes } from "./zcrm/routes.js";
+import { registerClaudeZaloRoutes } from "./claude-zalo/index.js";
 import { profileInfo, removeProfile } from "./profiles.js";
 import { queuePost, queueState, tick as publishTick } from "./publisher.js";
 import { listCampaigns, createCampaign, updateCampaign, deleteCampaign, runCampaignNow, DEFAULT_AI_PROMPT } from "./campaigns.js";
@@ -663,6 +664,8 @@ route("POST", /^\/api\/claude\/zalo\/read$/, (req) => cz(req, async (c) => { con
 route("POST", /^\/api\/claude\/zalo\/([\w-]+)\/reply$/, (req, [iid]) => cz(req, async (c) => c.reply(iid, (await ytJson(req)).text)));
 route("POST", /^\/api\/claude\/zalo\/([\w-]+)\/send-file$/, (req, [iid]) => cz(req, async (c) => { const b = await readJson(req); return c.sendFile(iid, b); }));
 route("PATCH", /^\/api\/claude\/zalo\/([\w-]+)$/, (req, [iid]) => cz(req, async (c) => c.setStatus(iid, (await ytJson(req)).status)));
+// API Zalo đầy đủ cho Claude (MCP socialai-zalo) — src/claude-zalo/
+registerClaudeZaloRoutes(route, readJson);
 // API Fanpage cho Claude (skill fanpage-xu-ly): cùng khoá X-API-KEY.
 const cf = async (req, fn) => { (await import("./claude-api.js")).checkKey(req); return fn(await import("./claude-fanpage.js")); };
 route("GET", /^\/api\/claude\/fanpage$/, (req) => cf(req, (c) => (czq(req).get("fresh") === "1" ? c.fresh : c.overview)({ hours: czq(req).get("hours") || 72, limit: czq(req).get("limit") || 30 })));

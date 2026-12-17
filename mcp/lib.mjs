@@ -1,7 +1,7 @@
 /**
  * Khung dùng chung cho các MCP server của SocialAI (stdio, JSON-RPC 2.0 mỗi dòng một thông điệp, không thư viện ngoài).
  * Gọi API có khoá của app: http://127.0.0.1:8789/api/claude/* với X-API-KEY lấy từ data/claude-api.json.
- * Đổi địa chỉ app bằng SOCIALAI_URL, đổi tệp khoá bằng SOCIALAI_KEY_FILE.
+ * Cổng lấy theo PORT trong .env. Đổi địa chỉ app bằng SOCIALAI_URL, đổi tệp khoá bằng SOCIALAI_KEY_FILE.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -9,7 +9,9 @@ import readline from "node:readline";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const APP = (process.env.SOCIALAI_URL || "http://127.0.0.1:8789").replace(/\/$/, "");
+// Cổng: SOCIALAI_URL → dòng PORT trong .env của chính thư mục này → 8789 (chỉ đọc đúng dòng PORT).
+const envPort = () => { try { return fs.readFileSync(path.join(ROOT, ".env"), "utf8").match(/^\s*PORT\s*=\s*(\d+)/m)?.[1]; } catch { return ""; } };
+const APP = (process.env.SOCIALAI_URL || `http://127.0.0.1:${envPort() || 8789}`).replace(/\/$/, "");
 const KEY_FILE = process.env.SOCIALAI_KEY_FILE || path.join(ROOT, "data", "claude-api.json");
 const key = () => {
   try { return JSON.parse(fs.readFileSync(KEY_FILE, "utf8")).key; }
@@ -35,7 +37,12 @@ export function client(prefix) {
 export const qs = (o = {}) => { const s = new URLSearchParams(Object.entries(o).filter(([, v]) => v != null && v !== "").map(([k, v]) => [k, String(v)])).toString(); return s ? `?${s}` : ""; };
 export const schema = (props, required = []) => ({ type: "object", properties: props, required, additionalProperties: false });
 
-/** Chạy server: tools = [{ name, description, inputSchema, run(args) }]. */
+/** Kết quả tool → nội dung MCP: chuỗi giữ nguyên, { image: { data, mime } } thành ảnh, còn lại thành JSON. */
+const content = (r) => (typeof r === "string" ? [{ type: "text", text: r }]
+  : r?.image ? [{ type: "image", data: r.image.data, mimeType: r.image.mime }]
+  : [{ type: "text", text: JSON.stringify(r ?? { ok: true }, null, 1) }]);
+
+/** Chạy server: tools = [{ name, description, inputSchema, annotations?, run(args) }]. */
 export function serve({ name, version = "1.0.0", instructions = "", tools }) {
   const send = (m) => process.stdout.write(JSON.stringify(m) + "\n");
   async function handle({ id, method, params = {} }) {
@@ -45,7 +52,7 @@ export function serve({ name, version = "1.0.0", instructions = "", tools }) {
     if (method === "tools/call") {
       const t = tools.find((x) => x.name === params.name);
       if (!t) throw Object.assign(new Error(`không có tool ${params.name}`), { code: -32602 });
-      try { return { content: [{ type: "text", text: JSON.stringify(await t.run(params.arguments || {}), null, 1) }] }; }
+      try { return { content: content(await t.run(params.arguments || {})) }; }
       catch (e) { return { content: [{ type: "text", text: `Lỗi: ${e.message}` }], isError: true }; }
     }
     if (id === undefined) return undefined; // notification

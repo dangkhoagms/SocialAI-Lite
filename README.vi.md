@@ -107,7 +107,7 @@ Lần sau chỉ cần `npm start` rồi mở lại địa chỉ trên. Tắt app
 
 ## Săn khách và dựng Workflow bằng Claude (tuỳ chọn)
 
-Nếu máy có **Claude Desktop** hoặc **Claude Code**, cài 2 MCP (săn khách `socialai-leads`, Workflow `socialai-workflows`) bằng một lệnh (SocialAI phải đang chạy):
+Nếu máy có **Claude Desktop** hoặc **Claude Code**, cài 3 MCP (săn khách `socialai-leads`, Workflow `socialai-workflows`, tin nhắn và khách Zalo `socialai-zalo`) bằng một lệnh (SocialAI phải đang chạy):
 
 ```
 npm run mcp:setup
@@ -119,10 +119,13 @@ Khởi động lại Claude rồi nhắn tự nhiên, ví dụ:
 - "Lưu các khách cần mua lại, xuất danh sách CSV"
 - "Chạy não săn khách ở Bình Dương" · "Tìm 20 minimart ở Dĩ An trên Google Maps" · "Hôm nay cần gọi lại ai?"
 - "Dựng workflow 9h và 15h quét các nhóm bán sỉ tìm người cần mua, báo cho tôi qua Zalo" · "Workflow nào đang chạy lỗi?"
+- "Zalo có gì mới?" · "Đọc tin của Lan rồi soạn câu trả lời" · "Gửi file báo giá này cho Lan" · "Gắn thẻ VIP và lên đơn cho Lan"
 
 Claude dùng nick Facebook đã đăng nhập trong SocialAI để quét, đánh dấu ai **cần mua** / ai là **người bán**, lưu vào
 mục *Săn khách trong nhóm*. Claude chỉ trả lời bình luận của khách khi bạn đồng ý đúng câu đó.
 Workflow Claude dựng luôn được lưu ở trạng thái tắt; Claude hỏi bạn trước khi bật, chạy thử hay xoá.
+Với Zalo, mọi thứ khách nhìn thấy (tin, tệp, cảm xúc, lời mời kết bạn, chiến dịch) đều cho bạn xem trước, đồng ý mới gửi;
+app bắt buộc bước này bằng mã dùng một lần.
 Gỡ ra: `npm run mcp:setup -- --remove`. Chỉ in cấu hình để tự dán: `npm run mcp:setup -- --print`.
 
 **Giữ nick an toàn:** mỗi ngày quét nhóm 1–2 lần, mỗi lần dưới 10 nhóm; không nhắn tin hàng loạt cho người lạ.

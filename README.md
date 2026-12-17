@@ -128,8 +128,8 @@ Next time, just run `npm start` and open the same address. Stop the app with Ctr
 
 ## Lead hunting and workflows with Claude (optional)
 
-If you have **Claude Desktop** or **Claude Code**, install the two MCP servers (`socialai-leads` for lead hunting,
-`socialai-workflows` for workflows) with one command while SocialAI is running:
+If you have **Claude Desktop** or **Claude Code**, install the three MCP servers (`socialai-leads` for lead hunting,
+`socialai-workflows` for workflows, `socialai-zalo` for Zalo messages and customers) with one command while SocialAI is running:
 
 ```bash
 npm run mcp:setup
@@ -142,10 +142,13 @@ Restart Claude and ask in plain language, for example:
 - "Save the buyers and export a CSV"
 - "Run the lead brain in Binh Duong" · "Find 20 minimarts in Di An on Google Maps" · "Who do I need to call back today?"
 - "Build a workflow that scans wholesale groups at 9:00 and 15:00 for buyers and notifies me on Zalo" · "Which workflows are failing?"
+- "What's new on Zalo?" · "Read Lan's messages and draft a reply" · "Send this quote PDF to Lan" · "Tag Lan as VIP and add an order"
 
 Claude uses the Facebook account signed in to SocialAI to scan, marks who is a **buyer** and who is a **seller**,
 and saves them under *Group lead hunting*. Claude only replies to a customer's comment when you approve that exact reply.
 Workflows built by Claude are always saved disabled; Claude asks before enabling, test-running or deleting them.
+On Zalo, anything a customer can see (messages, files, reactions, friend requests, campaigns) is previewed first and only sent
+after you approve it; the app enforces this with a one-time code.
 
 Remove: `npm run mcp:setup -- --remove`. Print the config to paste yourself: `npm run mcp:setup -- --print`.
 

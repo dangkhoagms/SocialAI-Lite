@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Cài các MCP "socialai-leads" (săn khách) và "socialai-workflows" (Workflow tự động) vào Claude Desktop
- * và/hoặc Claude Code trên máy này.
+ * Cài các MCP "socialai-leads" (săn khách), "socialai-workflows" (Workflow tự động) và "socialai-zalo"
+ * (tin nhắn + quản lý Zalo) vào Claude Desktop và/hoặc Claude Code trên máy này.
  *   npm run mcp:setup            → cài vào mọi bản Claude tìm thấy
  *   npm run mcp:setup -- --print → chỉ in cấu hình để tự dán, không sửa gì
  *   npm run mcp:setup -- --remove → gỡ ra
@@ -15,7 +15,7 @@ import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const MCPS = { "socialai-leads": "leads-mcp.mjs", "socialai-workflows": "workflows-mcp.mjs" };
+const MCPS = { "socialai-leads": "leads-mcp.mjs", "socialai-workflows": "workflows-mcp.mjs", "socialai-zalo": "zalo-mcp.mjs" };
 const args = new Set(process.argv.slice(2));
 
 // Cổng app lấy từ .env (mặc định 8789).
@@ -82,4 +82,4 @@ if (!done.length) {
   process.exit(1);
 }
 console.log(`${remove ? "Đã gỡ" : "Đã cài"} MCP ${Object.keys(SERVERS).map((n) => `"${n}"`).join(", ")} vào: ${done.join(", ")}.`);
-if (!remove) console.log("Khởi động lại Claude, giữ SocialAI đang chạy (npm start), rồi nhắn: \"tìm khách cần mua … trong nhóm Facebook\" hoặc \"dựng workflow 9h sáng tóm tắt tin Zalo cho tôi\".");
+if (!remove) console.log("Khởi động lại Claude, giữ SocialAI đang chạy (npm start), rồi nhắn: \"tìm khách cần mua … trong nhóm Facebook\", \"dựng workflow 9h sáng tóm tắt tin Zalo cho tôi\" hoặc \"Zalo có gì mới\".");
