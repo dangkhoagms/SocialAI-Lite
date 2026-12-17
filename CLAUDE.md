@@ -46,9 +46,9 @@ Work from the repository root. Check each step before moving on.
    - Optional: install the Chrome extension from the Overview page (*Load unpacked* in
      `chrome://extensions`).
    - The UI language can be switched with **VI | EN** at the bottom of the sidebar.
-8. **Optional — Claude tools (MCP).** Only if the user wants Claude to work with their leads and
-   workflows: run `npm run mcp:setup` (adds the `socialai-leads` and `socialai-workflows` servers to
-   Claude Desktop / Claude Code), then tell them to restart Claude. `npm run mcp:setup -- --remove`
+8. **Optional — Claude tools (MCP).** Only if the user wants Claude to work with their leads,
+   workflows and Zalo: run `npm run mcp:setup` (adds the `socialai-leads`, `socialai-workflows` and
+   `socialai-zalo` servers to Claude Desktop / Claude Code), then tell them to restart Claude. `npm run mcp:setup -- --remove`
    undoes it.
 
 Next time the user only needs `npm start` and the same address. Stop the app with Ctrl+C in its
@@ -66,5 +66,8 @@ terminal (or stop the background process you started).
 ## For developers
 
 - Server: `server.js` + `src/` (no build step). Frontend: plain ES modules in `public/`.
+- Zalo for Claude: `src/claude-zalo/` (API) → `mcp/zalo-mcp.mjs` (tools) → `.claude/skills/social-ai-zalo/` (how to
+  use them). `.mcp.json` loads it as `lite-zalo` in this folder. Actions a customer can see, and deletes, go in
+  the gated group (preview + one-time `confirm` code). Run `npm test` after changes.
 - UI text is written in Vietnamese and translated to English at runtime from `public/i18n/en.js`.
   After changing UI text, run `node scripts/i18n-extract.mjs` and add the strings it lists.
