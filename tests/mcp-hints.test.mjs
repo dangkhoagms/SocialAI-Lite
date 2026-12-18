@@ -46,3 +46,14 @@ test('all: gộp đủ tool của 4 server, không trùng tên', async () => {
   assert.deepEqual(all, parts);
   assert.equal(new Set(all).size, all.length);
 });
+
+// Glama (TDQS) chấm mô tả: tool phải nói đủ làm gì / khi nào dùng, và mọi tham số phải có giải thích.
+for (const name of SERVERS) {
+  test(`${name}: mọi tool và tham số có mô tả`, async () => {
+    for (const t of await listTools(name)) {
+      assert.ok(t.description.length >= 100, `${t.name}: mô tả quá ngắn (${t.description.length})`);
+      for (const [k, v] of Object.entries(t.inputSchema.properties || {}))
+        assert.ok(v.description?.trim(), `${t.name}.${k}: thiếu mô tả`);
+    }
+  });
+}
