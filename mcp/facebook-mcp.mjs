@@ -3,7 +3,7 @@
  * MCP server "socialai-facebook": chăm Fanpage Facebook (Graph API) đã nối trong SocialAI, kèm Não tự động của từng Page.
  * Gọi API có khoá /api/claude/fanpage/* (src/claude-fanpage.js; khung chung ở mcp/lib.mjs). Không lộ token Page.
  */
-import { client, qs, schema as S, serve } from "./lib.mjs";
+import { client, HINT, qs, schema as S, serve, withHints } from "./lib.mjs";
 
 const api = client("fanpage");
 const PAGE = { type: "string", description: "pageId hoặc một phần tên Page (khớp không dấu, vd \"shop ao\")" };
@@ -92,4 +92,15 @@ const TOOLS = [
     inputSchema: S({ id: { type: "string" }, n: { type: "integer", minimum: 1 } }, ["id", "n"]), run: (a) => api("POST", `/series/${encodeURIComponent(a.id)}/eps/${a.n}/approve`) },
 ];
 
-serve({ name: "socialai-facebook", instructions: INSTRUCTIONS, tools: TOOLS });
+const { read, readWeb, write, update, external, public: pub, removeWeb } = HINT;
+const HINTS = {
+  fb_posts: read, fb_brain: read, fb_series: read,
+  fb_overview: readWeb, fb_thread: readWeb, fb_insights: readWeb, fb_growth: readWeb,
+  fb_create_post: write,
+  fb_set_status: update, fb_edit_post: update, fb_set_brain: update, fb_set_page: update, fb_personal_done: update, fb_series_update: update,
+  fb_suggest_reply: external, fb_draft_post: external, fb_ideas: external, fb_idea_to_draft: external, fb_growth_run: external, fb_personal_draft: external, fb_series_create: external, fb_series_write: external,
+  fb_reply: pub, fb_approve_post: pub, fb_retry_post: pub, fb_run_brain: pub, fb_series_approve: pub,
+  fb_delete_post: removeWeb,
+};
+
+serve({ name: "socialai-facebook", instructions: INSTRUCTIONS, tools: withHints(TOOLS, HINTS) });

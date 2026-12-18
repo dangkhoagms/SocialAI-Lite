@@ -3,7 +3,7 @@
  * MCP server "socialai-leads": săn khách hàng tiềm năng trên Facebook bằng tài khoản đã đăng nhập trong SocialAI.
  * Gọi API có khoá /api/claude/leads/* (src/claude-leads.js; khung chung ở mcp/lib.mjs). Không lộ cookie.
  */
-import { client, qs, schema as S, serve } from "./lib.mjs";
+import { client, HINT, qs, schema as S, serve, withHints } from "./lib.mjs";
 
 const api = client("leads");
 const ACC = { type: "string", description: "accountId hoặc tên tài khoản Facebook; bỏ trống nếu chỉ có 1 tài khoản" };
@@ -107,4 +107,15 @@ const TOOLS = [
     inputSchema: S({ status: { type: "string" }, area: { type: "string" } }), run: (a) => api("GET", "/customers.csv" + qs(a)) },
 ];
 
-serve({ name: "socialai-leads", version: "1.0.0", instructions: INSTRUCTIONS, tools: TOOLS });
+const { read, readWeb, write, update, external, public: pub, remove } = HINT;
+const HINTS = {
+  leads_accounts: read, leads_job: read, leads_radars: read, leads_list: read, leads_csv: read, leads_brain: read, leads_brain_run_status: read, leads_customers: read, leads_customers_csv: read,
+  leads_groups: readWeb, leads_maps_search: readWeb,
+  leads_radar_create: write, leads_customer_add: write,
+  leads_save: update, leads_radar_update: update, leads_update: update, leads_brain_set: update, leads_save_results: update, leads_save_pages: update, leads_customer_update: update,
+  leads_search_groups: external, leads_search_pages: external, leads_scan: external, leads_radar_run: external, leads_rewrite: external, leads_brain_run: external, leads_customer_pitch: external,
+  leads_reply: pub,
+  leads_radar_delete: remove,
+};
+
+serve({ name: "socialai-leads", version: "1.0.0", instructions: INSTRUCTIONS, tools: withHints(TOOLS, HINTS) });

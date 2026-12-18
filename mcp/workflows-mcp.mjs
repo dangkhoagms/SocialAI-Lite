@@ -3,7 +3,7 @@
  * MCP server "socialai-workflows": dựng và quản lý Workflow tự động trong SocialAI
  * ("Khi nào chạy → Điều kiện → Làm gì"). Gọi API có khoá /api/claude/workflows/* (src/app.js → src/workflows.js).
  */
-import { client, qs, schema as S, serve } from "./lib.mjs";
+import { client, HINT, qs, schema as S, serve, withHints } from "./lib.mjs";
 
 const api = client("workflows");
 const enc = encodeURIComponent;
@@ -55,4 +55,13 @@ const TOOLS = [
     inputSchema: S({ id: { type: "string" } }, ["id"]), run: (a) => api("DELETE", `/${enc(a.id)}`) },
 ];
 
-serve({ name: "socialai-workflows", version: "1.0.0", instructions: INSTRUCTIONS, tools: TOOLS });
+const { read, write, update, external, remove } = HINT;
+const HINTS = {
+  wf_overview: read, wf_get: read, wf_sources: read, wf_template: read, wf_runs: read, wf_todos: read,
+  wf_save: write,
+  wf_enable: update, wf_todo_done: update,
+  wf_ai_draft: external, wf_run: external,
+  wf_delete: remove,
+};
+
+serve({ name: "socialai-workflows", version: "1.0.0", instructions: INSTRUCTIONS, tools: withHints(TOOLS, HINTS) });
