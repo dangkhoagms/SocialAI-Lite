@@ -6,7 +6,7 @@
 
 Built by [dangkhoagms.com](https://dangkhoagms.com)
 
-**Website:** <https://dangkhoagms.github.io/SocialAI-Lite/> — a quick tour with a live demo, screenshots and install steps.
+**Website:** <https://dangkhoagms.com/social-ai> — a quick tour with a live demo, screenshots and install steps.
 
 A self-hosted, local-first sales assistant that brings **Zalo** and **Facebook** (Messenger, comments, Fanpages)
 into one inbox, drafts replies with AI, and helps you **find buyers** in Facebook groups and on Google Maps.
