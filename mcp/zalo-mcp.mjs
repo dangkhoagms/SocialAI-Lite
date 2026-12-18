@@ -3,7 +3,7 @@
  * MCP server "socialai-zalo": làm việc với Zalo đã nối trong SocialAI (đọc, trả lời, quản lý khách, chiến dịch).
  * Gọi API có khoá /api/claude/zalo-app/* (src/claude-zalo/; khung chung ở mcp/lib.mjs). Không lộ cookie Zalo.
  */
-import { client, HINT, schema as S, serve } from "./lib.mjs";
+import { client, HINT, schema as S, isMain, serve } from "./lib.mjs";
 import { inboxText, threadText, peopleText, searchText } from "./zalo-format.mjs";
 
 const http = client("zalo-app");
@@ -93,4 +93,6 @@ note {key, text}; order {key, title, items, qty, amount, status: moi|dang-sx|dan
     { add: strs("tên cần bỏ qua"), remove: strs("tên cần hiện lại") }, [], (a) => call("skip", a)),
 ];
 
-serve({ name: "socialai-zalo", version: "1.0.0", instructions: INSTRUCTIONS, tools: TOOLS });
+export const SERVER = { name: "socialai-zalo", version: "1.0.0", instructions: INSTRUCTIONS, tools: TOOLS };
+
+if (isMain(import.meta.url)) serve(SERVER);

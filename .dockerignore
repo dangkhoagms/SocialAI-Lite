@@ -1,0 +1,8 @@
+# Không bao giờ đưa khoá, cookie hay dữ liệu khách vào ảnh Docker.
+.env
+.env.*
+data/
+dist/
+node_modules/
+.git/
+.claude/

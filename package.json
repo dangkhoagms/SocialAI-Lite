@@ -14,6 +14,7 @@
     "mcp:facebook": "node mcp/facebook-mcp.mjs",
     "mcp:leads": "node mcp/leads-mcp.mjs",
     "mcp:workflows": "node mcp/workflows-mcp.mjs",
+    "mcp:all": "node mcp/all-mcp.mjs",
     "pack:release": "python3 scripts/package-extension.py && python3 scripts/pack-release.py"
   },
   "engines": {
