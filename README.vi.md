@@ -1,5 +1,7 @@
 # SocialAI — bản Sale (Facebook + Zalo)
 
+[![SocialAI Lite MCP server – quality and maintenance score on Glama](https://glama.ai/mcp/servers/dangkhoagms/SocialAI-Lite/badges/score.svg)](https://glama.ai/mcp/servers/dangkhoagms/SocialAI-Lite)
+
 [English](README.md) · **Tiếng Việt**
 
 Tác giả: [dangkhoagms.com](https://dangkhoagms.com)
