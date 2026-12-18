@@ -148,6 +148,7 @@ Run a server directly, or add it to any MCP client:
 
 ```bash
 npm run mcp:zalo        # or mcp:facebook, mcp:leads, mcp:workflows
+npm run mcp:all         # all four servers (98 tools) in one process
 ```
 
 ```json
@@ -156,6 +157,15 @@ npm run mcp:zalo        # or mcp:facebook, mcp:leads, mcp:workflows
     "socialai-zalo": { "command": "node", "args": ["/path/to/SocialAI-Lite/mcp/zalo-mcp.mjs"] }
   }
 }
+```
+
+The [`Dockerfile`](Dockerfile) runs all four servers (`mcp/all-mcp.mjs`, no npm install needed).
+Listing tools works on its own; calling them needs SocialAI running on the host:
+
+```bash
+docker build -t socialai-mcp .
+docker run -i --rm -e SOCIALAI_URL=http://host.docker.internal:8789 \
+  -v "$PWD/data/claude-api.json:/key.json:ro" -e SOCIALAI_KEY_FILE=/key.json socialai-mcp
 ```
 
 ## Lead hunting and workflows with Claude (optional)

@@ -3,7 +3,7 @@
  * MCP server "socialai-leads": săn khách hàng tiềm năng trên Facebook bằng tài khoản đã đăng nhập trong SocialAI.
  * Gọi API có khoá /api/claude/leads/* (src/claude-leads.js; khung chung ở mcp/lib.mjs). Không lộ cookie.
  */
-import { client, HINT, qs, schema as S, serve, withHints } from "./lib.mjs";
+import { client, HINT, qs, schema as S, isMain, serve, withHints } from "./lib.mjs";
 
 const api = client("leads");
 const ACC = { type: "string", description: "accountId hoặc tên tài khoản Facebook; bỏ trống nếu chỉ có 1 tài khoản" };
@@ -118,4 +118,6 @@ const HINTS = {
   leads_radar_delete: remove,
 };
 
-serve({ name: "socialai-leads", version: "1.0.0", instructions: INSTRUCTIONS, tools: withHints(TOOLS, HINTS) });
+export const SERVER = { name: "socialai-leads", version: "1.0.0", instructions: INSTRUCTIONS, tools: withHints(TOOLS, HINTS) };
+
+if (isMain(import.meta.url)) serve(SERVER);

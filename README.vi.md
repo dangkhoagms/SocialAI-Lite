@@ -128,6 +128,7 @@ Chạy thẳng một server, hoặc thêm vào bất kỳ MCP client nào:
 
 ```bash
 npm run mcp:zalo        # hoặc mcp:facebook, mcp:leads, mcp:workflows
+npm run mcp:all         # cả bốn server (98 tool) trong một tiến trình
 ```
 
 ```json
@@ -136,6 +137,15 @@ npm run mcp:zalo        # hoặc mcp:facebook, mcp:leads, mcp:workflows
     "socialai-zalo": { "command": "node", "args": ["/duong-dan/SocialAI-Lite/mcp/zalo-mcp.mjs"] }
   }
 }
+```
+
+[`Dockerfile`](Dockerfile) chạy cả bốn server (`mcp/all-mcp.mjs`, không cần npm install).
+Liệt kê tool chạy được ngay; gọi tool thì SocialAI phải đang chạy trên máy:
+
+```bash
+docker build -t socialai-mcp .
+docker run -i --rm -e SOCIALAI_URL=http://host.docker.internal:8789 \
+  -v "$PWD/data/claude-api.json:/key.json:ro" -e SOCIALAI_KEY_FILE=/key.json socialai-mcp
 ```
 
 ## Săn khách và dựng Workflow bằng Claude (tuỳ chọn)

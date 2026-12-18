@@ -62,10 +62,18 @@ const content = (r) => (typeof r === "string" ? [{ type: "text", text: r }]
   : r?.image ? [{ type: "image", data: r.image.data, mimeType: r.image.mime }]
   : [{ type: "text", text: JSON.stringify(r ?? { ok: true }, null, 1) }]);
 
+/** true khi tệp có import.meta.url này được chạy thẳng (node mcp/x-mcp.mjs), false khi chỉ được import. */
+export function isMain(url) {
+  if (!process.argv[1]) return false;
+  try { return fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(url)); } catch { return false; }
+}
+
 /** Chạy server: tools = [{ name, description, inputSchema, annotations?, run(args) }]. */
 export function serve({ name, version = "1.0.0", instructions = "", tools }) {
   const missing = tools.filter((t) => !HINT_KEYS.every((k) => typeof t.annotations?.[k] === "boolean")).map((t) => t.name);
   if (missing.length) throw new Error(`${name}: thiếu gợi ý (annotations) cho tool ${missing.join(", ")}`);
+  const dup = tools.map((t) => t.name).filter((n, i, a) => a.indexOf(n) !== i);
+  if (dup.length) throw new Error(`${name}: trùng tên tool ${[...new Set(dup)].join(", ")}`);
   const send = (m) => process.stdout.write(JSON.stringify(m) + "\n");
   async function handle({ id, method, params = {} }) {
     if (method === "initialize") return { protocolVersion: params.protocolVersion || "2025-06-18", capabilities: { tools: {} }, serverInfo: { name, version }, instructions };

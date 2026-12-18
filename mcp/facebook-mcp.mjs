@@ -3,7 +3,7 @@
  * MCP server "socialai-facebook": chăm Fanpage Facebook (Graph API) đã nối trong SocialAI, kèm Não tự động của từng Page.
  * Gọi API có khoá /api/claude/fanpage/* (src/claude-fanpage.js; khung chung ở mcp/lib.mjs). Không lộ token Page.
  */
-import { client, HINT, qs, schema as S, serve, withHints } from "./lib.mjs";
+import { client, HINT, qs, schema as S, isMain, serve, withHints } from "./lib.mjs";
 
 const api = client("fanpage");
 const PAGE = { type: "string", description: "pageId hoặc một phần tên Page (khớp không dấu, vd \"shop ao\")" };
@@ -103,4 +103,6 @@ const HINTS = {
   fb_delete_post: removeWeb,
 };
 
-serve({ name: "socialai-facebook", instructions: INSTRUCTIONS, tools: withHints(TOOLS, HINTS) });
+export const SERVER = { name: "socialai-facebook", instructions: INSTRUCTIONS, tools: withHints(TOOLS, HINTS) };
+
+if (isMain(import.meta.url)) serve(SERVER);

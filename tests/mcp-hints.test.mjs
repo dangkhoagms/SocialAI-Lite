@@ -39,3 +39,10 @@ test('tool gửi công khai / xoá được đánh dấu destructive', async () 
   for (const n of ['fb_reply', 'fb_approve_post', 'fb_delete_post', 'leads_reply', 'leads_radar_delete', 'wf_delete', 'zalo_send', 'zalo_delete'])
     assert.equal(hint[n].destructiveHint, true, n);
 });
+
+test('all: gộp đủ tool của 4 server, không trùng tên', async () => {
+  const parts = (await Promise.all(SERVERS.map(listTools))).flat().map((t) => t.name).sort();
+  const all = (await listTools('all')).map((t) => t.name).sort();
+  assert.deepEqual(all, parts);
+  assert.equal(new Set(all).size, all.length);
+});
