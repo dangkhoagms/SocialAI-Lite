@@ -126,9 +126,40 @@ Next time, just run `npm start` and open the same address. Stop the app with Ctr
 | Zalo management | Tags, staff, templates, image library, banned keywords, linked accounts and data sync (used by Messenger too) |
 | Activity history | Everything the app has done |
 
+## MCP servers
+
+SocialAI Lite ships four **stdio MCP servers** (98 tools) written in plain Node.js, with no MCP SDK needed.
+Source: [`mcp/`](mcp/). The shared JSON-RPC framework is [`mcp/lib.mjs`](mcp/lib.mjs).
+The servers call the app's keyed local API (`/api/claude/*`, implemented in [`src/`](src/)), so SocialAI must be running (`npm start`).
+
+| Server | Source | Tools | What it does |
+|---|---|---|---|
+| `socialai-zalo` | [`mcp/zalo-mcp.mjs`](mcp/zalo-mcp.mjs) | 29 | Zalo inbox and threads, search, tags, notes, orders, friends, groups, campaigns, sync |
+| `socialai-facebook` | [`mcp/facebook-mcp.mjs`](mcp/facebook-mcp.mjs) | 28 | Fanpage comments and Messenger, AI reply drafts, posts, insights, page brain |
+| `socialai-leads` | [`mcp/leads-mcp.mjs`](mcp/leads-mcp.mjs) | 29 | Lead hunting in Facebook groups, comment radar, Google Maps B2B leads |
+| `socialai-workflows` | [`mcp/workflows-mcp.mjs`](mcp/workflows-mcp.mjs) | 12 | Build, run and monitor automation workflows |
+
+Every tool declares `readOnlyHint`, `destructiveHint`, `idempotentHint` and `openWorldHint`.
+Tools that a customer can see or that delete data are gated: the first call returns a preview,
+and the action runs only when called again with the one-time `confirm` code. Tests: [`tests/`](tests/) (`npm test`).
+
+Run a server directly, or add it to any MCP client:
+
+```bash
+npm run mcp:zalo        # or mcp:facebook, mcp:leads, mcp:workflows
+```
+
+```json
+{
+  "mcpServers": {
+    "socialai-zalo": { "command": "node", "args": ["/path/to/SocialAI-Lite/mcp/zalo-mcp.mjs"] }
+  }
+}
+```
+
 ## Lead hunting and workflows with Claude (optional)
 
-If you have **Claude Desktop** or **Claude Code**, install the three MCP servers (`socialai-leads` for lead hunting,
+If you have **Claude Desktop** or **Claude Code**, install the MCP servers (`socialai-leads` for lead hunting,
 `socialai-workflows` for workflows, `socialai-zalo` for Zalo messages and customers) with one command while SocialAI is running:
 
 ```bash
