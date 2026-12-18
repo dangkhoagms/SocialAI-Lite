@@ -10,6 +10,10 @@
     "test": "node --test tests/*.test.mjs",
     "pack:extension": "python3 scripts/package-extension.py",
     "mcp:setup": "node scripts/mcp-setup.mjs",
+    "mcp:zalo": "node mcp/zalo-mcp.mjs",
+    "mcp:facebook": "node mcp/facebook-mcp.mjs",
+    "mcp:leads": "node mcp/leads-mcp.mjs",
+    "mcp:workflows": "node mcp/workflows-mcp.mjs",
     "pack:release": "python3 scripts/package-extension.py && python3 scripts/pack-release.py"
   },
   "engines": {

@@ -105,9 +105,40 @@ Lần sau chỉ cần `npm start` rồi mở lại địa chỉ trên. Tắt app
 | Quản lý Zalo | Thẻ, nhân viên, tin nhắn mẫu, thư viện ảnh, từ khoá cấm, liên kết tài khoản, đồng bộ dữ liệu (Messenger dùng chung) |
 | Lịch sử hoạt động | Mọi việc app đã làm |
 
+## MCP server
+
+SocialAI Lite có sẵn bốn **MCP server chạy qua stdio** (98 tool), viết bằng Node.js thuần, không cần MCP SDK.
+Mã nguồn: [`mcp/`](mcp/). Khung JSON-RPC dùng chung: [`mcp/lib.mjs`](mcp/lib.mjs).
+Các server gọi API có khoá của app trên máy (`/api/claude/*`, code trong [`src/`](src/)), nên SocialAI phải đang chạy (`npm start`).
+
+| Server | Mã nguồn | Tool | Làm gì |
+|---|---|---|---|
+| `socialai-zalo` | [`mcp/zalo-mcp.mjs`](mcp/zalo-mcp.mjs) | 29 | Hộp thư và cuộc trò chuyện Zalo, tìm kiếm, thẻ, ghi chú, đơn, bạn bè, nhóm, chiến dịch, đồng bộ |
+| `socialai-facebook` | [`mcp/facebook-mcp.mjs`](mcp/facebook-mcp.mjs) | 28 | Bình luận và Messenger của Fanpage, AI soạn trả lời, bài đăng, số liệu, não của Page |
+| `socialai-leads` | [`mcp/leads-mcp.mjs`](mcp/leads-mcp.mjs) | 29 | Săn khách trong nhóm Facebook, radar bình luận, khách B2B trên Google Maps |
+| `socialai-workflows` | [`mcp/workflows-mcp.mjs`](mcp/workflows-mcp.mjs) | 12 | Dựng, chạy và theo dõi workflow tự động |
+
+Mọi tool đều khai báo `readOnlyHint`, `destructiveHint`, `idempotentHint` và `openWorldHint`.
+Việc khách nhìn thấy và việc xoá đều phải qua hai bước: lần gọi đầu chỉ trả bản xem trước,
+gọi lại kèm mã `confirm` dùng một lần mới thực hiện. Kiểm thử: [`tests/`](tests/) (`npm test`).
+
+Chạy thẳng một server, hoặc thêm vào bất kỳ MCP client nào:
+
+```bash
+npm run mcp:zalo        # hoặc mcp:facebook, mcp:leads, mcp:workflows
+```
+
+```json
+{
+  "mcpServers": {
+    "socialai-zalo": { "command": "node", "args": ["/duong-dan/SocialAI-Lite/mcp/zalo-mcp.mjs"] }
+  }
+}
+```
+
 ## Săn khách và dựng Workflow bằng Claude (tuỳ chọn)
 
-Nếu máy có **Claude Desktop** hoặc **Claude Code**, cài 3 MCP (săn khách `socialai-leads`, Workflow `socialai-workflows`, tin nhắn và khách Zalo `socialai-zalo`) bằng một lệnh (SocialAI phải đang chạy):
+Nếu máy có **Claude Desktop** hoặc **Claude Code**, cài các MCP (săn khách `socialai-leads`, Workflow `socialai-workflows`, tin nhắn và khách Zalo `socialai-zalo`) bằng một lệnh (SocialAI phải đang chạy):
 
 ```
 npm run mcp:setup
