@@ -81,6 +81,11 @@ bạn thêm tài khoản Zalo (quét mã QR), Facebook và chọn AI.
 
 Lần sau chỉ cần `npm start` rồi mở lại địa chỉ trên. Tắt app: nhấn Ctrl+C trong cửa sổ Terminal.
 
+Vì sao app cần `playwright-core` khi chạy: app dùng nó để điều khiển **chính Chrome đã cài trên máy**
+khi đăng nhập Facebook, quét nhóm và Page, tìm khách trên Google Maps (những việc này không có API công khai).
+Nó chỉ được nạp khi một trong các việc đó mở trình duyệt, và không tự tải trình duyệt nào.
+Các MCP server trong [`mcp/`](mcp/) không dùng nó hay bất kỳ gói npm nào: chỉ cần Node.js.
+
 ## Bắt đầu
 
 - **Tài khoản**: đăng nhập nick Facebook và Zalo của CHÍNH BẠN (mỗi người một máy, một bộ tài khoản). Zalo: bấm *Thêm tài khoản → Mở mã QR Zalo* rồi quét bằng app Zalo trên điện thoại.
@@ -120,7 +125,8 @@ Các server gọi API có khoá của app trên máy (`/api/claude/*`, code tron
 | `socialai-leads` | [`mcp/leads-mcp.mjs`](mcp/leads-mcp.mjs) | 29 | Săn khách trong nhóm Facebook, radar bình luận, khách B2B trên Google Maps |
 | `socialai-workflows` | [`mcp/workflows-mcp.mjs`](mcp/workflows-mcp.mjs) | 12 | Dựng, chạy và theo dõi workflow tự động |
 
-Mọi tool đều khai báo `readOnlyHint`, `destructiveHint`, `idempotentHint` và `openWorldHint`.
+Mọi tool đều ghi thẳng trong định nghĩa đủ `readOnlyHint`, `destructiveHint`, `idempotentHint` và `openWorldHint`.
+[`tests/mcp-tools.test.mjs`](tests/mcp-tools.test.mjs) liệt kê đủ 98 tool theo tên, kèm cờ đúng của từng tool.
 Việc khách nhìn thấy và việc xoá đều phải qua hai bước: lần gọi đầu chỉ trả bản xem trước,
 gọi lại kèm mã `confirm` dùng một lần mới thực hiện. Kiểm thử: [`tests/`](tests/) (`npm test`).
 
@@ -129,6 +135,7 @@ Chạy thẳng một server, hoặc thêm vào bất kỳ MCP client nào:
 ```bash
 npm run mcp:zalo        # hoặc mcp:facebook, mcp:leads, mcp:workflows
 npm run mcp:all         # cả bốn server (98 tool) trong một tiến trình
+node mcp/all-mcp.mjs    # như trên, không cần npm (package.json "main" / bin "socialai-mcp")
 ```
 
 ```json

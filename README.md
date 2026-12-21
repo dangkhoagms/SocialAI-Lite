@@ -90,6 +90,11 @@ setup walks you through adding your Zalo (scan a QR code) and Facebook accounts 
 - [Node.js](https://nodejs.org) 22 or later (LTS)
 - Google Chrome
 
+Why `playwright-core` is a runtime dependency: the app uses it to drive **your own installed Chrome**
+for Facebook sign-in, group and Page scanning, and Google Maps lead search, which have no public API.
+It is loaded only when one of those features opens the browser, and it never downloads a browser itself.
+The MCP servers in [`mcp/`](mcp/) do not use it, or any other npm package: they need only Node.js.
+
 ## Installation (from source)
 
 ```bash
@@ -140,7 +145,8 @@ The servers call the app's keyed local API (`/api/claude/*`, implemented in [`sr
 | `socialai-leads` | [`mcp/leads-mcp.mjs`](mcp/leads-mcp.mjs) | 29 | Lead hunting in Facebook groups, comment radar, Google Maps B2B leads |
 | `socialai-workflows` | [`mcp/workflows-mcp.mjs`](mcp/workflows-mcp.mjs) | 12 | Build, run and monitor automation workflows |
 
-Every tool declares `readOnlyHint`, `destructiveHint`, `idempotentHint` and `openWorldHint`.
+Every tool declares `readOnlyHint`, `destructiveHint`, `idempotentHint` and `openWorldHint` inline in its definition.
+[`tests/mcp-tools.test.mjs`](tests/mcp-tools.test.mjs) lists all 98 tools by name with the hints each must have.
 Tools that a customer can see or that delete data are gated: the first call returns a preview,
 and the action runs only when called again with the one-time `confirm` code. Tests: [`tests/`](tests/) (`npm test`).
 
@@ -149,6 +155,7 @@ Run a server directly, or add it to any MCP client:
 ```bash
 npm run mcp:zalo        # or mcp:facebook, mcp:leads, mcp:workflows
 npm run mcp:all         # all four servers (98 tools) in one process
+node mcp/all-mcp.mjs    # the same, without npm (package.json "main" / bin "socialai-mcp")
 ```
 
 ```json

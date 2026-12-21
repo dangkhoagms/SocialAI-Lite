@@ -4,6 +4,10 @@
   "private": true,
   "type": "module",
   "description": "Local social automation with direct OpenAI text AI",
+  "main": "mcp/all-mcp.mjs",
+  "bin": {
+    "socialai-mcp": "mcp/all-mcp.mjs"
+  },
   "scripts": {
     "start": "node --env-file-if-exists=.env server.js",
     "dev": "node --env-file-if-exists=.env --watch server.js",
