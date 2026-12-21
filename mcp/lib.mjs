@@ -37,25 +37,12 @@ export function client(prefix) {
 export const qs = (o = {}) => { const s = new URLSearchParams(Object.entries(o).filter(([, v]) => v != null && v !== "").map(([k, v]) => [k, String(v)])).toString(); return s ? `?${s}` : ""; };
 export const schema = (props, required = []) => ({ type: "object", properties: props, required, additionalProperties: false });
 
-/** Gợi ý MCP cho từng loại tool, luôn đủ 4 cờ (readOnly, destructive, idempotent, openWorld). */
-const H = (readOnlyHint, destructiveHint, idempotentHint, openWorldHint) => Object.freeze({ readOnlyHint, destructiveHint, idempotentHint, openWorldHint });
-export const HINT = Object.freeze({
-  read: H(true, false, true, false), // chỉ đọc dữ liệu đã có trong app
-  readWeb: H(true, false, true, true), // chỉ đọc, lấy trực tiếp từ Facebook / Zalo / Google Maps
-  write: H(false, false, false, false), // tạo mới hoặc thay đổi trong app
-  update: H(false, false, true, false), // đặt trạng thái / sửa trong app; gọi lại cho cùng kết quả
-  external: H(false, false, false, true), // gọi AI, quét hoặc đồng bộ với bên ngoài; khách không thấy gì
-  public: H(false, true, false, true), // khách / công chúng thấy, không rút lại được
-  remove: H(false, true, true, false), // xoá / gộp trong app, không khôi phục được
-  removeWeb: H(false, true, true, true), // xoá cả bên Facebook / Zalo
-});
+/**
+ * Mỗi tool ghi thẳng trong code đủ 4 gợi ý MCP (annotations), serve() từ chối chạy nếu thiếu:
+ * readOnlyHint (chỉ đọc), destructiveHint (khách / công chúng thấy hoặc xoá, không rút lại được),
+ * idempotentHint (gọi lại cho cùng kết quả), openWorldHint (chạm tới Facebook / Zalo / Google Maps / AI bên ngoài).
+ */
 const HINT_KEYS = ["readOnlyHint", "destructiveHint", "idempotentHint", "openWorldHint"];
-/** Gắn gợi ý theo tên tool: hints = { tên: HINT.x }. */
-export function withHints(tools, hints) {
-  const unknown = Object.keys(hints).filter((n) => !tools.some((t) => t.name === n));
-  if (unknown.length) throw new Error(`gợi ý cho tool không tồn tại: ${unknown.join(", ")}`);
-  return tools.map((t) => ({ ...t, annotations: t.annotations || hints[t.name] }));
-}
 
 /** Kết quả tool → nội dung MCP: chuỗi giữ nguyên, { image: { data, mime } } thành ảnh, còn lại thành JSON. */
 const content = (r) => (typeof r === "string" ? [{ type: "text", text: r }]
