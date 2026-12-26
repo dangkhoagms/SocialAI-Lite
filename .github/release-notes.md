@@ -1,10 +1,10 @@
-## What's new in v1.5.0 / Có gì mới
+## What's new in v1.5.1 / Có gì mới
 
-- **Messenger** now has the Zalo chat tools: tags and tag filter, templates (type `/`), library images (Fanpage), scheduled messages, find in chat, notes and orders.
-  **Messenger** có đủ công cụ chat như Zalo: thẻ và lọc thẻ, tin mẫu (gõ `/`), ảnh thư viện (Fanpage), hẹn giờ gửi, tìm tin, ghi chú và đơn hàng.
-- **Full screen** for Zalo and Messenger chat (Esc to exit). / **Toàn màn hình** cho chat Zalo và Messenger (Esc để thoát).
-- **Zalo CRM:** contacts, campaigns, tags, staff, templates, image library and banned keywords.
-  **Quản lý Zalo:** danh bạ, chiến dịch, thẻ, nhân viên, tin mẫu, thư viện ảnh và từ khoá cấm.
+- **New license: PolyForm Shield 1.0.0.** Free for individuals, shops and businesses, including selling to your own customers. You may not use it to provide a product that competes with SocialAI Lite.
+  **Giấy phép mới: PolyForm Shield 1.0.0.** Miễn phí cho cá nhân, cửa hàng và doanh nghiệp, kể cả khi dùng để bán hàng. Không được dùng để làm sản phẩm cạnh tranh với SocialAI Lite.
+- **Zalo chat:** reply to a message, reactions, stickers, paste images, view photos large, and catch up on messages after the app was off.
+  **Chat Zalo:** trả lời từng tin, thả cảm xúc, sticker, dán ảnh, xem ảnh lớn, lấy bù tin sau khi tắt app.
+- **Zalo tools for Claude** (MCP server and skill). / **Công cụ Zalo cho Claude** (MCP và skill).
 
 ## Download / Tải về
 

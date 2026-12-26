@@ -7,7 +7,7 @@
     "hero.title": "Answer Zalo and Facebook customers in one place, with replies drafted by AI.",
     "hero.lead": "Messages, comments and your Fanpage land in one inbox. AI writes the reply, you read it and click send. Your accounts and customer messages stay on your computer, not on anyone else's server.",
     "hero.get": "Download SocialAI Lite", "hero.gh": "See the source on GitHub",
-    "hero.fine": "Free for personal use. Runs on macOS and Windows, needs Node.js 22 or later.",
+    "hero.fine": "Free for personal use and shops. Runs on macOS and Windows, needs Node.js 22 or later.",
     "demo.cap": "Demo data, fictional customer. The chat stays in Vietnamese, as your customers write.",
     "demo.replay": "Replay",
     "views.title": "Look around the app before you download",
@@ -34,7 +34,7 @@
     "ins.claude": "Rather not install it yourself? Open the app folder in the Code tab of the Claude app and send:",
     "ins.prompt": "Install and run this app for me. I'm not technical — explain each step simply.",
     "ins.readme": "Read the full guide",
-    "foot.by": "made by", "foot.license": "Free for personal and noncommercial use (PolyForm Noncommercial 1.0.0 license)",
+    "foot.by": "made by", "foot.license": "Free for individuals, shops and businesses (PolyForm Shield 1.0.0 license)",
   };
 
   const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
