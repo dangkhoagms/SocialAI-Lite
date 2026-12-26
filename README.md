@@ -223,4 +223,5 @@ Created and maintained by **[dangkhoagms.com](https://dangkhoagms.com)**.
 
 ## License
 
-[PolyForm Noncommercial 1.0.0](LICENSE) — free for personal and noncommercial use.
+[PolyForm Shield 1.0.0](LICENSE): free for personal use and for shops and businesses, including selling to your own customers.
+You may not use it to provide a product that competes with SocialAI Lite.

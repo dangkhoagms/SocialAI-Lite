@@ -190,3 +190,6 @@ hay file `.env` cho bất kỳ ai.**
 Phát triển và duy trì bởi **[dangkhoagms.com](https://dangkhoagms.com)**.
 
 ## Giấy phép
+
+[PolyForm Shield 1.0.0](LICENSE): miễn phí cho cá nhân, cửa hàng và doanh nghiệp, kể cả khi dùng để bán hàng.
+Không được dùng để làm sản phẩm cạnh tranh với SocialAI Lite.
